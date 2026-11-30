@@ -47,6 +47,7 @@ export async function run({ name, Game, cleanSettings, minSize }) {
         if (res.status === 404) return { error: 'Not set up yet: open the app settings and pick a matrix.' };
         if (!res.ok) throw new Error(`settings: HTTP ${res.status}`);
         const settings = cleanSettings(await res.json().catch(() => null));
+        if (!settings.target && settings.noMatrix) return { settings, target: null };   // the game shows elsewhere (messages along the house)
         if (!settings.target) return { error: 'Not set up yet: no matrix chosen in the app settings.' };
         const t = await findTarget(settings.target);
         if (!t) return { error: `"${settings.target}" is not in the show any more; check the app settings.` };
@@ -165,6 +166,7 @@ export async function run({ name, Game, cleanSettings, minSize }) {
     let lastPhase = '';
     let leaseFailedAt = 0;
     let frameFails = 0;
+    let liveAt = 0;
     while (!quit) {
       try {   // one bad frame or game step must not stop the app: the game starts again
         const now = Date.now();
@@ -174,14 +176,14 @@ export async function run({ name, Game, cleanSettings, minSize }) {
                 const c = await loadConfig();
                 config = c.settings ? c : null;
                 configError = c.error ?? '';
-                if (config) { game.s = config.settings; game.size?.(config.target.width, config.target.height); }
+                if (config) { game.s = config.settings; if (config.target) game.size?.(config.target.width, config.target.height); }
             } catch (e) {
                 config = null;
                 configError = `Player not reachable: ${e.message}`;
             }
         }
 
-        if (game.phase !== 'idle' && !lease && config && now - leaseFailedAt > 3000) {
+        if (game.phase !== 'idle' && !lease && config?.target && now - leaseFailedAt > 3000) {
             try {
                 const t = config.target;
                 lease = await openLease({ model: t.name, format: 'grid', width: t.width, height: t.height, name });
@@ -197,6 +199,13 @@ export async function run({ name, Game, cleanSettings, minSize }) {
             }
         }
 
+        if (game.live && now - liveAt > 500) {   // a document the settings page writes for the app at once (game.live, game.onLive)
+            liveAt = now;
+            try {
+                const r = await fetch(appUrl(`/data/private/${game.live}`), { headers: authHeaders, signal: within(2000) });
+                if (r.ok) game.onLive?.(await r.json(), now); else if (r.status === 404) game.onLive?.(null, now);
+            } catch { /* tried again in a moment */ }
+        }
         game.step(Date.now());
         // visitors' uses the app counted (game.usesBy: { what: total }), sent to the host panel as they grow
         for (const [w, n] of Object.entries(game.usesBy ?? {})) { const add = n - (usesSeen[w] ?? 0); if (add > 0) { stats.use(add, w === '_' ? '' : w); usesSeen[w] = n; } }

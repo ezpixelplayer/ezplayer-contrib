@@ -25,7 +25,8 @@ shows it.
 
 ## Configure
 
-- **Matrix**: any model at least 8 x 5 pixels.
+- **Where messages show**: the matrix, along the house, or both (see "Along the house").
+- **Matrix**: any model at least 8 x 5 pixels (None when messages only go along the house).
 - **Effects of**: Christmas, Halloween or other celebrations (17 effects in all, the ones of ShowPlay).
 - **Messages**, **Pictures**, **Effects**, **Drawings**: which tabs the phones see.
 - **Pictures of every theme** (off: only the pictures of the theme above).
@@ -41,6 +42,37 @@ The phone picks a tab: **Message** (type or tap a ready message, pick a colour),
 GIFs: 29 for Halloween, 27 for Christmas, 17 for other celebrations), **Effect** (tap one) or **Draw** (paint
 on a small grid with 9 colours, at most 32 x 32, stretched to the matrix). **Show it on the lights!** puts it in line;
 the page says when it is next and when it is on.
+
+## Along the house
+
+Messages can also scroll **along the house**: along the icicle models under the eaves, following the roofline, up and
+down a gable and on along the garage, like the houses that write "MERRY CHRISTMAS" on their icicles. **Where messages
+show**: on the matrix (as before), along the house, or both at once. Along the house only messages are shown (pictures,
+effects and drawings need the matrix); the phones' page is the same and its status line says "🏠 Showing along the house".
+
+- **The house: icicle models**, in order left to right (tap them in the list), and optional **outline models** one
+  pixel high, which light in the colour of each letter passing under them. **Order**: as listed, or by where they are.
+  **Swap left and right** if the text runs the wrong way.
+- Nothing to count or measure: the app reads where every pixel is (`targets?detail=nodes`), splits each icicle model
+  into its drops, puts them in order along the house (a gap, like a door or the space before the garage, stays dark
+  while the letters cross it) and counts each drop's rows from its own top, so the text follows the roofline.
+- **Letter height**: the most common drop length (shorter drops show only the top rows of the letters), the shortest
+  drop (letters always whole), or 3 to 12 rows. 7 rows or more use the big 5 x 8 letters (about 5 drops a letter),
+  5 or 6 rows small 3 x 5 letters, 3 or 4 rows "dots".
+- **Letter colours**: two colours, one letter each (red and green by default), one colour (the one the visitor
+  picked) or rainbow.
+- **Background on the icicles**: falling snow (flakes running down each drop), twinkle, rainbow, a steady colour or
+  none, at a lower **brightness while a message goes by** (35 %) and full between messages.
+- **Between messages**: the house goes back to the show (no lease), the background goes on, or the background with a
+  rainbow sweeping along the house every 12 seconds.
+- **Speed** (8 drops a second) and **times each message goes along the house** (once): a message goes from the right
+  end to the left end and then the next one comes; with "both at once" it lasts as long as the longer of the two.
+- **🏠 Show a test on the house** (settings page, with the settings on the page, saved or not): for 60 seconds each
+  icicle model lights in its own colour with its number (to check the order and that none is missing), then a sample
+  text goes by; **⏹ Stop** ends it.
+
+The app holds one overlay lease per house model (exclusive, with the app token) only while the house shows something,
+next to the matrix lease. A message counts once in the statistics wherever it shows.
 
 ## Events
 
@@ -58,6 +90,8 @@ on the matrix, keeping its shape, in the middle, looping. A GIF added to the fol
 Picking up to 3 pictures in a row (ShowPlay's page could queue three at once); here it is one at a time.
 
 ## Changes
+
+- **Version 8:** 🏠 **Along the house**: messages can also scroll along the house's icicle models, following the roofline (gables included), with falling snow on the icicles and outline models lighting in the letters' colours; letter height found from the drops (most common, shortest, or fixed), two colours one letter each, rainbow sweeps between messages, and a **🏠 Show a test on the house** button on the settings page. "Where messages show": the matrix, along the house or both.
 
 - **Version 7:** 📊 statistics: each use by a visitor is reported to the host panel, which keeps them night by night (the most used apps of the night).
 
