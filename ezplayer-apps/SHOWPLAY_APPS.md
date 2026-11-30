@@ -21,7 +21,7 @@ settings page on the home network.
 | 💬 **messages** | 7 | Send a message, an animated picture (73 GIFs), an effect or a drawing to a matrix | — |
 | 📅 **advent-calendar** | 6 | Open one more door every day of December and see its surprise | — |
 | 🎄 **decorate-the-tree** | 17 | Hang decorations (baubles, candy canes, bells, presents…) with colours and effects, several at once; change the star's colour and effect, and the tree's colour | — |
-| 🎄 **decorate-the-tree-2** | 1 | Decorate the tree 2.0: pick a decoration, colour, effect and size, then drag it anywhere on the tree while it shows live on the real tree; colours with gamma and balance (colour test on the settings page) | 👆 drag |
+| 🎄 **decorate-the-tree-2** | 2 | Decorate the tree 2.0: pick a decoration, colour, effect and size, then drag it anywhere on the tree while it shows live on the real tree; colours with gamma and balance (colour test on the settings page) | 👆 drag |
 | 🎁 **fun** | 10 | Photo frame, wheel of fortune, animals, paint by numbers, the bell, snow on request (web address or DMX, with modes and lights), treasure hunt, guess the song | — |
 | ✨ **props** | 6 | Light up real models of the show (wings, arches, canes…) with an effect and colours | — |
 | 🎹 **play-the-lights** | 6 | Each model becomes a key on the phone: take turns playing the show like a keyboard | — |
