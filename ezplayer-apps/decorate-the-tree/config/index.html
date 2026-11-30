@@ -31,6 +31,7 @@
   .frontRow button { margin: 0; padding: 10px 14px; }
   .frontBtn { display: block; margin-top: 8px; }
   #fr_val { min-width: 96px; text-align: center; font-weight: 700; }
+  #ct_note { color: var(--accent); min-height: 18px; margin-top: 4px; }
 </style>
 </head>
 <body>
@@ -55,22 +56,42 @@
 <script>
   const el = (id) => document.getElementById(id);
   const MIN = { w: 4, h: 4 };
-  const FIELDS = [{"id": "shape", "type": "select", "label": "On a matrix", "options": [["tree", "Draw a tree (triangle, trunk and star) and decorate it"], ["fill", "Decorate the whole matrix"]], "default": "tree", "end": true}, {"id": "star", "type": "text", "label": "The star on top (optional): a model or a group (several separated by commas)", "default": "", "placeholder": "e.g. Mega Tree Star, or All Stars", "end": true}, {"id": "picker", "type": "models", "for": "star", "single": true, "label": "The show's models and groups (👥) (tap one to put it in the star's box)"}, {"id": "starColor", "type": "color", "label": "The star's colour", "default": "ffbe28"}, {"id": "starEvery", "type": "number", "label": "Each phone waits (seconds) between star or tree colours", "min": 0, "max": 600, "default": 30, "end": true}, {"id": "starFx", "type": "select", "label": "The star's effect", "options": [["twinkle", "Twinkle"], ["steady", "Steady"], ["blink", "Blink"], ["pulse", "Pulse"], ["spin", "Spin"], ["sparkle", "Sparkle"], ["rainbow", "Rainbow"]], "default": "twinkle", "end": true}, {"id": "starFxs", "type": "checks", "label": "The star's effects visitors can choose", "options": [["twinkle", "Twinkle"], ["steady", "Steady"], ["blink", "Blink"], ["pulse", "Pulse"], ["spin", "Spin"], ["sparkle", "Sparkle"], ["rainbow", "Rainbow"]], "default": ["twinkle", "steady", "blink", "pulse", "spin", "sparkle", "rainbow"]}, {"id": "starPick", "type": "check", "text": "Visitors may change the star's colour and effect (tap the star on the phone)", "default": true}, {"id": "spots", "type": "number", "label": "Decorations on the tree (spots)", "min": 8, "max": 60, "default": 30}, {"id": "kinds", "type": "checks", "label": "Decorations visitors can hang", "options": [["bauble", "Bauble"], ["cane", "Candy cane"], ["star", "Star"], ["bell", "Bell"], ["present", "Present"], ["flake", "Snowflake"], ["heart", "Heart"]], "default": ["bauble", "cane", "star", "bell", "present", "flake", "heart"]}, {"id": "maxDeco", "type": "number", "label": "Decorations a visitor can hang at once (tap several spots, then one button; 1 = one at a time)", "min": 1, "max": 10, "default": 5, "end": true}, {"id": "maxFx", "type": "number", "label": "Effects a visitor can pick for one decoration or the star (they take turns on the lights; 1 = one at a time)", "min": 1, "max": 6, "default": 3, "end": true}, {"id": "fx", "type": "checks", "label": "Effects visitors can choose for their decoration", "options": [["glow", "Glow"], ["steady", "Steady"], ["blink", "Blink"], ["twinkle", "Twinkle"], ["pulse", "Pulse"], ["rainbow", "Rainbow"]], "default": ["glow", "steady", "blink", "twinkle", "pulse", "rainbow"]}, {"id": "size", "type": "number", "label": "Size of the decorations (%)", "min": 50, "max": 150, "default": 100}, {"id": "every", "type": "number", "label": "Each phone waits (seconds) between decorations", "min": 0, "max": 600, "default": 60}, {"id": "show", "type": "number", "label": "Show the tree for (seconds) after each new decoration", "min": 10, "max": 300, "default": 30, "end": true}, {"id": "always", "type": "check", "text": "Show the decorated tree all the time (off: the show's sequence plays between decorations)", "default": false}, {"id": "restart", "type": "check", "text": "When the tree is full: a party on the lights, then it starts again empty", "default": true}, {"id": "bg", "type": "select", "label": "The tree between the decorations", "options": [["green", "Lit in the tree's colour (dim)"], ["off", "Off"]], "default": "green"}, {"id": "treeColor", "type": "color", "label": "The tree's colour", "default": "1e9e3c"}, {"id": "treePick", "type": "check", "text": "Visitors may change the tree's colour (tap the tree on the phone; they wait like for the star)", "default": true}, {"section": "A round mega tree (360°)"}, {"id": "view", "type": "select", "label": "What the phones show of a round tree", "options": [["front", "Only the front (180°): the half the visitors see"],["all", "All the way round (360°): visitors turn the tree with ◀ ▶"]], "default": "front", "end": true}, {"id": "frontDeg", "type": "front", "label": "The front of the tree (where the visitors stand)", "default": 0}, {"id": "lookGuide", "type": "check", "text": "360°: while a visitor turns the tree on the phone, a thin gold stripe shows for 2 s where the middle of their drawing is", "default": false}];
+  const FIELDS = [{"id": "shape", "type": "select", "label": "On a matrix", "options": [["tree", "Draw a tree (triangle, trunk and star) and decorate it"], ["fill", "Decorate the whole matrix"]], "default": "tree", "end": true}, {"id": "star", "type": "text", "label": "The star on top (optional): a model or a group (several separated by commas)", "default": "", "placeholder": "e.g. Mega Tree Star, or All Stars", "end": true}, {"id": "picker", "type": "models", "for": "star", "single": true, "label": "The show's models and groups (👥) (tap one to put it in the star's box)"}, {"id": "starColor", "type": "color", "label": "The star's colour", "default": "ffbe28"}, {"id": "starEvery", "type": "number", "label": "Each phone waits (seconds) between star or tree colours", "min": 0, "max": 600, "default": 30, "end": true}, {"id": "starFx", "type": "select", "label": "The star's effect", "options": [["twinkle", "Twinkle"], ["steady", "Steady"], ["blink", "Blink"], ["pulse", "Pulse"], ["spin", "Spin"], ["sparkle", "Sparkle"], ["rainbow", "Rainbow"]], "default": "twinkle", "end": true}, {"id": "starFxs", "type": "checks", "label": "The star's effects visitors can choose", "options": [["twinkle", "Twinkle"], ["steady", "Steady"], ["blink", "Blink"], ["pulse", "Pulse"], ["spin", "Spin"], ["sparkle", "Sparkle"], ["rainbow", "Rainbow"]], "default": ["twinkle", "steady", "blink", "pulse", "spin", "sparkle", "rainbow"]}, {"id": "starPick", "type": "check", "text": "Visitors may change the star's colour and effect (tap the star on the phone)", "default": true}, {"id": "spots", "type": "number", "label": "Decorations on the tree (spots)", "min": 8, "max": 60, "default": 30}, {"id": "kinds", "type": "checks", "label": "Decorations visitors can hang", "options": [["bauble", "Bauble"], ["cane", "Candy cane"], ["star", "Star"], ["bell", "Bell"], ["present", "Present"], ["flake", "Snowflake"], ["heart", "Heart"]], "default": ["bauble", "cane", "star", "bell", "present", "flake", "heart"]}, {"id": "maxDeco", "type": "number", "label": "Decorations a visitor can hang at once (tap several spots, then one button; 1 = one at a time)", "min": 1, "max": 10, "default": 5, "end": true}, {"id": "maxFx", "type": "number", "label": "Effects a visitor can pick for one decoration or the star (they take turns on the lights; 1 = one at a time)", "min": 1, "max": 6, "default": 3, "end": true}, {"id": "fx", "type": "checks", "label": "Effects visitors can choose for their decoration", "options": [["glow", "Glow"], ["steady", "Steady"], ["blink", "Blink"], ["twinkle", "Twinkle"], ["pulse", "Pulse"], ["rainbow", "Rainbow"]], "default": ["glow", "steady", "blink", "twinkle", "pulse", "rainbow"]}, {"id": "size", "type": "number", "label": "Size of the decorations (%; bigger on a coarse tree)", "min": 50, "max": 200, "default": 100, "hint": "A decoration that covers fewer than about 12 pixels is lit as one solid patch of its colour (no white shine), so it keeps its colour on a coarse mega tree."}, {"id": "every", "type": "number", "label": "Each phone waits (seconds) between decorations", "min": 0, "max": 600, "default": 60}, {"id": "show", "type": "number", "label": "Show the tree for (seconds) after each new decoration", "min": 10, "max": 300, "default": 30, "end": true}, {"id": "always", "type": "check", "text": "Show the decorated tree all the time (off: the show's sequence plays between decorations)", "default": false}, {"id": "restart", "type": "check", "text": "When the tree is full: a party on the lights, then it starts again empty", "default": true}, {"id": "bg", "type": "select", "label": "The tree between the decorations", "options": [["green", "Lit in the tree's colour (dim)"], ["off", "Off"]], "default": "green"}, {"id": "treeColor", "type": "color", "label": "The tree's colour", "default": "1e9e3c"}, {"id": "treePick", "type": "check", "text": "Visitors may change the tree's colour (tap the tree on the phone; they wait like for the star)", "default": true}, {"section": "🎨 Colours for the LEDs"}, {"id": "colourTest", "type": "ctest", "label": "🎨 Colour test"}, {"id": "gamma", "type": "number", "label": "Gamma (2.2 for most pixels; 1.0 = off, when the controller already corrects)", "min": 1, "max": 3, "step": 0.1, "default": 2.2}, {"id": "dim", "type": "number", "label": "The tree's dim level (% of light)", "min": 0, "max": 40, "step": 0.5, "default": 6, "end": true}, {"id": "balR", "type": "number", "label": "Red (%)", "min": 0, "max": 100, "default": 100}, {"id": "balG", "type": "number", "label": "Green (%)", "min": 0, "max": 100, "default": 100}, {"id": "balB", "type": "number", "label": "Blue (%)", "min": 0, "max": 100, "default": 100, "end": true}, {"section": "A round mega tree (360°)"}, {"id": "view", "type": "select", "label": "What the phones show of a round tree", "options": [["front", "Only the front (180°): the half the visitors see"],["all", "All the way round (360°): visitors turn the tree with ◀ ▶"]], "default": "front", "end": true}, {"id": "frontDeg", "type": "front", "label": "The front of the tree (where the visitors stand)", "default": 0}, {"id": "lookGuide", "type": "check", "text": "360°: while a visitor turns the tree on the phone, a thin gold stripe shows for 2 s where the middle of their drawing is", "default": false}];
   const TARGET = "required";   // 'required', 'optional' (a matrix is not needed) or 'none' (no matrix at all)
   if (TARGET === 'none') el('matrixBlock').querySelectorAll('h2, label, select, .hint').forEach((x) => x.style.display = 'none');
   let app;
-  // the front of a round tree: turned in 15° steps while a white stripe shows it on the tree (the app reads "calib")
-  const front = { deg: 0, mirror: false, n: Date.now() % 1000000, on: false };
+  // the live parts: the front of a round tree (turned in 15° steps while a white stripe shows it on the tree) and the
+  // 🎨 colour test (bands on the tree; the gamma, balance and dim inputs are tried live), both in the private "calib"
+  // document ({ deg, mirror, secs, test, gamma, balR, balG, balB, dim, n }), which the app reads twice a second
+  const front = { deg: 0, mirror: false, n: Date.now() % 1000000, on: false }, ct = { on: false, timer: 0, end: 0 };
+  const CT_KEYS = ['gamma', 'balR', 'balG', 'balB', 'dim'];
+  function ctShow() {
+    const b = el('ct_show'); if (!b) return;
+    b.textContent = ct.on ? '⏹ Stop the colour test' : '🎨 Show the colour test';
+  }
+  function ctToggle() {
+    ct.on = !ct.on; clearTimeout(ct.end);
+    if (ct.on) ct.end = setTimeout(() => { ct.on = false; ctShow(); }, 120000);   // the app stops it by itself after 2 minutes
+    el('ct_note').textContent = ct.on ? 'Showing for 2 minutes. Change the values below: the tree follows at once. Save keeps them.' : '';
+    frontSend();
+  }
+  // while the test shows, every change of gamma, balance or dim goes to the tree at once
+  document.addEventListener('input', (e) => {
+    if (!ct.on || !e.target || !CT_KEYS.includes(e.target.dataset.f)) return;
+    clearTimeout(ct.timer); ct.timer = setTimeout(frontSend, 250);
+  });
   function frontShow() {
     const v = el('fr_val'); if (!v) return;
     v.textContent = front.deg + '°' + (front.mirror ? ' · inverted' : '');
     el('fr_show').textContent = front.on ? '⏹ Stop showing the front' : '💡 Show the front on the tree';
   }
   function frontSend() {
-    frontShow();
+    frontShow(); ctShow();
     if (!app) return;
-    app.put('private', 'calib', { deg: front.deg, mirror: front.mirror, n: ++front.n, secs: front.on ? 120 : 0 })
-      .catch((e) => { el('note').textContent = 'Could not show the front: ' + e.message; });
+    const o = { deg: front.deg, mirror: front.mirror, n: ++front.n, secs: front.on ? 120 : 0, test: ct.on ? 120 : 0 };
+    for (const k of CT_KEYS) { const i = el('f_' + k); if (i) o[k] = Number(i.value); }
+    app.put('private', 'calib', o)
+      .catch((e) => { el('note').textContent = 'Could not reach the app: ' + e.message; });
   }
   // a list of the show's models and groups: a click adds the name to the field it serves, at the cursor
   async function fillPickers() {
@@ -158,6 +179,16 @@
         wrap.append(l, showB, line, invB, h); box.append(wrap); row = null; frontShow();
         continue;
       }
+      if (f.type === 'ctest') {
+        const wrap = document.createElement('div');
+        const l = document.createElement('label'); l.textContent = f.label;
+        const b = document.createElement('button'); b.type = 'button'; b.id = 'ct_show'; b.className = 'frontBtn'; b.addEventListener('click', ctToggle);
+        const n = document.createElement('div'); n.id = 'ct_note';
+        const h = document.createElement('p'); h.className = 'hint';
+        h.textContent = 'The tree lights in bands, from the top: pure red, pure green, pure blue (sent as they are), the 8 decoration colours, white, a 50 % grey and the tree\'s dim colour; the star goes red, green, blue, 2 s each. If the red band is not red, the model\'s colour order (RGB/GRB/BRG…) is wrong in xLights or the controller — fix it there, not here (the same for the star). Then, standing where the visitors stand: raise the gamma if the colours look pale or washed out, lower it if they look too dark and harsh; lower Green or Blue if white looks green or blue; set the dim level so the tree is just visible. LEDs are linear and the phones are not: without gamma, mixed colours wash out.';
+        wrap.append(l, b, n, h); box.append(wrap); row = null; ctShow();
+        continue;
+      }
       if (f.type === 'models') {
         const wrap = document.createElement('div');
         const l = document.createElement('label'); l.textContent = f.label; l.htmlFor = 'pq_' + f.id;
@@ -190,7 +221,7 @@
     if (typeof s.fps === 'number') el('fps').value = s.fps;
     if (typeof s.brightness === 'number') el('brightness').value = s.brightness;
     for (const f of FIELDS) {
-      if (f.section || f.type === 'models') continue;
+      if (f.section || f.type === 'models' || f.type === 'ctest') continue;
       if (f.type === 'front') { front.deg = Number.isFinite(s.frontDeg) ? s.frontDeg : 0; front.mirror = !!s.mirror; frontShow(); continue; }
       const v = s[f.id] !== undefined ? s[f.id] : f.default;
       if (f.type === 'checks') for (const c of document.querySelectorAll(`[data-f="${f.id}"]`)) c.checked = Array.isArray(v) && v.includes(c.value);
@@ -203,7 +234,7 @@
     const clamp = (i, lo, hi, st = 1) => { const x = Math.min(hi, Math.max(lo, Number(i.value) || lo)), v = Math.round(Math.round(x / st) * st * 1000) / 1000; i.value = v; return v; };
     const out = { target: el('target').value, fps: clamp(el('fps'), 5, 30), brightness: clamp(el('brightness'), 10, 100) };
     for (const f of FIELDS) {
-      if (f.section || f.type === 'models') continue;
+      if (f.section || f.type === 'models' || f.type === 'ctest') continue;
       if (f.type === 'front') { out.frontDeg = front.deg; out.mirror = front.mirror; continue; }
       if (f.type === 'checks') out[f.id] = [...document.querySelectorAll(`[data-f="${f.id}"]:checked`)].map((c) => c.value);
       else if (f.type === 'check') out[f.id] = document.querySelector(`[data-f="${f.id}"]`).checked;

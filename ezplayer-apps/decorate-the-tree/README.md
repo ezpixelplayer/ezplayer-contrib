@@ -6,6 +6,7 @@ where the tree's pixels really are in the layout, so on a 360° mega tree they g
 come out round, and on a matrix they are spread over it. The tree shows every bauble hung so far for a while after each
 new one (or all the time). A star on top, if you pick one, twinkles (gold, or the colour a visitor picked by tapping it on the
 phone), shines at each new decoration and joins the party. When the tree is full: a rainbow party, then it starts again empty.
+The colours are corrected for LEDs (gamma and colour balance), with a colour test on the settings page.
 
 ## Install
 
@@ -18,14 +19,17 @@ to the instance's private `settings` document and re-read every few seconds.
 
 A port of the feature in ShowPlay to the EZPlayer app runtime. Plain Node (22+), no dependencies.
 - `app.mjs`: the tree: where the spots go, the baubles, the star and the party;
+- `colour.mjs`: the colours for LEDs (gamma, dimming in linear light, red/green/blue balance);
 - `multi.mjs`: the part that talks to the player, shared with the apps that light props: settings, the phones' events,
   one overlay lease per model while it is lit (the tree and the star), closed between, and the app's status;
 - `main.mjs` starts the two together; `page/` is the phones' page and `config/` the settings page.
 
 **Where the spots go.** The app asks EZPlayer for the position of every pixel of the tree (overlay targets with
 `detail=nodes`) and spreads the spots evenly by the real distances between pixels (farthest-point), leaving out the
-bottom 5 % of the height and the top 10 % (a fifth on a round tree, where the strands meet and a bauble would be a ring
-round the whole top). Each pixel near a spot belongs to its bauble. The tree is lit with one colour per pixel (`nodes`
+bottom 5 % of the height and, on a flat model, the top 10 %. A round tree has no fixed top (where the strands meet a
+bauble could be a ring round the whole top): the spots are spread once, the places where the tree is less than 0.9
+decoration radii from its trunk are dropped, and the spots are spread again, so they cover the whole tree up to the
+star's place, which the phone shades. Each pixel near a spot belongs to its bauble. The tree is lit with one colour per pixel (`nodes`
 lease). On the phone a round tree is drawn unrolled: across is the angle round the trunk. When the player gives no
 positions for the model, the app uses its grid instead (`grid` lease), as before.
 
@@ -48,12 +52,15 @@ positions for the model, the app uses its grid instead (`grid` lease), as before
 - **Effects visitors can choose for their decoration**, each clearly different: glow (breathes slowly from dim to
   bright), steady (always on), blink (fully on, fully off), twinkle (white sparkles pixel by pixel), pulse (a heartbeat:
   two quick beats, dark between), rainbow (runs through the colours). Nothing flashes faster than about 3 times a second.
-- **Size of the decorations** (100 %).
+- **Size of the decorations** (100 %; 50 to 200: bigger on a coarse mega tree). A decoration whose spot covers fewer
+  than about 12 pixels is lit as one solid patch of its colour (no white shine, stripes or ribbon), so it keeps its colour.
 - **Baubles** (30), **each phone waits** between baubles, **show the tree for** after each new one.
 - **Show the decorated tree all the time** (off: the show's sequence plays between baubles).
 - **When the tree is full**: a party on the lights, then it starts again.
 - **The tree between the baubles**: lit dim in **the tree's colour** (green by default), or off. **Visitors may change
   the tree's colour** (on): they tap the tree on the phone and pick one of 8 colours.
+- **🎨 Colours for the LEDs**: the colour test, **gamma** (2.2), **the tree's dim level** (6 % of light), **red, green,
+  blue** (100 % each). See "Colours and gamma" below.
 - **Frames per second** and **brightness**.
 
 ## Use
@@ -63,6 +70,8 @@ effects (up to 3, for example rainbow and blink; Steady goes alone); tap more sp
 default), each with its own choices. The one with the white ring is the one being changed: tap another chosen one to
 change it, or tap it twice to take it off. Then **Show it on the tree!** hangs them all at once. A spot taken by
 someone else in the meantime is skipped with a note, and the others are hung. Tap the star to change its colour and effects (also up to 3 mixed, for example spin and sparkle).
+While a phone waits before its next decorations (**each phone waits**), its spots cannot be picked: a tap says how many
+seconds are left (the decorations, colours and effects can still be chosen). The wait survives reloading the page.
 
 On the lights each decoration is drawn in its spot: a candy cane with red and white stripes, a present with a gold
 ribbon and bow (white on a gold present), a bell with its clapper, a five-pointed star, a six-armed snowflake, a heart,
@@ -78,7 +87,36 @@ The page sends `hang` with `d`: a list of up to `maxDeco` decorations, each `[sp
 ## Left out of the original
 
 Nothing. The decorations, their effects and the star's colour and effect are kept in the instance's private `state` document, so they survive a restart of the app or
-the player (while the number of spots stays the same).
+the player (while the number of spots stays the same). They are kept by spot number: version 19 places the spots of a round
+tree again (higher and further round the sides), so decorations saved before the update keep their numbers and may show
+at other places of the tree until the next party.
+
+## Colours and gamma
+
+A phone's colours are **sRGB**: a screen applies a curve, so 128 looks like "half" and #ffc83c looks gold. LEDs are
+**linear**: 128 gives half the light, which the eye sees as almost full. EZPlayer sends the app's bytes straight to the
+controller (its API has only brightness and colour temperature, no gamma), so up to version 18 every mixed colour came
+out washed out on the lights (gold turned pale yellow-white, a pink went whitish) and the dim green tree showed cyan.
+
+So every colour sent goes through `colour.mjs` (the same as in Decorate the tree 2.0):
+
+1. sRGB → linear light: `(v / 255) ^ gamma` (gamma 2.2 by default; **1.0 = off**, for a controller or xLights output
+   that already corrects). Gold #ffc83c becomes 255, 149, 11.
+2. Dimming **in linear light**: the tree's dim level, the effects and the white shine multiply the light, so a dim
+   colour stays the same colour. The dim level is in % of light: 6 % (the default) gives #1e9e3c → 0, 5, 1: green, not cyan.
+3. **Balance** per channel (R/G/B %): LEDs often look green or blue at full white; lower that channel.
+4. × 255, rounded. The app's brightness setting multiplies the result (light again).
+
+This applies to the decorations, the tree's colour, the star, the tree, trunk and star drawn on a matrix, the party and
+the stripes.
+
+**The 🎨 colour test** (settings page): **Show the colour test** lights the tree for 2 minutes in bands, from the top:
+**pure red, pure green, pure blue** (sent as they are, no gamma, no balance), the 8 decoration colours, white, a 50 %
+grey and the tree's dim colour; the star (if any) goes red, green, blue, 2 s each. **If the red band is not red, the
+model's colour order (RGB/GRB/BRG…) is wrong in xLights or the controller — fix it there, not here** (the same for the
+star). Then change the gamma, the balance and the dim level: while the test shows, the tree follows at once (the page
+writes them with the test in the live `calib` document, the one the front calibration uses; the app uses them for the
+test only); **Save** keeps them.
 
 ## A round mega tree (360°)
 
@@ -98,10 +136,17 @@ the left of the phone lights up on their left. Set it once on the settings page,
 3. **360°: a thin gold stripe** (off by default): while a visitor turns the tree on the phone, a gold stripe shows for
    2 s where the middle of their drawing is, so they can find their side on the real tree.
 
+**The top of a round tree**: there is no fixed part kept for the star. A spot may be as high as the tree is still
+0.9 decoration radii from its trunk, so a decoration there never wraps round the tree; a bigger **size** keeps the spots
+lower. On the phone the part above the highest spot is shaded ("the star’s place"). In the 180° view the spots reach
+0.3 turn each way from the front, a little past the sides, so the sides of the tree are decorated too.
+
 Changing the front or the 180°/360° choice places the spots again (the decorations hung so far stay on the same spot
 numbers). A matrix or a flat model is not changed by any of this.
 
 ## Changes
+
+- **Version 19:** the fixes of Decorate the tree 2.0, keeping the fixed spots: the whole round tree is used: the top fifth is no longer always kept for the star — a spot may go as high as the tree is wide enough for a decoration of that size (the phone shades the part above, "the star’s place"), and the front half (180°) reaches a little further round the sides (0.3 turn each way); on the krlights Megatree (an xLights Tree 180, 42 × 116) the highest spot went from 20 % to 5 % below the top, and the top fifth of the tree from 7 % to 27 % covered by decorations. **Colours for LEDs**: every colour goes through a gamma curve (2.2; 1.0 = off), dimming in linear light and a red/green/blue balance, with a 🎨 colour test on the settings page; the tree’s dim level is a setting (6 % of light). **Small decorations** (under about 12 pixels) are lit as one solid patch of their colour, and the size goes up to 200 %. **The wait**: while a phone waits before its next decorations it cannot pick spots, and the wait survives reloading the page. Decorations saved before the update keep their spot numbers (the spots of a round tree are placed again, so they may show at other places until the next party).
 
 - **Version 18:** trees made as an xLights **Tree 180 / 270 / 90** get the right trunk (the centre of the circle through the lower pixels, not the middle of the box round them), so the spots go to the sides and higher up the tree, and the front and the round-tree drawing on the phones are right; a Tree 360 is unchanged.
 
