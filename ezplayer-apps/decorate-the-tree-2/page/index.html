@@ -352,8 +352,11 @@ function backdrop(set, w, h, t, kind) {
     return { on: v >= -0.01 && v <= 1.01 && fx >= -0.03 && fx <= 1.03, u: uOfFx(Math.max(0, Math.min(1, fx))), v: Math.round(Math.max(0, Math.min(1, v)) * 1000) / 1000 };
   }
   const trayItem = () => ({ k: kind, c: col, f: [...fx], s: size });
+  // the end of this phone's wait, in this phone's time (the app sends it in its own time: skew converts)
+  const s0WaitOf = (s) => (app && s.waits && s.waits[app.clientId] ? s.waits[app.clientId] - skew : 0);
   function startDrag(e, from) {
     if (e.button > 0 || drag || sel === 'star' || sel === 'tree' || status.party || status.phase === 'unconfigured') return;
+    if (nextAt > Date.now()) { note(`You can hang more decorations in ${Math.ceil((nextAt - Date.now()) / 1000)} s.`); return; }   // waiting before the next one: nothing to place (it would blink on the tree)
     if (from === -1 && placed.length >= (status.maxDeco || 1)) { note(`Up to ${status.maxDeco || 1} at once: hang them, or take one off (✕).`); return; }
     e.preventDefault();
     drag = { from, id: e.pointerId, sx: e.clientX, sy: e.clientY, moved: false, touch: e.pointerType !== 'mouse', at: null };
@@ -404,6 +407,7 @@ function backdrop(set, w, h, t, kind) {
   draw = () => {
     if (drag) return;   // the drawing stays as it is while something is dragged
     if (!Array.isArray(status.colors)) return;   // nothing to draw before the first status (the tree, colours and decorations come with it)
+    if (app && s0WaitOf(status) > nextAt) nextAt = s0WaitOf(status);   // the app's own count (also after reloading the page)
     const s = status, svg = el('svg'), decos = s.decos || [], all = s.allKinds || ['bauble'], maxD = s.maxDeco || 1;
     const kl = s.kindList || [['bauble', 'Bauble', '🔴']], sizes = s.sizes || [];
     if (!kl.some(([k]) => k === kind)) kind = kl[0][0];
@@ -456,12 +460,13 @@ function backdrop(set, w, h, t, kind) {
     });
     // the tray: the decoration drawn big, the choices; or the star's / the tree's colours while one of them is picked
     const pickStar = sel === 'star', pickTree = sel === 'tree';
-    el('trayDeco').classList.toggle('off', pickStar || pickTree || placed.length >= maxD);
+    const waitS = Math.ceil((nextAt - Date.now()) / 1000);
+    el('trayDeco').classList.toggle('off', pickStar || pickTree || placed.length >= maxD || waitS > 0);
     el('traySvg').replaceChildren(pickStar ? mk('polygon', { points: pts.map((q) => q.split(',').map((n, j) => ((+n - (j ? 7 : 50)) * 1.6).toFixed(2)).join(',')).join(' '), fill: '#' + s.colors[col] })
       : pickTree ? mk('polygon', { points: '0,-11 10,10 -10,10', fill: '#' + ((s.treeCols || [])[tcol] || '1e9e3c') })
       : deco(NS, kind, 0, 0, s.colors[col], 6 * ((s.sizeMul || [0.7, 1, 1.5])[size] || 1)));
     el('step1').textContent = pickStar ? 'The star: pick its colour and effects' : pickTree ? 'The tree: pick its colour' : typeof sel === 'number' && sel >= 0 ? 'Changing the one with the white outline' : '1 · Pick your decoration';
-    el('trayHint').textContent = pickStar || pickTree ? 'Then press the button below.' : placed.length >= maxD ? `That is ${maxD}: hang them, or take one off (✕).` : '2 · Drag it onto the tree ⬇';
+    el('trayHint').textContent = pickStar || pickTree ? 'Then press the button below.' : waitS > 0 ? `⏳ You can hang more in ${waitS} s` : placed.length >= maxD ? `That is ${maxD}: hang them, or take one off (✕).` : '2 · Drag it onto the tree ⬇';
     const upd = () => { if (typeof sel === 'number' && sel >= 0 && placed[sel]) { Object.assign(placed[sel], { k: kind, c: col, f: [...fx], s: size, bad: '' }); preview(placed[sel], true); } };   // a change goes to the one being changed
     el('kinds').classList.toggle('hidden', kl.length < 2 || pickStar || pickTree);
     el('kinds').replaceChildren(...kl.map(([k, n, e]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = e + ' ' + n; b.setAttribute('aria-pressed', String(k === kind));

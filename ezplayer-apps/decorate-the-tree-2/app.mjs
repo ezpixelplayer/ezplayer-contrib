@@ -469,6 +469,8 @@ export class App {
     /** a visitor dragging a decoration over the tree: a blinking ghost shows where it would go, for 1.5 s after the last one */
     preview(client, d, now) {
         if (!this.lay || now < this.partyUntil) return '';
+        // a phone that is waiting before its next decorations shows nothing on the tree (its old ghost goes at once)
+        if ((this.by.get(client) ?? -Infinity) + this.s.every * 1000 > now) { this.ghosts.delete(client); return ''; }
         const x = this.parse(d);
         if (typeof x === 'string') return '';
         this.expire(now);
@@ -682,6 +684,8 @@ export class App {
         const lay = this.lay, s = this.s;
         return { decos: this.decos.map((d) => [d.u, d.v, d.k, d.c, d.f, d.s]),
             ghosts: [...this.ghosts].map(([by, x]) => ({ by, u: x.u, v: x.v, k: x.k, c: x.c, s: x.s, ok: x.ok, why: x.why })),
+            // when each waiting phone may hang again (so a phone that reloads its page still waits)
+            waits: Object.fromEntries([...this.by].filter(([, t]) => t + s.every * 1000 > Date.now()).map(([c, t]) => [c, t + s.every * 1000])),
             round: !!lay?.round, half: !!lay?.half, turn: s.view === 'all' && !!lay?.round, drawn: !!lay?.drawn,
             lookGuide: s.lookGuide && s.view === 'all', kindList: KINDS.filter(([k]) => s.kinds.includes(k)), allKinds: KINDS.map(([k]) => k), colors: COLORS, every: s.every, party: Date.now() < this.partyUntil,
             lastSet: this.lastSet, lastOk: this.lastOk, hung: this.hung, maxDeco: s.maxDeco, maxOn: s.maxOn, full: this.full, lastBy: this.lastBy,
