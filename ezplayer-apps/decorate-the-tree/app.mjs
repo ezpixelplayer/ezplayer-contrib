@@ -7,11 +7,13 @@
  * go all the way round a 360° mega tree; each phone picks a free spot and a colour, and the tree shows every bauble
  * hung so far for a while after each new one (or all the time). A star on top, if there is one, twinkles (gold, or the
  * colour a visitor picked), shines at each new bauble and joins the party when the tree is full; then it starts again.
+ * Every colour goes through colour.mjs (gamma, dimming in linear light, R/G/B balance) before it reaches the LEDs.
  */
 
 import { THEME } from './theme.mjs';
 import { SPRITES, spriteAt } from './sprites.mjs';
 import { num } from './multi-helpers.mjs';
+import { Colour, hexRgb, scale, mixWhite } from './colour.mjs';
 
 export const COLORS = ['ff2a2a', 'ffc83c', '2a7bff', 'ffffff', 'ff5fc8', 'a05bff', 'ff8c1a', '3cf0ff'];
 // the colours the tree itself can be (v12): green, red, blue, white, gold, pink, purple, ice blue (shown dim behind the decorations)
@@ -104,7 +106,15 @@ export function shapeAt(kind, x, y) {
         default: return d <= 1 ? [1, d < 0.35 && x < 0 && y > 0 ? 0.35 : 0] : null;   // a bauble with a shine
     }
 }
-const DEFAULTS = { target: '', shape: 'tree', star: '', kinds: KINDS.map(([k]) => k), fx: DECO_FX.map(([k]) => k), starFx: 'twinkle', starFxs: STAR_FX.map(([k]) => k), starPick: true, maxFx: 3, maxDeco: 5, starColor: 'ffbe28', starEvery: 30, treeColor: THEME.treeColor ?? '1e9e3c', treePick: true, fps: 20, brightness: 100, spots: 30, every: 60, show: 30, always: false, bg: 'green', restart: true, size: 100, view: 'front', frontDeg: 0, mirror: false, lookGuide: false };
+/** the colour test (settings page): bands from the top. The first three are sent as they are (no gamma, no balance), to
+ *  check the colour order of the model; then the 8 decoration colours, white, a 50 % grey and the tree's dim colour */
+export const TEST_RAW = [[255, 0, 0], [0, 255, 0], [0, 0, 255]];
+export const TEST_BANDS = TEST_RAW.length + COLORS.length + 3;
+// near the top of a round tree a decoration must not go all the way round it: a spot's place must be at least this many
+// decoration radii from the trunk (above the highest such place: the star's place)
+export const TOP_FIT = 0.9;
+const DEFAULTS = { target: '', shape: 'tree', star: '', kinds: KINDS.map(([k]) => k), fx: DECO_FX.map(([k]) => k), starFx: 'twinkle', starFxs: STAR_FX.map(([k]) => k), starPick: true, maxFx: 3, maxDeco: 5, starColor: 'ffbe28', starEvery: 30, treeColor: THEME.treeColor ?? '1e9e3c', treePick: true, fps: 20, brightness: 100, spots: 30, every: 60, show: 30, always: false, bg: 'green', restart: true, size: 100, view: 'front', frontDeg: 0, mirror: false, lookGuide: false,
+    gamma: 2.2, balR: 100, balG: 100, balB: 100, dim: 6 };
 const PARTY_MS = 15000;
 const MAX_CANDIDATES = 3000;
 
@@ -115,7 +125,8 @@ export function cleanSettings(raw) {
         if (Array.isArray(raw[key])) { const k = list.map(([x]) => x).filter((x) => raw[key].includes(x)); if (k.length) s[key] = k; }
     if (STAR_FX.some(([k]) => k === raw.starFx)) s.starFx = raw.starFx;
     for (const k of ['target', 'star']) if (typeof raw[k] === 'string') s[k] = raw[k].trim().slice(0, 200);
-    for (const [k, lo, hi] of [['fps', 5, 30], ['brightness', 10, 100], ['maxFx', 1, MAX_FX], ['maxDeco', 1, 10], ['starEvery', 0, 600], ['spots', 8, 60], ['every', 0, 600], ['show', 10, 300], ['size', 50, 150]]) s[k] = num(raw[k], lo, hi, s[k]);
+    for (const [k, lo, hi] of [['fps', 5, 30], ['brightness', 10, 100], ['maxFx', 1, MAX_FX], ['maxDeco', 1, 10], ['starEvery', 0, 600], ['spots', 8, 60], ['every', 0, 600], ['show', 10, 300], ['size', 50, 200],
+        ['gamma', 1, 3], ['balR', 0, 100], ['balG', 0, 100], ['balB', 0, 100], ['dim', 0, 40]]) s[k] = num(raw[k], lo, hi, s[k]);
     for (const k of ['always', 'restart', 'starPick', 'treePick']) if (typeof raw[k] === 'boolean') s[k] = raw[k];
     if (typeof raw.treeColor === 'string' && /^#?[0-9a-fA-F]{6}$/.test(raw.treeColor)) s.treeColor = raw.treeColor.replace('#', '').toLowerCase();
     if (typeof raw.starColor === 'string' && /^#?[0-9a-fA-F]{6}$/.test(raw.starColor)) s.starColor = raw.starColor.replace('#', '').toLowerCase();
@@ -127,7 +138,6 @@ export function cleanSettings(raw) {
     return s;
 }
 
-const hexRgb = (h) => [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
 function hsv(h, s = 1, v = 1) {
     h = ((h % 1) + 1) % 1 * 6;
     const i = Math.floor(h), f = h - i, p = v * (1 - s), q = v * (1 - s * f), t = v * (1 - s * (1 - f));
@@ -136,8 +146,9 @@ function hsv(h, s = 1, v = 1) {
 
 /**
  * pts: [x, y (up), z] for every pixel. n spots spread evenly over them (farthest-point, by the real distances, so the
- * strands of a mega tree count as far apart as they are), leaving out the top 10 % (a fifth on a round tree) and the bottom 5 % of the height;
- * each pixel within a bauble's radius belongs to the nearest spot. Also where each spot goes on the phone's drawing:
+ * strands of a mega tree count as far apart as they are), leaving out the top 10 % and the bottom 5 % of the height; on a
+ * round tree there is no fixed top: a spot may be as high as the tree is still TOP_FIT radii of a decoration from its
+ * trunk (topV: the highest spot place, v); each pixel within a decoration's radius belongs to the nearest spot. Also where each spot goes on the phone's drawing:
  * u across, 0..1 (round trees: where it is round the trunk as the visitors see it, in turns from the front, -0.5..0.5,
  * + to their right), v down from the top, 0..1.
  */
@@ -227,40 +238,57 @@ export function layout(pts, n, size = 100, shape = 'tree', orient = {}) {
         const hw = hwAt(y1 - y); return Math.max(0, Math.min(1, 0.5 + (x - cx) / (2 * Math.max(hw, 1e-9))));   // across the triangle, as the phone draws it
     };
     const vPhone = (y) => (drawn ? Math.max(0, Math.min(1, ((y1 - y) - yTop) / (yBase - yTop))) : vOf(y));
-    // a round tree narrows to a point: near the top a bauble would be a ring round the whole tree, so the top fifth is
-    // left for the star
-    const top = round ? 0.2 : 0.1;
-    let cand = [];
+    // a round tree narrows to a point: near the top a decoration would be a ring round the whole tree. There is no fixed
+    // cut: a spot may go as high as the tree is still TOP_FIT radii of a decoration from its trunk (worked out below from
+    // the size); above that is the star's place. The front half reaches a little past a quarter turn each way, so the
+    // sides of the tree get spots too
+    const top = round ? 0 : 0.1;
+    let all = [];
     if (drawn) {   // a small matrix: no more decorations than fit with about 12 pixels each
         let treePx = 0; for (let i = 0; i < N; i++) if (zone[i] === 1) treePx++;
         n = Math.max(3, Math.min(n, Math.floor(treePx / 12)));
     }
-    if (drawn) { for (let i = 0; i < N; i++) { const Y = y1 - pts[i][1], X = pts[i][0] - cx; if (zone[i] === 1 && Y > yTop + 0.12 * (yBase - yTop) && Y < yBase - 0.03 * H && Math.abs(X) < hwAt(Y) * 0.85) cand.push(i); } }
-    else for (let i = 0; i < N; i++) { const v = vOf(pts[i][1]); if (v >= top && v <= 0.95 && (!half || Math.abs(relP(pts[i])) <= 0.25)) cand.push(i); }
-    if (!cand.length) cand = [...Array(N).keys()];
-    const step = Math.max(1, Math.floor(cand.length / MAX_CANDIDATES));
-    cand = cand.filter((_, k) => k % step === 0);
+    if (drawn) { for (let i = 0; i < N; i++) { const Y = y1 - pts[i][1], X = pts[i][0] - cx; if (zone[i] === 1 && Y > yTop + 0.12 * (yBase - yTop) && Y < yBase - 0.03 * H && Math.abs(X) < hwAt(Y) * 0.85) all.push(i); } }
+    else for (let i = 0; i < N; i++) { const v = vOf(pts[i][1]); if (v >= top && v <= 0.95 && (!half || Math.abs(relP(pts[i])) <= 0.3)) all.push(i); }
+    if (!all.length) all = [...Array(N).keys()];
     const d2 = (a, b) => (pts[a][0] - pts[b][0]) ** 2 + (pts[a][1] - pts[b][1]) ** 2 + (pts[a][2] - pts[b][2]) ** 2;
-    // the first spot: near the top, in the middle (the front of a round tree)
-    const topY = y1 - (top + 0.05) * H;
-    let first = cand[0], best = Infinity;
-    for (const i of cand) { const [x, y] = pts[i]; const d = (round ? (relP(pts[i]) * Math.PI * W) ** 2 : (x - cx) ** 2) + (y - topY) ** 2; if (d < best) { best = d; first = i; } }
-    const spots = [first];
-    const dist = cand.map((i) => d2(i, first));
-    while (spots.length < Math.min(n, cand.length)) {
-        let j = 0;
-        for (let k = 1; k < dist.length; k++) if (dist[k] > dist[j]) j = k;
-        if (dist[j] <= 0) break;
-        const s = cand[j];
-        spots.push(s);
-        for (let k = 0; k < dist.length; k++) dist[k] = Math.min(dist[k], d2(cand[k], s));
+    // n spots spread over the candidates (farthest-point, at most MAX_CANDIDATES of them), and the radius of a decoration
+    // from the smallest gap between two spots
+    const spread = (list) => {
+        const step = Math.max(1, Math.floor(list.length / MAX_CANDIDATES));
+        const cand = list.filter((_, k) => k % step === 0);
+        // the first spot: near the top (a round tree: its highest candidate), in the middle (the front of a round tree)
+        let hi = top;
+        if (round) { hi = 1; for (const i of cand) hi = Math.min(hi, vOf(pts[i][1])); }
+        const topY = y1 - (hi + 0.05) * H;
+        let first = cand[0], best = Infinity;
+        for (const i of cand) { const [x, y] = pts[i]; const d = (round ? (relP(pts[i]) * Math.PI * W) ** 2 : (x - cx) ** 2) + (y - topY) ** 2; if (d < best) { best = d; first = i; } }
+        const spots = [first];
+        const dist = cand.map((i) => d2(i, first));
+        while (spots.length < Math.min(n, cand.length)) {
+            let j = 0;
+            for (let k = 1; k < dist.length; k++) if (dist[k] > dist[j]) j = k;
+            if (dist[j] <= 0) break;
+            const s = cand[j];
+            spots.push(s);
+            for (let k = 0; k < dist.length; k++) dist[k] = Math.min(dist[k], d2(cand[k], s));
+        }
+        let gap = Infinity;
+        for (let a = 0; a < spots.length; a++) for (let b = a + 1; b < spots.length; b++) gap = Math.min(gap, Math.sqrt(d2(spots[a], spots[b])));
+        return { spots, r: (isFinite(gap) ? gap : H / 10) * 0.42 * size / 100 };
+    };
+    let { spots, r } = spread(all);
+    // a round tree, second pass: no spot where a decoration of that radius would wrap round the trunk; spread again over
+    // the rest (the radius never grows, so every spot still fits). topV: the highest place left (the phone shades above it)
+    let topV = 0;
+    if (round) {
+        const fit = all.filter((i) => Math.hypot(pts[i][0] - cx, pts[i][2] - cz) >= TOP_FIT * r);
+        if (fit.length) { all = fit; const again = spread(all); spots = again.spots; r = Math.min(r, again.r); }
+        topV = 1; for (const i of all) topV = Math.min(topV, vOf(pts[i][1]));
     }
-    let gap = Infinity;
-    for (let a = 0; a < spots.length; a++) for (let b = a + 1; b < spots.length; b++) gap = Math.min(gap, Math.sqrt(d2(spots[a], spots[b])));
-    const r = (isFinite(gap) ? gap : H / 10) * 0.42 * size / 100, r2 = r * r;
+    const r2 = r * r;
     const map = new Int16Array(N).fill(-1);
     for (let i = 0; i < N; i++) {
-        if (round && vOf(pts[i][1]) < top - 0.05) continue;
         if (drawn && zone[i] !== 1) continue;
         let bd = r2;
         for (let k = 0; k < spots.length; k++) { const d = d2(i, spots[k]); if (d <= bd) { bd = d; map[i] = k; } }
@@ -279,7 +307,8 @@ export function layout(pts, n, size = 100, shape = 'tree', orient = {}) {
     const counts = new Int32Array(spots.length);
     for (let i = 0; i < N; i++) if (map[i] >= 0) counts[map[i]]++;
     const starAng = Float32Array.from(starDu, (x, i) => ((Math.atan2(starDv[i], x) / (2 * Math.PI)) % 1 + 1) % 1);
-    return { spots: spots.map((i) => [r2d(uOf(pts[i])), r2d(vPhone(pts[i][1]))]), map, du, dv, counts, round, drawn, zone, starAng, half,
+    return { spots: spots.map((i) => [r2d(uOf(pts[i])), r2d(vPhone(pts[i][1]))]), map, du, dv, counts, round, drawn, zone, starAng, half, r, topV: r2d(topV),
+        vAll: Float32Array.from(pts, (p) => vOf(p[1])),   // each pixel's height, 0 the top .. 1 the bottom: for the colour test's bands
         ang: round ? Float32Array.from(pts, angOf) : null };   // each pixel's angle round the trunk: for the stripes that show the front
 }
 
@@ -312,13 +341,14 @@ async function pixelsOf(base, model) {
 
 export class App {
     static startTypes = ['hang', 'star'];
-    live = 'calib';   // the settings page writes it while the front is being set (read twice a second, see multi.mjs)
+    live = 'calib';   // the settings page writes it while the front is set or the colour test shows (read twice a second, see multi.mjs)
 
     constructor(s) {
         this.s = s; this.ready = false; this.tree = null; this.star = null; this.lay = null; this.key = '';
         this.orn = ''; this.kinds = ''; this.fxs = ''; this.by = new Map(); this.last = -1; this.lastSet = []; this.hung = 0; this.lastAt = 0; this.lastBy = null; this.showUntil = 0; this.partyUntil = 0;
         this.problems = []; this.twinkle = null;
-        this.calib = null; this.calibN = null; this.looks = new Map();   // the front being set (a white stripe); visitors turning the tree (thin stripes)
+        this.calib = null; this.calibN = null; this.test = null; this.looks = new Map();   // the front being set (a white stripe), the colour test; visitors turning the tree
+        this.colKey = ''; this.col = null;   // the colours of the settings (gamma, balance) (thin stripes)
         this.starCol = ''; this.starFx = null; this.starAng = null; this.starBy = new Map(); this.starAt = 0; this.starLastBy = null;
         this.treeCol = ''; this.treeBy = new Map(); this.treeAt = 0; this.treeLastBy = null;
         this.usesBy = {};   // what visitors did, for the statistics (multi.mjs sends it): decorations hung, star and tree colours   // the tree's colour, picked by a visitor ('' = the one in the settings)
@@ -371,7 +401,9 @@ export class App {
         if (Array.isArray(sf) && sf.length && sf.length <= MAX_FX && sf.every((k) => STAR_FX.some(([x]) => x === k))) this.starFx = sf;
     }
 
-    /** the settings page while the front is being set: { deg, mirror, n, secs }; a white stripe shows that front on the tree */
+    /** the settings page, live: { deg, mirror, secs } the front being set (a white stripe shows it on the tree), { test, gamma,
+     *  balR, balG, balB, dim } the colour test with the values being tried (used for the test only, until they are saved);
+     *  n changes at each press */
     onLive(o, now) {
         const n = o && typeof o === 'object' ? o.n : 'none';   // 'none': no such document yet
         if (n === this.calibN) return;
@@ -380,6 +412,8 @@ export class App {
         if (first || n === 'none') return;   // left from before the app started: not shown again
         const secs = Math.max(0, Math.min(300, +o.secs || 0)), deg = ((Math.round((+o.deg || 0) / 15) * 15) % 360 + 360) % 360;
         this.calib = secs ? { f: frontOf(deg, !!o.mirror), until: now + secs * 1000 } : null;
+        const ts = Math.max(0, Math.min(300, +o.test || 0)), s = this.s;
+        this.test = ts ? { until: now + ts * 1000, col: new Colour(num(o.gamma, 1, 3, s.gamma), [num(o.balR, 0, 100, s.balR), num(o.balG, 0, 100, s.balG), num(o.balB, 0, 100, s.balB)]), dim: num(o.dim, 0, 40, s.dim) } : null;
     }
 
     /** a visitor turning the tree on the phone (360°): a thin stripe shows for a moment where the middle of their drawing is */
@@ -469,76 +503,98 @@ export class App {
 
     step(now) {
         if (this.partyUntil && now > this.partyUntil) { this.partyUntil = 0; this.lastSet = []; this.orn = '0'.repeat(this.orn.length); this.kinds = '0'.repeat(this.orn.length); this.fxs = '0'.repeat(this.orn.length); this.starCol = ''; this.starFx = null; this.treeCol = ''; }
+        if (this.test && now > this.test.until) this.test = null;
     }
 
     showing(now) {
-        return this.ready && (this.s.always || now < this.showUntil || now < this.partyUntil || (this.calib && now < this.calib.until)
+        return this.ready && (this.s.always || now < this.showUntil || now < this.partyUntil || (this.calib && now < this.calib.until) || !!this.test
             || [...this.looks.values()].some((l) => now < l.until));
+    }
+
+    /** the colours of the settings (gamma, balance), made again only when they change */
+    colour() {
+        const s = this.s, k = [s.gamma, s.balR, s.balG, s.balB].join('|');
+        if (k !== this.colKey) { this.colKey = k; this.col = new Colour(s.gamma, [s.balR, s.balG, s.balB]); }
+        return this.col;
+    }
+
+    /**
+     * the light (linear) of spot sp's decoration on pixel i, or null when the pixel is outside its shape. A spot on fewer
+     * than about 12 pixels is one solid patch of its colour (no white shine, no ribbon: they wash a colour out on a coarse
+     * tree). flash: just hung (it blinks for 4 s)
+     */
+    decoL(sp, i, t, col, flash) {
+        const kind = KINDS[+this.kinds[sp]]?.[0] ?? 'bauble';
+        const m = B64.indexOf(this.fxs[sp]), keys = DECO_FX.filter((_, b) => m > 0 && m & (1 << b)).map(([x]) => x);
+        if (!keys.length) keys.push('glow');
+        const f = keys[Math.floor(t / FX_TURN + rnd(sp + 11) * keys.length) % keys.length];   // several effects: they take turns
+        const [k, w] = decoLight(f, t, sp, i);
+        const own = f === 'rainbow' ? hsv(t * 0.5 + sp * 0.13) : hexRgb(COLORS[+this.orn[sp] - 1]);
+        if (this.lay.counts[sp] < 12) return flash ? (Math.floor(t * 6) % 2 ? col.lin(own) : [0, 0, 0]) : scale(col.lin(own), k);
+        const at = shapeAt(kind, this.lay.du[i], this.lay.dv[i]);
+        if (!at) return null;
+        if (flash && Math.floor(t * 6) % 2) return [1, 1, 1];
+        const other = own.join() === '255,200,60' ? [255, 255, 255] : [255, 200, 60];   // a present's ribbon: gold (white on a gold box)
+        const base = at[2] ? at[2] : at[0] ? own : kind === 'cane' ? [255, 255, 255] : other;
+        return mixWhite(scale(mixWhite(col.lin(base), at[1]), k), w);
     }
 
     frames(now) {
         if (!this.showing(now)) return [];
-        const t = now / 1000, party = now < this.partyUntil, g = this.tree, map = this.lay.map, out = new Uint8Array(g.n * 3);
-        const drawn = this.lay.drawn, zone = this.lay.zone;
+        const t = now / 1000, party = now < this.partyUntil, g = this.tree, lay = this.lay, map = lay.map, out = new Uint8Array(g.n * 3);
+        const put = (o, i, c) => { o[i * 3] = c[0]; o[i * 3 + 1] = c[1]; o[i * 3 + 2] = c[2]; };
+        // every colour: sRGB -> linear light (gamma), dimmed in light, then balanced to bytes (colour.mjs)
+        const test = this.test, col = test ? test.col : this.colour(), dim = (test ? test.dim : this.s.dim) / 100;
+        const treeL = col.hex(this.treeCol || this.s.treeColor);
+        if (test) {   // the colour test: bands from the top; the star cycles red, green, blue (2 s each) as they are
+            const bands = [...TEST_RAW, ...COLORS.map((h) => col.led(col.hex(h))), col.led([1, 1, 1]), col.led(col.lin([128, 128, 128])), col.led(scale(treeL, dim))];
+            for (let i = 0; i < g.n; i++) put(out, i, bands[Math.min(TEST_BANDS - 1, Math.floor(lay.vAll[i] * TEST_BANDS))]);
+            const raw = TEST_RAW[Math.floor(t / 2) % 3], list = [{ geom: g, bytes: out }];
+            for (const star of this.stars ?? []) { const sb = new Uint8Array(star.geom.n * 3); for (let i = 0; i < star.geom.n; i++) put(sb, i, raw); list.push({ geom: star.geom, bytes: sb }); }
+            return list;
+        }
+        const drawn = lay.drawn, zone = lay.zone;
         // stripes on a round tree, top to bottom: the front being set (white, the rest dim), or where visitors are looking
         // (gold); as wide as the nearest strand, so a tree with few strands still shows one
-        const ang = this.lay.ang, calibOn = !!(ang && this.calib && now < this.calib.until);
+        const ang = lay.ang, calibOn = !!(ang && this.calib && now < this.calib.until);
         const stripes = !ang ? [] : calibOn ? [{ f: this.calib.f, a: 0 }]
             : [...this.looks.values()].filter((l) => now < l.until).map((l) => ({ f: frontOf(this.s.frontDeg, this.s.mirror), a: l.a }));
         const off = (i, st) => { const r = ((relOf(ang[i], st.f) - st.a) % 1 + 1.5) % 1 - 0.5; return Math.abs(r); };
         const near = stripes.map((st) => { let m = 1; for (let i = 0; i < g.n; i++) m = Math.min(m, off(i, st)); return m + 0.012; });
-        // the tree between the decorations: its colour (the settings', or a visitor's), dim; or off
-        const bg = this.s.bg === 'off' ? [0, 0, 0] : hexRgb(this.treeCol || this.s.treeColor).map((v) => Math.round(v * (drawn ? 0.3 : 0.17)));
+        const goldL = col.lin([255, 210, 40]), black = [0, 0, 0], white = [1, 1, 1];
+        // the tree between the decorations: its colour (the settings', or a visitor's) at the dim level, in light; or off
+        const bgL = this.s.bg === 'off' ? black : scale(treeL, dim), trunkL = col.lin([70, 32, 8]);
         const shine = Math.max(0, 1 - (now - Math.max(this.lastAt, this.starAt)) / 1200);
         const sBase = hexRgb(this.starCol || this.s.starColor), sList = (this.starFx ?? [this.s.starFx]).length ? (this.starFx ?? [this.s.starFx]) : ['twinkle'];
-        // a pixel of a star (a star model, or the star drawn on a matrix), with the star's colour and effect
-        const starPx = (i, n, ang, tw) => {
-            if (party) return hsv(t * 0.6 + i / n);
+        // a pixel of a star (a star model, or the star drawn on a matrix), with the star's colour and effect, in light
+        const starL = (i, n, a, tw) => {
+            if (party) return col.lin(hsv(t * 0.6 + i / n));
             // several effects chosen: they take turns (FX_TURN seconds each), so each one is seen clearly
             const sf = sList[Math.floor(t / FX_TURN) % sList.length];
-            let k = 1, col = sBase, white = 0;
+            let k = 1, c = sBase, wh = 0;
             if (sf === 'twinkle') k = 0.4 + 0.6 * (0.5 + 0.5 * Math.sin(t * 4 + tw));
             if (sf === 'blink') k = Math.floor(t * 2) % 2 ? 1 : 0;
             if (sf === 'pulse') { const p = (t * 0.9) % 1; k = 0.04 + 0.96 * Math.max(Math.exp(-((p - 0.1) ** 2) / 0.003), 0.8 * Math.exp(-((p - 0.3) ** 2) / 0.003)); }
-            if (sf === 'spin') { const a = ((ang - t * 0.6) % 1 + 1) % 1; k = 0.1 + 0.9 * Math.max(0, 1 - a * 3); white = Math.max(0, 1 - a * 8) * 0.6; }
-            if (sf === 'sparkle') { const w = Math.max(0, Math.sin(t * (4 + rnd(i) * 5) + rnd(i + 3) * 6.3)) ** 12; k = 0.5 + 0.5 * w; white = w; }
-            if (sf === 'rainbow') col = hsv(t * 0.4 + ang);
-            return col.map((v) => { const x = v * k; return Math.min(255, x + (255 - x) * Math.max(shine, white)); });
+            if (sf === 'spin') { const q = ((a - t * 0.6) % 1 + 1) % 1; k = 0.1 + 0.9 * Math.max(0, 1 - q * 3); wh = Math.max(0, 1 - q * 8) * 0.6; }
+            if (sf === 'sparkle') { const w = Math.max(0, Math.sin(t * (4 + rnd(i) * 5) + rnd(i + 3) * 6.3)) ** 12; k = 0.5 + 0.5 * w; wh = w; }
+            if (sf === 'rainbow') c = hsv(t * 0.4 + a);
+            return mixWhite(scale(col.lin(c), k), Math.max(shine, wh));
         };
+        const flashOn = now - this.lastAt < 4000;
         for (let i = 0; i < g.n; i++) {
             const sp = map[i], z = drawn ? zone[i] : 1;
-            let c = z === 1 ? bg : z === 2 ? [70, 32, 8] : [0, 0, 0];
-            if (z === 3) c = starPx(i, g.n, this.lay.starAng[i], rnd(i) * 6.3);
-            else if (party) c = z ? hsv(i / g.n * 3 - t * 0.5) : [0, 0, 0];
-            else if (sp >= 0 && this.orn[sp] !== '0') {
-                const kind = KINDS[+this.kinds[sp]]?.[0] ?? 'bauble';
-                let at = shapeAt(kind, this.lay.du[i], this.lay.dv[i]);
-                if (!at && kind !== 'bauble' && this.lay.counts[sp] < 12) {   // too few pixels for the shape: the whole spot, still telling them apart
-                    const y = this.lay.dv[i];
-                    at = kind === 'cane' ? (Math.floor(y * 3 + 10) % 2 ? [1, 0] : [0, 1]) : kind === 'present' ? (Math.abs(y) < 0.2 ? [0, 0] : [1, 0]) : kind === 'flake' || kind === 'star' ? [1, 0.35] : [1, 0];
-                }
-                if (at) {
-                    if (this.lastSet.includes(sp) && now - this.lastAt < 4000 && Math.floor(t * 6) % 2) c = [255, 255, 255];
-                    else {
-                        const m = B64.indexOf(this.fxs[sp]), keys = DECO_FX.filter((_, b) => m > 0 && m & (1 << b)).map(([x]) => x);
-                        if (!keys.length) keys.push('glow');
-                        const f = keys[Math.floor(t / FX_TURN + rnd(sp + 11) * keys.length) % keys.length];   // several effects: they take turns
-                        const [k, w] = decoLight(f, t, sp, i);
-                        const own = f === 'rainbow' ? hsv(t * 0.5 + sp * 0.13) : hexRgb(COLORS[+this.orn[sp] - 1]);
-                        const other = own.join() === '255,200,60' ? [255, 255, 255] : [255, 200, 60];   // a present's ribbon: gold (white on a gold box)
-                        const base = at[2] ? at[2] : at[0] ? own : kind === 'cane' ? [255, 255, 255] : other;
-                        c = base.map((v) => { const x = (v + (255 - v) * at[1]) * k; return Math.min(255, x + (255 - x) * w); });
-                    }
-                }
-            }
-            if (calibOn) c = off(i, stripes[0]) <= near[0] ? [255, 255, 255] : c.map((v) => v * 0.25);
-            else for (let k = 0; k < stripes.length; k++) if (off(i, stripes[k]) <= near[k]) c = [255, 210, 40];
-            out[i * 3] = c[0]; out[i * 3 + 1] = c[1]; out[i * 3 + 2] = c[2];
+            let L = z === 1 ? bgL : z === 2 ? trunkL : black;
+            if (z === 3) L = starL(i, g.n, lay.starAng[i], rnd(i) * 6.3);
+            else if (party) L = z ? col.lin(hsv(i / g.n * 3 - t * 0.5)) : black;
+            else if (sp >= 0 && this.orn[sp] !== '0') L = this.decoL(sp, i, t, col, flashOn && this.lastSet.includes(sp)) ?? L;
+            if (calibOn) L = off(i, stripes[0]) <= near[0] ? white : scale(L, 0.25);
+            else for (let k = 0; k < stripes.length; k++) if (off(i, stripes[k]) <= near[k]) L = goldL;
+            put(out, i, col.led(L));
         }
         const list = [{ geom: g, bytes: out }];
         for (const star of this.stars ?? []) {
             const sg = star.geom, sb = new Uint8Array(sg.n * 3);
-            for (let i = 0; i < sg.n; i++) { const c = starPx(i, sg.n, star.ang[i] ?? i / sg.n, star.twinkle[i]); sb[i * 3] = c[0]; sb[i * 3 + 1] = c[1]; sb[i * 3 + 2] = c[2]; }
+            for (let i = 0; i < sg.n; i++) put(sb, i, col.led(starL(i, sg.n, star.ang[i] ?? i / sg.n, star.twinkle[i])));
             list.push({ geom: sg, bytes: sb });
         }
         return list;
@@ -551,7 +607,11 @@ export class App {
     }
 
     status() {
-        return { spots: this.lay?.spots ?? [], round: !!this.lay?.round, half: !!this.lay?.half, turn: this.s.view === 'all' && !!this.lay?.round,
+        const every = this.s.every * 1000;
+        return { spots: this.lay?.spots ?? [], round: !!this.lay?.round,
+            topV: this.lay?.topV ?? 0,   // round trees: above this no spot (the star's place; the phone shades it)
+            // when each waiting phone may hang again, in the app's time (so a phone that reloads its page still waits)
+            waits: Object.fromEntries([...this.by].filter(([, t]) => t + every > Date.now()).map(([c, t]) => [c, t + every])), half: !!this.lay?.half, turn: this.s.view === 'all' && !!this.lay?.round,
             lookGuide: this.s.lookGuide && this.s.view === 'all', orn: this.orn, kinds: this.kinds, kindList: KINDS.filter(([k]) => this.s.kinds.includes(k)), allKinds: KINDS.map(([k]) => k), colors: COLORS, every: this.s.every, party: Date.now() < this.partyUntil,
             last: this.last, lastSet: this.lastSet, hung: this.hung, maxDeco: this.s.maxDeco, lastBy: this.lastBy, star: !!this.star, starPick: !!this.star && this.s.starPick, starCol: this.starCol || this.s.starColor,
             starAt: this.starAt, starLastBy: this.starLastBy, starEvery: this.s.starEvery,

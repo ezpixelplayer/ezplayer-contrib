@@ -30,6 +30,8 @@
   let sel = -1, col = 0, tcol = 0, nextAt = 0, sentAt = 0, starNext = 0, treeNext = 0;   // sel: a spot, 'star' or 'tree'   // sentAt: a bauble on its way; the button waits for the answer (3 s at most)
   // a spot (u across, v down the tree's grid) drawn on a tree shape: narrow at the top, wide at the bottom
   const P = (u, v) => [50 + (u - 0.5) * (12 + 76 * v), 12 + v * 96];
+  // the end of this phone's wait, in this phone's time (the app sends it in its own time: skew converts)
+  const s0WaitOf = (s) => (app && s.waits && s.waits[app.clientId] ? s.waits[app.clientId] - skew : 0);
   // a round tree: a spot comes as where it is round the trunk (turns from the front, + to the right); the phone shows
   // the half facing the visitor (va: how far they turned the tree, 360° only), the front in the middle
   let va = 0, lookTimer = 0, swipeX = null;
@@ -43,6 +45,7 @@
   el('svg').addEventListener('touchend', (e) => { if (swipeX === null) return; const dx = e.changedTouches[0].clientX - swipeX; swipeX = null; if (Math.abs(dx) > 40) turnBy(dx < 0 ? 1 : -1); }, { passive: true });
   draw = () => {
     const s = status, svg = el('svg'), ns = 'http://www.w3.org/2000/svg', sp = s.spots || [], orn = s.orn || '';
+    if (app && s0WaitOf(s) > nextAt) nextAt = s0WaitOf(s);   // the app's own count (also after reloading the page)
     for (const i of [...picks.keys()]) if (orn[i] !== '0' || i >= sp.length) picks.delete(i);
     if (sel === 'star' ? !s.starPick : sel === 'tree' ? !s.treePick : sel >= 0 && !picks.has(sel)) sel = -1;
     const maxD = s.maxDeco || 1;
@@ -54,6 +57,14 @@
     if (s.treePick) { tri.style.cursor = 'pointer'; tri.onclick = () => { sel = 'tree'; picks.clear(); render(); }; }
     svg.append(tri);
     const trunk = document.createElementNS(ns, 'rect'); trunk.setAttribute('x', 44); trunk.setAttribute('y', 110); trunk.setAttribute('width', 12); trunk.setAttribute('height', 8); trunk.setAttribute('fill', '#5a3412'); svg.append(trunk);
+    // a round tree: above topV it is too narrow for a decoration (the star's place): shaded, no spots there
+    if (s.round && s.topV > 0.02) {
+      const yv = 12 + s.topV * 96, hw = (12 + 76 * s.topV) / 2;
+      const shade = document.createElementNS(ns, 'polygon'); shade.setAttribute('points', `50,6 ${(50 + hw).toFixed(2)},${yv.toFixed(2)} ${(50 - hw).toFixed(2)},${yv.toFixed(2)}`);
+      shade.setAttribute('fill', '#000a'); shade.setAttribute('stroke', '#ffffff55'); shade.setAttribute('stroke-width', '0.4'); shade.setAttribute('stroke-dasharray', '1.2 1'); shade.style.pointerEvents = 'none';
+      svg.append(shade);
+      if (yv > 20) { const lab = document.createElementNS(ns, 'text'); lab.setAttribute('x', 50); lab.setAttribute('y', Math.max(14, yv - 1.5)); lab.setAttribute('text-anchor', 'middle'); lab.setAttribute('font-size', '3.2'); lab.setAttribute('fill', '#ffffffaa'); lab.textContent = 'the star\u2019s place'; lab.style.pointerEvents = 'none'; svg.append(lab); }
+    }
     // the star: in its colour on the lights (or the colour being picked); a visitor can tap it to change its colour
     const star = document.createElementNS(ns, 'polygon'), pts = [];
     for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? 2.6 : 6.4; pts.push((50 + r * Math.cos(a)).toFixed(2) + ',' + (7 + r * Math.sin(a)).toFixed(2)); }
@@ -65,7 +76,9 @@
     if (!s.turn) va = 0;
     el('turn').classList.toggle('hidden', !s.turn);
     el('turnLabel').textContent = SIDES[Math.round(va * 8) % 8];
-    const uOf = (u) => { if (!s.round) return u; const r = ((u - va) % 1 + 1.5) % 1 - 0.5; return Math.abs(r) <= 0.26 ? Math.max(0.03, Math.min(0.97, 0.5 + 2 * r)) : null; };
+    const uOf = (u) => { if (!s.round) return u; const r = ((u - va) % 1 + 1.5) % 1 - 0.5;
+      if (s.half) return Math.abs(r) <= 0.31 ? Math.max(0.03, Math.min(0.97, 0.5 + r * 0.47 / 0.3)) : null;   // the front half: 0.3 turn each way
+      return Math.abs(r) <= 0.26 ? Math.max(0.03, Math.min(0.97, 0.5 + 2 * r)) : null; };
     if (!kl.some(([k]) => k === kind)) kind = kl[0][0];
     sp.forEach(([u0, v], i) => {
       const u = uOf(u0);
@@ -79,6 +92,7 @@
       c.style.cursor = 'pointer';
       c.onclick = () => {
         if (orn[i] !== '0') { el('note').textContent = mine.has(i) ? 'That is yours! ✨' : 'This spot is taken. Pick a free one.'; return; }
+        if (nextAt > Date.now() && !picks.has(i)) { el('note').textContent = `You can hang more decorations in ${Math.ceil((nextAt - Date.now()) / 1000)} s.`; return; }
         if (sel === 'star' || sel === 'tree') sel = -1;
         if (picks.has(i)) { if (sel === i) { picks.delete(i); sel = picks.size ? [...picks.keys()].pop() : -1; } else { sel = i; const p = picks.get(i); kind = p.k; col = p.c; fx = [...p.f]; } }
         else if (maxD === 1) { picks.clear(); picks.set(i, { k: kind, c: col, f: [...fx] }); sel = i; }
