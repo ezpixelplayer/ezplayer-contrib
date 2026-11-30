@@ -18,7 +18,7 @@ settings page on the home network.
 | 🟢 **simon** | 7 | Repeat the colours the lights show; one more each round | 👆 tap |
 | 🔢 **count-the-colours** | 6 | Party game for up to 8 phones: count how many times a colour flashes | 👆 tap |
 | 🌟 **race-to-the-star** | 6 | Up to 8 phones race climbers up a tree or matrix (tap, sing, shake or run); the winner lights the star | 👆 tap · 🎤 voice · 📱 shake · 🏃 run |
-| 💬 **messages** | 7 | Send a message, an animated picture (73 GIFs), an effect or a drawing to a matrix | — |
+| 💬 **messages** | 8 | Send a message, an animated picture (73 GIFs), an effect or a drawing to a matrix; messages can also scroll along the house's icicles (roofline, gables, snow) | — |
 | 📅 **advent-calendar** | 6 | Open one more door every day of December and see its surprise | — |
 | 🎄 **decorate-the-tree** | 19 | Hang decorations (baubles, candy canes, bells, presents…) with colours and effects, several at once; change the star's colour and effect, and the tree's colour | — |
 | 🎄 **decorate-the-tree-2** | 3 | Decorate the tree 2.0: pick a decoration, colour, effect and size, then drag it anywhere on the tree while it shows live on the real tree; colours with gamma and balance (colour test on the settings page) | 👆 drag |

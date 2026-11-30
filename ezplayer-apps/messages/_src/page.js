@@ -51,6 +51,7 @@
     let t = s.message || '';
     if (s.now && app && s.now.id === app.clientId) t = '✨ Yours is on the lights now!';
     else if (mine >= 0) t = mine === 0 ? 'Yours is next!' : 'Yours is number ' + (mine + 1) + ' in line.';
+    if (s.house) t += (t ? ' · ' : '') + '🏠 Showing along the house';   // the message goes along the house's icicles too (or only)
     say(t);
   };
   el('send').addEventListener('click', () => {
