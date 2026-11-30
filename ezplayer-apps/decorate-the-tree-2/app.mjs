@@ -197,13 +197,39 @@ const wrapT = (x) => ((x % 1) + 1.5) % 1 - 0.5;   // turns, -0.5..0.5
  * (farthest-point by the real distances, so the strands of a mega tree count as far apart as they are).
  * orient (round trees): { deg, mirror } where the front is, half: only the front half (the phones show it).
  */
+/** the centre of the circle through the pixels of the lowest third of a round tree (least squares: x² + z² + Dx + Ez + F = 0);
+ *  falls back to the middle of the box when the pixels do not make a circle */
+export function axisOf(pts, y0, H, bx, bz) {
+    let n = 0, sx = 0, sz = 0, sxx = 0, szz = 0, sxz = 0, sxr = 0, szr = 0, sr = 0;
+    for (const [x, y, z] of pts) {
+        if (y - y0 > 0.35 * H) continue;
+        const X = x - bx, Z = z - bz, r = X * X + Z * Z;
+        n++; sx += X; sz += Z; sxx += X * X; szz += Z * Z; sxz += X * Z; sxr += X * r; szr += Z * r; sr += r;
+    }
+    if (n < 6) return [bx, bz];
+    // the normal equations of [D E F]: [[sxx sxz sx][sxz szz sz][sx sz n]] · [D E F] = -[sxr szr sr]
+    const m = [[sxx, sxz, sx, -sxr], [sxz, szz, sz, -szr], [sx, sz, n, -sr]];
+    for (let c = 0; c < 3; c++) {
+        let p = c; for (let r = c + 1; r < 3; r++) if (Math.abs(m[r][c]) > Math.abs(m[p][c])) p = r;
+        if (Math.abs(m[p][c]) < 1e-12) return [bx, bz];
+        [m[c], m[p]] = [m[p], m[c]];
+        for (let r = 0; r < 3; r++) if (r !== c) { const f = m[r][c] / m[c][c]; for (let k = c; k < 4; k++) m[r][k] -= f * m[c][k]; }
+    }
+    const D = m[0][3] / m[0][0], E = m[1][3] / m[1][1];
+    const ax = bx - D / 2, az = bz - E / 2;
+    return Number.isFinite(ax) && Number.isFinite(az) ? [ax, az] : [bx, bz];
+}
+
 export function layout(pts, maxOn = 30, size = 100, shape = 'tree', orient = {}) {
     pts = faceFront(pts);
     const N = pts.length;
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity, z0 = Infinity, z1 = -Infinity;
     for (const [x, y, z] of pts) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
     const H = (y1 - y0) || 1, W = (x1 - x0) || 1, vOf = (y) => (y1 - y) / H;
-    const round = z1 - z0 > 0.25 * W, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
+    const round = z1 - z0 > 0.25 * W;
+    // the trunk: a round tree's pixels lie on circles round it. The middle of the box is right for a full 360° tree but
+    // not for a Tree 180 / 270 / 90 (a part of a circle): there the axis is found from the circle through the lower pixels
+    const [cx, cz] = round ? axisOf(pts, y0, H, (x0 + x1) / 2, (z0 + z1) / 2) : [(x0 + x1) / 2, (z0 + z1) / 2];
     const F = frontOf(orient.deg, orient.mirror), half = round && !!orient.half;
     const angOf = ([x, , z]) => Math.atan2(z - cz, x - cx), relP = (p) => relOf(angOf(p), F);
     // a flat model (a matrix) gets a tree drawn on it: a triangle (green), a trunk (brown) and a star on top; the
@@ -228,6 +254,7 @@ export function layout(pts, maxOn = 30, size = 100, shape = 'tree', orient = {})
     const vPhone = (y) => (drawn ? Math.max(0, Math.min(1, ((y1 - y) - yTop) / (yBase - yTop))) : vOf(y));
     const top = round ? 0.2 : 0.05;
     const pu = new Float32Array(N), pv = new Float32Array(N), vAll = new Float32Array(N), okC = new Uint8Array(N), paint = new Uint8Array(N);
+    const ring = round ? Float32Array.from(pts, ([x, , z]) => Math.hypot(x - cx, z - cz)) : null;   // how far each pixel is from the trunk
     for (let i = 0; i < N; i++) {
         const p = pts[i], v = vOf(p[1]);
         pu[i] = uOf(p); pv[i] = vPhone(p[1]); vAll[i] = v;
@@ -236,8 +263,10 @@ export function layout(pts, maxOn = 30, size = 100, shape = 'tree', orient = {})
             paint[i] = zone[i] === 1 ? 1 : 0;
             okC[i] = zone[i] === 1 && Y > yTop + 0.06 * (yBase - yTop) && Y < yBase - 0.02 * H && Math.abs(X) < hwAt(Y) * 0.9 ? 1 : 0;
         } else {
-            paint[i] = !round || v >= top - 0.05 ? 1 : 0;
-            okC[i] = v >= top && v <= 0.96 && (!half || Math.abs(pu[i]) <= 0.27) ? 1 : 0;
+            paint[i] = 1;
+            // a round tree: how high a decoration may go is worked out below from its size; the front half a little wider
+            // than a quarter turn each way, so decorations at the sides of the drawing still land on the tree
+            okC[i] = (round ? v <= 0.985 : v >= top && v <= 0.96) && (!half || Math.abs(pu[i]) <= 0.3) ? 1 : 0;
         }
     }
     let cand = [];
@@ -265,7 +294,13 @@ export function layout(pts, maxOn = 30, size = 100, shape = 'tree', orient = {})
     for (let a = 0; a < spots.length; a++) for (let b = a + 1; b < spots.length; b++) gap = Math.min(gap, Math.sqrt(d2(spots[a], spots[b])));
     const r = (isFinite(gap) && gap > 0 ? gap : H / 10) * 0.42 * size / 100;
     const starAng = Float32Array.from(starDu, (x, i) => ((Math.atan2(starDv[i], x) / (2 * Math.PI)) % 1 + 1) % 1);
-    return { N, H, pts, pu, pv, vAll, okC, paint, cand, r, round, drawn, zone, starAng, half, F, cx, cz, n,
+    // round trees: no middle where even a Small decoration would wrap round the tree; topV = the highest reachable point
+    let topV = 0;
+    if (round && !drawn) {
+        topV = 1;
+        for (let i = 0; i < N; i++) { if (okC[i] && ring[i] < TOP_FIT * r * 0.7) okC[i] = 0; if (okC[i] && vAll[i] < topV) topV = vAll[i]; }
+    }
+    return { N, H, pts, pu, pv, vAll, okC, paint, cand, r, round, drawn, zone, starAng, half, F, cx, cz, n, ring, topV,
         ang: round ? Float32Array.from(pts, angOf) : null };   // each pixel's angle round the trunk: for the stripes that show the front
 }
 
@@ -329,6 +364,10 @@ async function pixelsOf(base, model) {
     throw new Error(`"${model}" has no pixel positions in the player.`);
 }
 
+// a decoration near the top of a round tree must not go all the way round it: the tree there must be at least this many
+// decoration radii from its middle (Small reaches higher than Large; the very top stays for the star)
+export const TOP_FIT = 0.9;
+const TOO_HIGH = 'Too near the top for this size: try Small, or lower down';
 const NOT_ON = 'Not on the tree', TOO_CLOSE = 'Too close to another decoration', TOO_BIG = 'Too big for this place: try Small or another spot', FULL = 'The tree is full';
 const keysOf = (m) => DECO_FX.filter((_, b) => m & (1 << b)).map(([x]) => x);
 const r3 = (v) => Math.round(v * 1000) / 1000;
@@ -464,7 +503,11 @@ export class App {
     }
 
     /** why a decoration cannot go at pixel c with radius rr ('' = it can) */
-    whyNot(c, rr, si, extra) { return c < 0 ? NOT_ON : this.fits(c, rr, extra) ? '' : si === 2 ? TOO_BIG : TOO_CLOSE; }
+    whyNot(c, rr, si, extra) {
+        if (c < 0) return NOT_ON;
+        if (this.lay.ring && this.lay.ring[c] < TOP_FIT * rr) return TOO_HIGH;   // this size would wrap round the top of the tree
+        return this.fits(c, rr, extra) ? '' : si === 2 ? TOO_BIG : TOO_CLOSE;
+    }
 
     /** a visitor dragging a decoration over the tree: a blinking ghost shows where it would go, for 1.5 s after the last one */
     preview(client, d, now) {
@@ -685,6 +728,7 @@ export class App {
         return { decos: this.decos.map((d) => [d.u, d.v, d.k, d.c, d.f, d.s]),
             ghosts: [...this.ghosts].map(([by, x]) => ({ by, u: x.u, v: x.v, k: x.k, c: x.c, s: x.s, ok: x.ok, why: x.why })),
             // when each waiting phone may hang again (so a phone that reloads its page still waits)
+            topV: lay?.topV ?? 0,   // round trees: above this the tree is too narrow (the phone shades it)
             waits: Object.fromEntries([...this.by].filter(([, t]) => t + s.every * 1000 > Date.now()).map(([c, t]) => [c, t + s.every * 1000])),
             round: !!lay?.round, half: !!lay?.half, turn: s.view === 'all' && !!lay?.round, drawn: !!lay?.drawn,
             lookGuide: s.lookGuide && s.view === 'all', kindList: KINDS.filter(([k]) => s.kinds.includes(k)), allKinds: KINDS.map(([k]) => k), colors: COLORS, every: s.every, party: Date.now() < this.partyUntil,

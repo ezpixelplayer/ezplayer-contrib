@@ -140,5 +140,9 @@ most 5 times a second while dragging, `hang` with `d`: a list of up to `maxDeco`
 
 ## Changes
 
+- **Version 3:** the whole tree is reachable: on a round tree the top is no longer always kept for the star — a decoration may go as high as the tree is wide enough for its size (Small reaches higher; a too big one is refused with "Too near the top for this size"), the front half reaches a little further round the sides, and the phone shades the part above the highest reachable point ("the star’s place"). On a real 5760-pixel mega tree this raised the reachable part from 29 % to 56 % of the pixels (the front half: from 50 % to about 95 %). Trees made as an xLights **Tree 180 / 270 / 90** (part of a circle) now get the right trunk: it was taken as the middle of the box round the pixels, which for a Tree 180 lies in front of the real trunk, so the sides looked like the back and the top too narrow; it is now the centre of the circle through the lower pixels. On a real Tree 180 mega tree (42 strands × 116) this took the reachable part from 43 % to 98 % of the pixels and the phone drawing from 77 % to 100 %.
+
+- **Version 2:** while a phone waits before its next decorations, it cannot start placing new ones: the tray is greyed with "⏳ You can hang more in … s", and the app ignores that phone’s previews (its old one leaves the tree at once), so nothing blinks on the tree during the wait. The wait survives reloading the page.
+
 - **Version 1:** first version: made from Decorate the tree 17 with free placement by dragging, the live preview on the
   real tree, sizes, and colours corrected for LEDs (gamma, balance, dim level in light, colour test).
