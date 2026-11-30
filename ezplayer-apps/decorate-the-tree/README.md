@@ -103,6 +103,8 @@ numbers). A matrix or a flat model is not changed by any of this.
 
 ## Changes
 
+- **Version 18:** trees made as an xLights **Tree 180 / 270 / 90** get the right trunk (the centre of the circle through the lower pixels, not the middle of the box round them), so the spots go to the sides and higher up the tree, and the front and the round-tree drawing on the phones are right; a Tree 360 is unchanged.
+
 - **Version 17:** 📊 statistics: each use by a visitor is reported to the host panel, which keeps them night by night (the most used apps of the night).
 
 - **Version 16:** a round mega tree: the middle of the phone is the front of the real tree, with the visitors' left and right (the spots were turned a quarter round and mirrored); the front is set on the settings page while a white stripe shows it on the tree; the phones show only the front half (180°) or the whole tree with ◀ ▶ to turn it (360°), with an optional gold stripe where a visitor is looking; decorations are no longer mirrored on a round tree.

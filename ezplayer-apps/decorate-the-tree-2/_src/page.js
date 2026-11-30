@@ -156,6 +156,16 @@
     const tri = mk('polygon', { points: '50,6 94,108 6,108', fill: dk(tc, 0.45), stroke: sel === 'tree' ? '#fff' : dk(tc, 0.8), 'stroke-width': sel === 'tree' ? '1' : '0.5' });
     if (s.treePick) { tri.style.cursor = 'pointer'; tri.onclick = () => { if (sel === 'tree') sel = -1; else sel = 'tree'; render(); }; }
     svg.append(tri, mk('rect', { x: 44, y: 108, width: 12, height: 9, fill: '#5a3412' }));
+    // a round tree: above topV it is too narrow for decorations (the star's place): shaded, so nobody tries there
+    if (s.round && s.topV > 0.02) {
+      const yv = 12 + s.topV * 96, hw = PW(s.topV) / 2;
+      const shade = mk('polygon', { points: `50,6 ${(50 + hw).toFixed(2)},${yv.toFixed(2)} ${(50 - hw).toFixed(2)},${yv.toFixed(2)}`, fill: '#000a', stroke: '#ffffff55', 'stroke-width': '0.4', 'stroke-dasharray': '1.2 1' });
+      shade.style.pointerEvents = 'none';
+      const lab = mk('text', { x: 50, y: Math.max(14, yv - 1.5), 'text-anchor': 'middle', 'font-size': '3.2', fill: '#ffffffaa' });
+      lab.textContent = 'the star\u2019s place';
+      lab.style.pointerEvents = 'none';
+      svg.append(shade); if (yv > 20) svg.append(lab);
+    }
     // the star: in its colour on the lights (or the colour being picked); a visitor can tap it to change it
     const pts = [];
     for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? 2.6 : 6.4; pts.push((50 + r * Math.cos(a)).toFixed(2) + ',' + (7 + r * Math.sin(a)).toFixed(2)); }

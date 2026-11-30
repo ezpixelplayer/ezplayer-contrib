@@ -172,13 +172,39 @@ export const frontOf = (deg = 0, mirror = false) => ({ a: Math.PI / 2 + (mirror 
 export const relOf = (a, f) => ((((f.a - a) / (2 * Math.PI)) % 1 + 1.5) % 1 - 0.5) * f.m;
 
 /** orient (round trees): { deg, mirror } where the front is, half: only the front half gets spots (the phones show it) */
+/** the centre of the circle through the pixels of the lowest third of a round tree (least squares: x² + z² + Dx + Ez + F = 0);
+ *  falls back to the middle of the box when the pixels do not make a circle */
+export function axisOf(pts, y0, H, bx, bz) {
+    let n = 0, sx = 0, sz = 0, sxx = 0, szz = 0, sxz = 0, sxr = 0, szr = 0, sr = 0;
+    for (const [x, y, z] of pts) {
+        if (y - y0 > 0.35 * H) continue;
+        const X = x - bx, Z = z - bz, r = X * X + Z * Z;
+        n++; sx += X; sz += Z; sxx += X * X; szz += Z * Z; sxz += X * Z; sxr += X * r; szr += Z * r; sr += r;
+    }
+    if (n < 6) return [bx, bz];
+    // the normal equations of [D E F]: [[sxx sxz sx][sxz szz sz][sx sz n]] · [D E F] = -[sxr szr sr]
+    const m = [[sxx, sxz, sx, -sxr], [sxz, szz, sz, -szr], [sx, sz, n, -sr]];
+    for (let c = 0; c < 3; c++) {
+        let p = c; for (let r = c + 1; r < 3; r++) if (Math.abs(m[r][c]) > Math.abs(m[p][c])) p = r;
+        if (Math.abs(m[p][c]) < 1e-12) return [bx, bz];
+        [m[c], m[p]] = [m[p], m[c]];
+        for (let r = 0; r < 3; r++) if (r !== c) { const f = m[r][c] / m[c][c]; for (let k = c; k < 4; k++) m[r][k] -= f * m[c][k]; }
+    }
+    const D = m[0][3] / m[0][0], E = m[1][3] / m[1][1];
+    const ax = bx - D / 2, az = bz - E / 2;
+    return Number.isFinite(ax) && Number.isFinite(az) ? [ax, az] : [bx, bz];
+}
+
 export function layout(pts, n, size = 100, shape = 'tree', orient = {}) {
     pts = faceFront(pts);
     const N = pts.length;
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity, z0 = Infinity, z1 = -Infinity;
     for (const [x, y, z] of pts) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
     const H = (y1 - y0) || 1, W = (x1 - x0) || 1, vOf = (y) => (y1 - y) / H;
-    const round = z1 - z0 > 0.25 * W, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
+    const round = z1 - z0 > 0.25 * W;
+    // the trunk: a round tree's pixels lie on circles round it. The middle of the box is right for a full 360° tree but
+    // not for a Tree 180 / 270 / 90 (a part of a circle): there the axis is found from the circle through the lower pixels
+    const [cx, cz] = round ? axisOf(pts, y0, H, (x0 + x1) / 2, (z0 + z1) / 2) : [(x0 + x1) / 2, (z0 + z1) / 2];
     const F = frontOf(orient.deg, orient.mirror), half = round && !!orient.half;
     const angOf = ([x, , z]) => Math.atan2(z - cz, x - cx), relP = (p) => relOf(angOf(p), F);
     // a flat model (a matrix) gets a tree drawn on it: a triangle (green), a trunk (brown) and a star on top; the
