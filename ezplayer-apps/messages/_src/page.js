@@ -1,4 +1,6 @@
   let tab = 'text', colour = 1, fx = '', gif = '', gifKey = '', pen = 2, grid = null, gw = 0, gh = 0, painting = false;
+  let where = '';   // the place picked ('all' = Everywhere), remembered on the phone
+  try { where = localStorage.getItem('msgPlace') || ''; } catch (e) {}
   el('namePanel').classList.add('hidden');
   const TABS = [['text', '💬 Message'], ['gif', '🎞️ Picture'], ['fx', '✨ Effect'], ['draw', '🖌️ Draw']];
   function swatches(box, cur, set, from = 1) {
@@ -21,9 +23,22 @@
   el('canvas').addEventListener('pointermove', (e) => { if (painting) paint(e); });
   el('canvas').addEventListener('pointerup', () => { painting = false; });
   el('clear').addEventListener('click', () => { grid.fill(0); drawCanvas(); });
+  // the places visitors can pick (the ones ready), and Everywhere when the show allows it
+  const placesOf = (s) => (s.places || []).filter((p) => p.ready !== false);
+  function chosen(s) {
+    const ps = placesOf(s);
+    if (where === 'all' && s.everywhere) return { id: 'all', name: 'Everywhere', emoji: '✨', allow: { text: true, gif: false, fx: false, draw: false }, all: true };
+    return ps.find((p) => p.id === where) || (s.everywhere && ps.length > 1 && !where ? { id: 'all', name: 'Everywhere', emoji: '✨', allow: { text: true }, all: true } : ps[0]) || null;
+  }
   draw = () => {
-    const s = status, a = s.allow || { text: true, fx: true, draw: true, gif: false };
-    const tabs = TABS.filter(([k]) => a[k] !== false);
+    const s = status, ps = placesOf(s), pl = chosen(s);
+    // "Where": only when there is more than one place (one place looks like before)
+    const opts = ps.map((p) => [p.id, p.emoji + ' ' + p.name + ((p.queue || []).length ? ' · ' + p.queue.length + ' waiting' : '')]);
+    if (s.everywhere) opts.push(['all', '✨ Everywhere']);
+    el('wherePanel').classList.toggle('hidden', opts.length < 2);
+    seg(el('where'), opts, pl ? pl.id : '', (v) => { where = v; try { localStorage.setItem('msgPlace', v); } catch (e) {} });
+    const a = (pl && pl.allow) || {};
+    const tabs = TABS.filter(([k]) => a[k]);
     if (!tabs.some(([k]) => k === tab) && tabs.length) tab = tabs[0][0];
     seg(el('tabs'), tabs, tab, (v) => { tab = v; });
     el('tabs').classList.toggle('hidden', tabs.length < 2);
@@ -41,23 +56,29 @@
       el('gifs').replaceChildren(...gl.map(([f, n]) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-pressed', String(f === gif));
         const im = document.createElement('img'); im.src = 'gifs/' + f; im.alt = ''; b.append(im, n); b.addEventListener('click', () => { gif = f; render(); }); return b; }));
     }
-    if (s.drawSize && (s.drawSize[0] !== gw || s.drawSize[1] !== gh)) {
-      [gw, gh] = s.drawSize; grid = new Uint8Array(gw * gh); el('canvas').width = gw; el('canvas').height = gh;
+    const ds = pl && pl.drawSize;   // each matrix has its own shape
+    if (ds && (ds[0] !== gw || ds[1] !== gh)) {
+      [gw, gh] = ds; grid = new Uint8Array(gw * gh); el('canvas').width = gw; el('canvas').height = gh;
       el('canvas').style.aspectRatio = gw + ' / ' + gh; el('canvas').style.maxHeight = '55vh'; el('canvas').style.width = 'auto'; el('canvas').style.maxWidth = '100%';
     }
     if (grid) drawCanvas();
-    el('send').disabled = !app || s.phase === 'unconfigured';
-    const mine = (s.queue || []).findIndex((q) => app && q.id === app.clientId);
+    el('send').disabled = !app || s.phase === 'unconfigured' || !pl || !tabs.length;
+    // what is showing in the place picked, and where this phone's request is (in any place)
+    const many = ps.length > 1, mineNow = ps.find((p) => p.now && app && p.now.id === app.clientId);
     let t = s.message || '';
-    if (s.now && app && s.now.id === app.clientId) t = '✨ Yours is on the lights now!';
-    else if (mine >= 0) t = mine === 0 ? 'Yours is next!' : 'Yours is number ' + (mine + 1) + ' in line.';
-    if (s.house) t += (t ? ' · ' : '') + '🏠 Showing along the house';   // the message goes along the house's icicles too (or only)
+    if (pl && !pl.all) t = pl.now ? 'On ' + (many ? pl.emoji + ' ' + pl.name : 'the lights') + ' now: ' + pl.now.label : (many ? pl.emoji + ' ' + pl.name + ': nothing showing. Send yours!' : t);
+    let mine = null;
+    for (const p of ps) { const i = (p.queue || []).findIndex((q) => app && q.id === app.clientId); if (i >= 0 && (!mine || i < mine.i)) mine = { i, p }; }
+    if (mineNow) t = '✨ Yours is on ' + (many ? mineNow.emoji + ' ' + mineNow.name : 'the lights') + ' now!';
+    else if (mine) t = (mine.i === 0 ? 'Yours is next' : 'Yours is number ' + (mine.i + 1) + ' in line') + (many ? ' on ' + mine.p.emoji + ' ' + mine.p.name : '') + '!';
+    if (!many && pl && pl.kind === 'house') t += (t ? ' · ' : '') + '🏠 Showing along the house';
     say(t);
   };
   el('send').addEventListener('click', () => {
-    if (tab === 'text') { const t = el('text').value.trim(); if (!t) { el('note').textContent = 'Write or pick a message first.'; return; } send({ type: 'text', text: t, color: colour }); }
-    else if (tab === 'gif') { if (!gif) { el('note').textContent = 'Pick a picture first.'; return; } send({ type: 'gif', f: gif }); }
-    else if (tab === 'fx') { if (!fx) { el('note').textContent = 'Pick an effect first.'; return; } send({ type: 'fx', fx }); }
-    else { if (!grid.some((v) => v)) { el('note').textContent = 'Draw something first.'; return; } send({ type: 'draw', w: gw, h: gh, px: Array.from(grid).join('') }); }
+    const pl = chosen(status), place = pl ? pl.id : undefined;
+    if (tab === 'text') { const t = el('text').value.trim(); if (!t) { el('note').textContent = 'Write or pick a message first.'; return; } send({ type: 'text', text: t, color: colour, place }); }
+    else if (tab === 'gif') { if (!gif) { el('note').textContent = 'Pick a picture first.'; return; } send({ type: 'gif', f: gif, place }); }
+    else if (tab === 'fx') { if (!fx) { el('note').textContent = 'Pick an effect first.'; return; } send({ type: 'fx', fx, place }); }
+    else { if (!grid.some((v) => v)) { el('note').textContent = 'Draw something first.'; return; } send({ type: 'draw', w: gw, h: gh, px: Array.from(grid).join(''), place }); }
     el('send').disabled = true; say('Sending…'); setTimeout(render, 1200);
   });

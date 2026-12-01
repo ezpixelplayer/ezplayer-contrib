@@ -106,3 +106,4 @@ Every part works on its own: only the sound, only the words, only the machine, o
 - **Version 1:** first version.
 
 - **Version 2:** new ways to play: 📱 tilting the phone and 🧍 the body sensor, next to the finger. The `new` (and `join`) event carries `control`: `finger`, `tilt` or `body`.
+- **Version 9:** a custom model drawn as a grid (a garage door, a panel) can now be picked as the matrix: it counts when its pixels fill at least half of its render buffer, and its frames go through that buffer so the picture follows the layout (the idea of PR #41).

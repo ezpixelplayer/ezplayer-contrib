@@ -73,3 +73,4 @@ Without that step the page shows a plain box in their place and only the show in
 - **Version 2:** 📊 statistics: each use by a visitor is reported to the host panel, which keeps them night by night (the most used apps of the night).
 
 - **Version 1:** first version.
+- **Version 3:** a custom model drawn as a grid (a garage door, a panel) can now be picked as the matrix: it counts when its pixels fill at least half of its render buffer, and its frames go through that buffer so the picture follows the layout (the idea of PR #41).

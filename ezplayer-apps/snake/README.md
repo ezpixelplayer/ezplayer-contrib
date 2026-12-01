@@ -84,3 +84,4 @@ Every part works on its own: only the sound, only the words, only the machine, o
 - **Version 3:** 🎉 when someone wins or loses: a sound (built in or your own WAV), the words said out loud and/or written across the lights, and a machine (bubbles, fog, lights…) for a few seconds; all off by default.
 
 - **Version 2:** a swipe that started on an arrow button sent two turns (the button and the swipe); now it is only the button.
+- **Version 8:** a custom model drawn as a grid (a garage door, a panel) can now be picked as the matrix: it counts when its pixels fill at least half of its render buffer, and its frames go through that buffer so the picture follows the layout (the idea of PR #41).

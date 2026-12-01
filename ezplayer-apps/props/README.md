@@ -70,3 +70,4 @@ Approval of requests by the crew (ShowPlay's control page). DMX lights cannot be
 - **Version 2:** a group made of submodels lights only those submodels (before, it lit the whole models they belong to).
 
 - **Version 3:** on the settings page, tapping a group or model on an empty line makes a whole prop line, with an icon and a name guessed from it, which you can change; tapping more adds them to that prop, and **➕ New prop** starts the next one. A new instance starts with no props (the example Wings and Arches are gone).
+- **Version 7:** a custom model drawn as a grid (a garage door, a panel) can now be picked as the matrix: it counts when its pixels fill at least half of its render buffer, and its frames go through that buffer so the picture follows the layout (the idea of PR #41).

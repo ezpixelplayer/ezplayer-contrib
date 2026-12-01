@@ -287,3 +287,4 @@ Every part works on its own: only the sound, only the words, only the machine, o
   (WLED with DMX output, FPP), by Art-Net or by E1.31; the full guide above (smart plugs, relays, radio remotes,
   pulse mode, fog machines, safety).
 - **Version 2:** the longer word filter (Portuguese and English) for the texts in the settings.
+- **Version 11:** a custom model drawn as a grid (a garage door, a panel) can now be picked as the matrix: it counts when its pixels fill at least half of its render buffer, and its frames go through that buffer so the picture follows the layout (the idea of PR #41).

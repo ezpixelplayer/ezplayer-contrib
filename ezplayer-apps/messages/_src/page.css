@@ -1,3 +1,6 @@
+  .wheres { display: flex; flex-wrap: wrap; gap: 6px; }
+  .wheres button { flex: 1 1 40%; min-height: 46px; border-radius: 12px; border: 2px solid var(--line); background: var(--raise); color: var(--text); font: 700 15px/1.2 system-ui, sans-serif; cursor: pointer; padding: 6px 8px; }
+  .wheres button[aria-pressed="true"] { border-color: var(--accent); background: #3a2f12; }
   .tabs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; width: 100%; max-width: 420px; }
   .tabs button { min-height: 46px; border-radius: 12px; border: 2px solid var(--line); background: var(--panel); color: var(--text); font: 700 15px/1 system-ui, sans-serif; cursor: pointer; }
   .tabs button[aria-pressed="true"] { border-color: var(--accent); background: #3a2f12; }

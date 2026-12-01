@@ -5,7 +5,7 @@
  * "Along the house", the part that talks to EZPlayer: it reads where every pixel of the house's icicle and outline
  * models is (targets?detail=nodes) and keeps one overlay lease per model (exclusive, replace, with the app token, like
  * the props apps' multi.mjs) while the house shows something, closed again as soon as it shows nothing, so the models
- * go back to the show. It runs on its own clock next to player.mjs, which keeps the matrix lease ("both at once").
+ * go back to the show. It runs on its own clock, one for each house place, next to the matrix places (places.mjs).
  *
  * The game gives housePlan(now) -> null (the house is free) or { s (settings), draw(scene, now) -> what Scene.frame
  * takes }. Without EZP_APP_TOKEN (the tests) nothing is started; setTargets() gives the pixels directly.
@@ -33,7 +33,7 @@ export class House {
     /** the ribbon for these settings (built again when the models or how they are read change) */
     ribbonFor(s) {
         const ice = namesOf(s.house), out = namesOf(s.outlines);
-        const key = JSON.stringify([ice, out, s.houseOrder, s.reverse, s.letterRows]);
+        const key = JSON.stringify([ice, out, s.houseOrder, s.sides, s.reverse, s.letterRows]);
         if (key === this.key && this.rib) return this.rib;
         const miss = [...ice, ...out].filter((m) => !this.targets.has(m));
         // while pixels are read, the ribbon of the same models (a missing one read again) keeps going
@@ -41,7 +41,7 @@ export class House {
         this.key = key; this.builtKey = key;
         const get = (names) => names.filter((m) => this.targets.get(m)?.n).map((m) => ({ name: m, ...this.targets.get(m) }));
         const problems = [...ice, ...out].filter((m) => this.targets.get(m)?.problem).map((m) => this.targets.get(m).problem);
-        this.rib = ice.length ? buildRibbon(get(ice), get(out), { order: s.houseOrder, reverse: s.reverse, rows: s.letterRows }) : null;
+        this.rib = ice.length ? buildRibbon(get(ice), get(out), { order: s.houseOrder, sides: s.sides, reverse: s.reverse, rows: s.letterRows }) : null;
         this.problems = [...problems, ...(this.rib?.problems ?? [])];
         this.info = !ice.length ? 'No icicle models chosen yet.' : this.rib.W ? this.rib.info : 'No drops found in the icicle models.';
         if (this.problems.length) this.info += ' Problems: ' + this.problems.join('; ');
@@ -85,8 +85,10 @@ export class House {
         const stop = () => { this.quit = true; };
         process.on('SIGTERM', stop);
         process.on('SIGINT', stop);
-        void this.loop(name);
+        void this.loop(name).finally(() => { process.off('SIGTERM', stop); process.off('SIGINT', stop); });
     }
+    /** a house place removed or changed in the settings: its leases are closed and its loop ends */
+    stop() { this.quit = true; }
 
     async loop(name) {
         const base = (process.env.EZP_API_URL ?? 'http://127.0.0.1:3000').replace(/\/$/, '');
