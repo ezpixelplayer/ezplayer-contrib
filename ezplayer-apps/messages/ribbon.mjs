@@ -11,62 +11,21 @@
  * The owner never enters a count or a length. No dependencies; nothing here talks to the player (house.mjs does).
  */
 
-import { Text, hsv } from './lights.mjs';
+import { hsv, plain } from './lights.mjs';
+import { textBitmap } from './fonts.mjs';
 
-// ---- small fonts for short drops (lights.mjs's 5x8 font is used from 7 rows up, through its Text class)
-// 3 x 5 (M, N, W are 4 wide); lower case letters use the capitals
-const F5 = {
-    A: '.#.|#.#|###|#.#|#.#', B: '##.|#.#|##.|#.#|##.', C: '.##|#..|#..|#..|.##', D: '##.|#.#|#.#|#.#|##.', E: '###|#..|##.|#..|###',
-    F: '###|#..|##.|#..|#..', G: '.##|#..|#.#|#.#|.##', H: '#.#|#.#|###|#.#|#.#', I: '###|.#.|.#.|.#.|###', J: '..#|..#|..#|#.#|.#.',
-    K: '#.#|#.#|##.|#.#|#.#', L: '#..|#..|#..|#..|###', M: '#..#|####|####|#..#|#..#', N: '#..#|##.#|#.##|#..#|#..#', O: '.#.|#.#|#.#|#.#|.#.',
-    P: '##.|#.#|##.|#..|#..', Q: '.#.|#.#|#.#|##.|.##', R: '##.|#.#|##.|#.#|#.#', S: '.##|#..|.#.|..#|##.', T: '###|.#.|.#.|.#.|.#.',
-    U: '#.#|#.#|#.#|#.#|###', V: '#.#|#.#|#.#|#.#|.#.', W: '#..#|#..#|####|####|#..#', X: '#.#|#.#|.#.|#.#|#.#', Y: '#.#|#.#|.#.|.#.|.#.',
-    Z: '###|..#|.#.|#..|###', 0: '###|#.#|#.#|#.#|###', 1: '.#.|##.|.#.|.#.|###', 2: '##.|..#|.#.|#..|###', 3: '##.|..#|.#.|..#|##.',
-    4: '#.#|#.#|###|..#|..#', 5: '###|#..|##.|..#|##.', 6: '.##|#..|###|#.#|###', 7: '###|..#|.#.|.#.|.#.', 8: '###|#.#|###|#.#|###',
-    9: '###|#.#|###|..#|##.', '!': '#|#|#|.|#', '?': '##.|..#|.#.|...|.#.', '.': '.|.|.|.|#', ',': '.|.|.|#|#', "'": '#|#|.|.|.',
-    '-': '...|...|###|...|...', ':': '.|#|.|#|.', '+': '...|.#.|###|.#.|...', '(': '.#|#.|#.|#.|.#', ')': '#.|.#|.#|.#|#.',
-    '/': '..#|..#|.#.|#..|#..', '=': '...|###|...|###|...', '"': '#.#|#.#|...|...|...', '<': '..#|.#.|#..|.#.|..#', '>': '#..|.#.|..#|.#.|#..',
-};
-// 3 rows, "dots": for drops of 3 or 4 pixels; hard to read, but a word still goes by
-const F3 = {
-    A: '.#.|###|#.#', B: '#..|###|###', C: '###|#..|###', D: '##.|#.#|##.', E: '###|##.|###', F: '###|##.|#..', G: '##.|#.#|###',
-    H: '#.#|###|#.#', I: '###|.#.|###', J: '..#|..#|##.', K: '#.#|##.|#.#', L: '#..|#..|###', M: '###|###|#.#', N: '##.|#.#|#.#',
-    O: '###|#.#|###', P: '###|###|#..', Q: '###|###|..#', R: '###|##.|#.#', S: '.##|.#.|##.', T: '###|.#.|.#.', U: '#.#|#.#|###',
-    V: '#.#|#.#|.#.', W: '#.#|###|###', X: '#.#|.#.|#.#', Y: '#.#|.#.|.#.', Z: '##.|.#.|.##', 0: '###|#.#|###', 1: '##.|.#.|###',
-    2: '##.|.#.|.##', 3: '###|.##|###', 4: '#.#|###|..#', 5: '.##|.#.|##.', 6: '#..|###|###', 7: '###|..#|..#', 8: '###|###|###',
-    9: '###|###|..#', '!': '#|#|.', '?': '##|.#|..', '.': '.|.|#', ',': '.|.|#', "'": '#|.|.', '-': '..|##|..', ':': '.|#|.', '+': '.#.|###|.#.',
-};
-
-/** the letters' columns: [{ bits (row r lit when bits & 1 << r), li (which letter, for its colour; -1 for a space) }], h rows */
-export function layoutText(text, rows) {
-    const cols = [];
-    let li = -1;
-    if (rows >= 7) {   // lights.mjs's 5x8 font: capitals on rows 1-6, the tails of g, y... on row 7; row 0 is empty, so 7 rows are used
-        const sc = rows >= 14 ? 2 : 1, t = new Text(1, 8, text, [0, 0, 0]);
-        const chars = [...t.text];
-        for (let ci = 0; ci < t.cols.length; ci++) {
-            const ch = chars[Math.floor(ci / 5)];
-            if (ci % 5 === 0 && ch !== ' ') li++;
-            let bits = 0;
-            for (const r of t.cols[ci]) if (r >= 1) for (let k = 0; k < sc; k++) bits |= 1 << ((r - 1) * sc + k);
-            for (let k = 0; k < sc; k++) cols.push({ bits, li: ch === ' ' ? -1 : li });
-        }
-        return { cols, h: 7 * sc };
+// ---- the letters (fonts.mjs: the visitor's font and style; the classic letters fit the drops as before)
+/** the letters' columns: [{ bits (row r lit when bits & 1 << r), li (which letter, for its colour; -1 for a space) }], h rows;
+ *  o = { font, style } */
+export function layoutText(text, rows, o = {}) {
+    const tb = textBitmap(plain(text) || '?', rows, { ...o, house: true }), sc = tb.sc, cols = [];
+    for (const c of tb.cols) {
+        let bits = 0;
+        if (sc === 1) bits = c.bits;
+        else for (let r = 0; r < tb.h; r++) if (c.bits & (1 << r)) for (let k = 0; k < sc; k++) bits |= 1 << (r * sc + k);
+        for (let k = 0; k < sc; k++) cols.push({ bits, li: c.li });
     }
-    const font = rows >= 5 ? F5 : F3, fh = rows >= 5 ? 5 : 3;
-    for (const ch0 of String(text)) {
-        const ch = ch0.toUpperCase();
-        if (ch === ' ' || !font[ch]) { if (cols.length) { cols.push({ bits: 0, li: -1 }, { bits: 0, li: -1 }); } continue; }
-        li++;
-        const g = font[ch].split('|');
-        for (let x = 0; x < g[0].length; x++) {
-            let bits = 0;
-            for (let r = 0; r < fh; r++) if (g[r][x] === '#') bits |= 1 << r;
-            cols.push({ bits, li });
-        }
-        cols.push({ bits: 0, li: -1 });   // a dark drop between letters
-    }
-    return { cols, h: fh };
+    return { cols, h: tb.h * sc };
 }
 
 // ---- geometry
@@ -114,7 +73,7 @@ export function dropsOf(world, n) {
 
 /**
  * the ribbon: models = [{ name, world, n }] icicle models (in the order chosen), outlines = [{ name, world, n }],
- * opts = { order: 'list' | 'pos', reverse, rows: 'common' | 'shortest' | 3..12, sides: 'front' | 'along' }.
+ * opts = { order: 'list' | 'pos', reverse, rows: 'common' | 'shortest' | 3..12, sides: 'along' | 'street' }.
  * -> { cols (drops and gaps along the house, left to right), W, rows (letter height), common, shortest, maps (per model:
  *      Int32Array column per node and Int16Array row per node; outlines: row -1), info, problems }
  */
@@ -158,12 +117,12 @@ export function buildRibbon(models, outlines = [], opts = {}) {
             turn[k] = true;
         });
     const spacing = median(spacings) || 1;
-    // the columns, as seen from the front (opts.sides 'front', the default): a drop takes a column of its own when it is at
+    // the columns. opts.sides 'along' (the default): every drop a column, the letters follow the eaves all round (a porch
+    // corner seen at an angle from the street shows its letters too). opts.sides 'street', as seen from the front: a drop takes a column of its own when it is at
     // least half a spacing further along the house than the last one, otherwise it shows the same column (so a side going
     // back, or the corner of a porch, does not squash the letters: from the street it is only as wide as it looks);
-    // opts.sides 'along': every drop a column (letters follow the eaves all round, for a house seen from all sides).
     // Dark columns for a gap between two models (a door, the garage further on), at most 12.
-    const front = opts.sides !== 'along';
+    const front = opts.sides === 'street';
     const cols = [];
     let lastAt = null;
     ms.forEach((m, k) => {

@@ -10,6 +10,7 @@
  */
 
 import { num, hsv } from './player.mjs';
+import { fontOf, styleOf, FONTS, STYLES } from './fonts.mjs';
 import fs from 'node:fs';
 import { Text, Fx, Anim, FX_LIST, FX_NAMES, PAL, hexRgb, plain, isBad, setBadExtra } from './lights.mjs';
 import { readGif } from './gif.mjs';
@@ -218,7 +219,7 @@ export class Game {
             if (!this.s.free && !presetsOf(this.s).includes(t)) return 'Pick one of the messages.';
             if (isBad(t)) return 'That message cannot be shown.';
             const c = Number.isInteger(d.color) && d.color >= 1 && d.color < PAL.length ? d.color : 1;
-            item = { kind, label: t, text: t, color: PAL[c] };
+            item = { kind, label: t, text: t, color: PAL[c], font: fontOf(d.font), style: styleOf(d.style) };   // the visitor's letters (fonts.mjs)
         } else if (kind === 'fx') {
             if (!FX_LIST[this.s.theme].some(([k]) => k === d.fx)) return 'Pick one of the effects.';
             item = { kind, label: FX_NAMES[d.fx], fx: d.fx };
@@ -248,7 +249,7 @@ export class Game {
         const s = this.s;
         let secs;
         if (p.house) {   // along the house a message goes from one end to the other (N times)
-            it.house = this.houseText(p, it.text, p.cfg);
+            it.house = this.houseText(p, it.text, p.cfg, it);
             secs = it.house ? it.house.secs : 1;
         } else {
             it.anim = this.make(p, it);
@@ -260,7 +261,7 @@ export class Game {
 
     make(p, it) {
         const { w, h } = p;
-        return it.kind === 'text' ? new Text(w, h, it.text, hexRgb(it.color)) : it.kind === 'fx' ? new Fx(w, h, it.fx) : it.kind === 'gif' ? new GifAnim(w, h, gifOf(it.f)) : new Drawing(w, h, it.dw, it.dh, it.px);
+        return it.kind === 'text' ? new Text(w, h, it.text, hexRgb(it.color), { font: it.font, style: it.style }) : it.kind === 'fx' ? new Fx(w, h, it.fx) : it.kind === 'gif' ? new GifAnim(w, h, gifOf(it.f)) : new Drawing(w, h, it.dw, it.dh, it.px);
     }
 
     step(now) {
@@ -275,10 +276,10 @@ export class Game {
 
     // ---- along the house
     /** a text laid out for a house place: its columns, where its rows start, one pass and the whole time */
-    houseText(p, text, s) {
+    houseText(p, text, s, lt = {}) {   // lt: the visitor's letters { font, style }
         const rib = p.house.ribbonFor(s);
         if (!rib || !rib.W) return null;
-        const lay = layoutText(text, rib.rows), pass = rib.W + lay.cols.length;
+        const lay = layoutText(text, rib.rows, { font: lt.font, style: lt.style }), pass = rib.W + lay.cols.length;
         return { lay, top: Math.max(0, Math.floor((rib.rows - lay.h) / 2)), pass, secs: pass / s.houseSpeed * s.houseTimes };
     }
 
@@ -365,7 +366,7 @@ export class Game {
                 queue: p.queue.map((q) => ({ id: q.client, kind: q.kind })) };
         });
         const texts = places.filter((p) => p.allow.text && p.ready).length;
-        return { theme: s.theme, fx: FX_LIST[s.theme], free: s.free, presets: presetsOf(s), colors: PAL, waitSecs: s.waitSecs,
+        return { theme: s.theme, fx: FX_LIST[s.theme], free: s.free, presets: presetsOf(s), colors: PAL, waitSecs: s.waitSecs, fonts: FONTS, styles: STYLES,
             places, everywhere: !!s.everywhere && texts > 1,
             off: (s.places ?? []).filter((c) => c.problem).map((c) => ({ id: c.id, name: c.name, emoji: c.emoji, problem: c.problem })),   // not run
             gifs: places.some((p) => p.allow.gif) ? gifs.map((g) => [g.f, g.n]) : [], players: [],

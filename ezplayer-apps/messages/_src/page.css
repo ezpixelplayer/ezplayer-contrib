@@ -6,6 +6,10 @@
   .tabs button[aria-pressed="true"] { border-color: var(--accent); background: #3a2f12; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; }
   .chips button { border-radius: 999px; border: 1px solid var(--line); background: var(--raise); color: var(--text); padding: 8px 12px; font: 600 14px/1.2 system-ui, sans-serif; cursor: pointer; }
+  .chips button[aria-pressed="true"] { border-color: var(--accent); background: #3a2f12; }
+  #fonts button, #styles button { min-height: 40px; }
+  #styles .st-bold { font-weight: 900; } #styles .st-italic { font-style: italic; } #styles .st-underline { text-decoration: underline; }
+  #styles .st-outline { color: transparent; -webkit-text-stroke: 1px var(--text); font-weight: 900; }
   .sw { display: flex; flex-wrap: wrap; gap: 8px; }
   .sw button { width: 40px; height: 40px; border-radius: 50%; border: 3px solid transparent; cursor: pointer; }
   .sw button[aria-pressed="true"] { border-color: #fff; }

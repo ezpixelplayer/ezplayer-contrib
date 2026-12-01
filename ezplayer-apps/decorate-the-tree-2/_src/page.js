@@ -242,13 +242,14 @@
   };
   tickGame = () => { if (Math.max(nextAt, starNext, treeNext) > Date.now() - 1000) draw(); return ''; };
   onStatus = (o, s) => {
-    if (s.lastBy && app && s.lastBy === app.clientId && s.hung !== o.hung) {   // mine were hung: those go from the placed ones (refused ones stay, with why)
+    if (s.lastBy && app && s.lastBy === app.clientId && o.hung !== undefined && s.hung !== o.hung) {   // (not the first status after a reload: then the wait is status.waits)   // mine were hung: those go from the placed ones (refused ones stay, with why)
       const okSet = new Set(s.lastOk || []), hungNow = sentList.filter((_, i) => okSet.has(i));
       placed = placed.filter((p) => !hungNow.includes(p));
-      mine = new Set(s.lastSet || []); sel = -1; nextAt = Date.now() + (s.every || 0) * 1000; sentAt = 0; sentList = [];
+      mine = new Set(s.lastSet || []); sel = -1; nextAt = s0WaitOf(s) || Date.now() + (s.every || 0) * 1000; sentAt = 0; sentList = [];
     }
-    if (s.starLastBy && app && s.starLastBy === app.clientId && s.starAt !== o.starAt) { sfx = null; starNext = Date.now() + (s.starEvery || 0) * 1000; sentAt = 0; sel = -1; }
-    if (s.treeLastBy && app && s.treeLastBy === app.clientId && s.treeAt !== o.treeAt) { treeNext = Date.now() + (s.starEvery || 0) * 1000; sentAt = 0; sel = -1; }
+    else if (s.lastBy && app && s.lastBy === app.clientId && o.hung === undefined) mine = new Set(s.lastSet || []);   // after a reload: still mine
+    if (s.starLastBy && app && s.starLastBy === app.clientId && s.starAt !== o.starAt) { starNext = s.starAt - skew + (s.starEvery || 0) * 1000; if (o.starAt !== undefined) { sfx = null; sentAt = 0; sel = -1; } }   // from when the app took it (also after a reload)
+    if (s.treeLastBy && app && s.treeLastBy === app.clientId && s.treeAt !== o.treeAt) { treeNext = s.treeAt - skew + (s.starEvery || 0) * 1000; if (o.treeAt !== undefined) { sentAt = 0; sel = -1; } }
     if (s.party && !o.party) { placed = []; sel = -1; }
     if (app && s.notices && s.notices[app.clientId]) sentAt = 0;
   };

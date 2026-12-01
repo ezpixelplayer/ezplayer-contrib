@@ -414,6 +414,12 @@ export class App {
         this.calib = secs ? { f: frontOf(deg, !!o.mirror), until: now + secs * 1000 } : null;
         const ts = Math.max(0, Math.min(300, +o.test || 0)), s = this.s;
         this.test = ts ? { until: now + ts * 1000, col: new Colour(num(o.gamma, 1, 3, s.gamma), [num(o.balR, 0, 100, s.balR), num(o.balG, 0, 100, s.balG), num(o.balB, 0, 100, s.balB)]), dim: num(o.dim, 0, 40, s.dim) } : null;
+
+        if (o.clear && o.clear !== this.clearId) {   // the settings page's 🧹 Empty the tree: a party first, or at once (step empties it)
+            this.clearId = o.clear; this.by.clear();   // the visitors may start again at once
+            this.partyUntil = o.party ? now + PARTY_MS : now - 1;
+            if (o.party) this.showUntil = this.partyUntil;
+        }
     }
 
     /** a visitor turning the tree on the phone (360°): a thin stripe shows for a moment where the middle of their drawing is */

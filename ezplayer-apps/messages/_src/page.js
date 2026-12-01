@@ -1,3 +1,5 @@
+  let font = 'classic', style = 'normal';   // the visitor's letters, kept on the phone
+  try { font = localStorage.getItem('msgFont') || 'classic'; style = localStorage.getItem('msgStyle') || 'normal'; } catch (e) {}
   let tab = 'text', colour = 1, fx = '', gif = '', gifKey = '', pen = 2, grid = null, gw = 0, gh = 0, painting = false;
   let where = '';   // the place picked ('all' = Everywhere), remembered on the phone
   try { where = localStorage.getItem('msgPlace') || ''; } catch (e) {}
@@ -46,6 +48,12 @@
     el('text').classList.toggle('hidden', s.free === false); el('textLabel').textContent = s.free === false ? 'Pick a message' : 'Your message';
     el('presets').replaceChildren(...(s.presets || []).map((p) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = p; b.addEventListener('click', () => { el('text').value = p; }); return b; }));
     swatches(el('colours'), colour, (v) => { colour = v; });
+    const chips = (box, list, cur, cls, pick) => box.replaceChildren(...list.map(([k, n]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; if (cls) b.className = cls + k; b.setAttribute('aria-pressed', String(k === cur)); b.addEventListener('click', () => { pick(k); render(); }); return b; }));
+    const fl = s.fonts || [['classic', 'Classic']], sl = s.styles || [['normal', 'Normal']];
+    if (!fl.some(([k]) => k === font)) font = fl[0][0];
+    if (!sl.some(([k]) => k === style)) style = sl[0][0];
+    chips(el('fonts'), fl, font, '', (k) => { font = k; try { localStorage.setItem('msgFont', k); } catch (e) {} });
+    chips(el('styles'), sl, style, 'st-', (k) => { style = k; try { localStorage.setItem('msgStyle', k); } catch (e) {} });
     el('fxs').replaceChildren(...(s.fx || []).map(([k, n]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.setAttribute('aria-pressed', String(k === fx)); b.addEventListener('click', () => { fx = k; render(); }); return b; }));
     swatches(el('pens'), pen, (v) => { pen = v; }, 0);
     const gl = s.gifs || [];
@@ -76,7 +84,7 @@
   };
   el('send').addEventListener('click', () => {
     const pl = chosen(status), place = pl ? pl.id : undefined;
-    if (tab === 'text') { const t = el('text').value.trim(); if (!t) { el('note').textContent = 'Write or pick a message first.'; return; } send({ type: 'text', text: t, color: colour, place }); }
+    if (tab === 'text') { const t = el('text').value.trim(); if (!t) { el('note').textContent = 'Write or pick a message first.'; return; } send({ type: 'text', text: t, color: colour, font, style, place }); }
     else if (tab === 'gif') { if (!gif) { el('note').textContent = 'Pick a picture first.'; return; } send({ type: 'gif', f: gif, place }); }
     else if (tab === 'fx') { if (!fx) { el('note').textContent = 'Pick an effect first.'; return; } send({ type: 'fx', fx, place }); }
     else { if (!grid.some((v) => v)) { el('note').textContent = 'Draw something first.'; return; } send({ type: 'draw', w: gw, h: gh, px: Array.from(grid).join(''), place }); }
