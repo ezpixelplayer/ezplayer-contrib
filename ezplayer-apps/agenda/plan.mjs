@@ -142,6 +142,17 @@ export function changesFor(plan, instances, self, now = new Date()) {
     return out;
 }
 
+// What each dated instance should be by its dates today: [{ name, want, enabled }] (enabled: what the player says now).
+export function wantsFor(plan, instances, self, now = new Date()) {
+    const md = mdOf(now), out = [];
+    for (const [name, r] of Object.entries(cleanPlan(plan).dates)) {
+        if (name === self) continue;
+        const inst = (instances || []).find((i) => i.name === name);
+        if (inst) out.push({ name, want: inRange(md, r.from, r.to), enabled: !!inst.enabled, key: `${r.from}..${r.to}` });
+    }
+    return out;
+}
+
 // The next day (after today, within a year) on which some dated instance goes on or off: { date, md, name, enabled } or null.
 export function nextChange(plan, self, now = new Date()) {
     const dates = Object.entries(cleanPlan(plan).dates).filter(([n]) => n !== self);

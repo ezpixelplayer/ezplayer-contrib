@@ -29,11 +29,13 @@ home network** (through the cloud the page says so: the apps and their schedules
 
 ## Dates
 
-Every minute the Agenda process reads its private document `plan` and, for each app listed there, switches it **on**
-inside its dates and **off** outside, by the local date of the player computer. It only sends a change when the
-player says otherwise, logs each one, never touches an app that has no dates and never touches itself.
-Because it checks every minute, an app with dates that you switch off by hand inside its dates is switched on again:
-take its dates away first. Keep Agenda on **Always** (the page warns when it is not), or the dates are only kept while
+Every minute the Agenda process reads its private document `plan` and switches each app listed there **on** when
+its dates start and **off** when they end, by the local date of the player computer. It acts only when what the dates
+say **changes** (the day a range starts or ends, or when you change an app's dates): an app you switch on or off by
+hand inside its dates (the host panel, the theme of the night, the Apps card) stays as you put it until its next date
+change, and Agenda's status names it. What it applied last is kept in its private document `applied`, so a restart
+does not undo a change made by hand. It logs each change, never touches an app that has no dates and never touches
+itself. Keep Agenda on **Always** (the page warns when it is not), or the dates are only kept while
 Agenda happens to be on.
 
 Agenda's status says how many apps have dates and when the next change is ("Agenda: 2 apps with dates, next change
@@ -64,3 +66,4 @@ e.g. `node agenda/_src/config.mjs ../ezplayer-apps-halloween/halloween-agenda`.
 ## Changes
 
 - **Version 1:** first version.
+- **Version 2:** Agenda no longer fights the host panel: it switches an app only when its dates say so change (the day a range starts or ends, or a change of its dates), so an app switched on or off by hand inside its dates (the host panel, the theme of the night) stays as it was put until its next date change, also after a restart of Agenda (what it applied is kept in the private document `applied`); the status names such apps.
