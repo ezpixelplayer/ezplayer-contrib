@@ -8,9 +8,9 @@ settings page on the home network.
 
 | App | Version | What visitors do | Ways to play |
 |---|---|---|---|
-| 🎁 **catch-the-presents** | 9 | Catch the presents falling down a matrix in a sleigh, alone or against a friend; a golden star is 3, coal takes 2 off | 👆 finger · 📱 tilt · 🧍 body |
-| 🏓 **pong** | 9 | Pong on a matrix, against the computer or a friend | 👆 finger · 📱 tilt · 🧍 body |
-| 👾 **space-invaders** | 9 | Defend the show from space invaders: move the ship, it fires | 👆 finger · 📱 tilt · 🧍 body |
+| 🎁 **catch-the-presents** | 10 | Catch the presents falling down a matrix in a sleigh, alone or against a friend; a golden star is 3, coal takes 2 off | 👆 finger · 📱 tilt · 🧍 body |
+| 🏓 **pong** | 10 | Pong on a matrix, against the computer or a friend | 👆 finger · 📱 tilt · 🧍 body |
+| 👾 **space-invaders** | 10 | Defend the show from space invaders: move the ship, it fires | 👆 finger · 📱 tilt · 🧍 body |
 | 🍬 **slice-the-treats** | 8 | Swipe to slice the Christmas treats thrown up a matrix, not the coal | 👆 finger (swipe) |
 | 🐍 **snake** | 8 | Steer a snake, eat the apples, don't hit the walls | 👆 arrows or swipes |
 | ⭕ **tic-tac-toe** | 7 | Tic-tac-toe on a matrix, against the computer or a friend | 👆 tap |
