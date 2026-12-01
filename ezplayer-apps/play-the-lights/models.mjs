@@ -114,7 +114,8 @@ export async function geomsFor(base, models, across = false) {
             geom = new Geom(g.m, 'grid', g.w * g.h, u, v, g.w, g.h);
         } else {
             const bx = across ? ax : g.xs, by = across ? ay : g.ys;
-            const x0 = Math.min(...bx), x1 = Math.max(...bx), y0 = Math.min(...by), y1 = Math.max(...by);
+            const lo = (a) => a.reduce((m, v) => (v < m ? v : m), Infinity), hi = (a) => a.reduce((m, v) => (v > m ? v : m), -Infinity);   // (no Math.min(...a): a big model would overflow)
+            const x0 = lo(bx), x1 = hi(bx), y0 = lo(by), y1 = hi(by);
             geom = new Geom(g.m, 'nodes', g.xs.length, g.xs.map((x) => (x - x0) / ((x1 - x0) || 1)), g.ys.map((y) => (y - y0) / ((y1 - y0) || 1)));
         }
         geom.x = g.cx.length ? g.cx.reduce((a, b) => a + b, 0) / g.cx.length : 0;
@@ -177,7 +178,7 @@ export function propsOf(text, groups = {}) {
         const m = /^(\p{Extended_Pictographic}[️‍\p{Extended_Pictographic}]*)?\s*(.*)$/u.exec(parts[0]);
         const name = m[2].slice(0, 24).trim() || 'Prop';
         const models = [];
-        for (const x of parts[1].split(',').map((y) => y.trim()).filter(Boolean)) for (const y of groups[x] ?? [x]) if (!models.includes(y)) models.push(y);
+        for (const x of parts[1].split(',').map((y) => y.trim()).filter(Boolean)) for (const y of (Object.hasOwn(groups, x) ? groups[x] : [x])) if (!models.includes(y)) models.push(y);
         out.push({ n: name, e: m[1] || '✨', models: models.slice(0, 64), across: /across|spread/i.test(parts[2] ?? '') });
         if (out.length >= 12) break;
     }
@@ -197,10 +198,10 @@ export { attr as xmlAttr };
 /** model groups of the show: name -> [models] (groups inside groups opened up; a submodel stays "Model/Submodel",
  *  which EZPlayer lights on its own, like the star of a Baby Grand Illusion) */
 export function groupsOf(xml) {
-    const raw = {};
+    const raw = Object.create(null);   // (no built-in names: a group called "constructor" is a group like any other)
     for (const m of xml.matchAll(/<modelGroup\b[^>]*>/g)) { const n = attr(m[0], 'name'); if (n) raw[n] = (attr(m[0], 'models') ?? '').split(',').map((x) => x.trim()).filter(Boolean); }
     const open = (g, seen) => raw[g].flatMap((m) => (raw[m] && !seen.has(m) ? open(m, new Set([...seen, m])) : [m]));
-    const out = {};
+    const out = Object.create(null);
     for (const g of Object.keys(raw)) { const ms = [...new Set(open(g, new Set([g])))]; if (ms.length) out[g] = ms; }
     return out;
 }

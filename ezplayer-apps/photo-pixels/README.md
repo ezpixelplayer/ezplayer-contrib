@@ -49,3 +49,4 @@ photo is on), `main.mjs` (starts the two). The frames are the same as fun's phot
 
 - **Version 1:** the first version.
 - **Version 5:** a custom model drawn as a grid (a garage door, a panel) can now be picked as the matrix: it counts when its pixels fill at least half of its render buffer, and its frames go through that buffer so the picture follows the layout (the idea of PR #41).
+- **Version 6:** 🔍 from a deep test of every app: the word filter catches a symbol inside a word (f.ck, sh-t), v for u and words cut in 3 to 5 pieces, and no longer blocks normal words that contain a blocked one (the name Dick, Scunthorpe, shitake, pussycat).

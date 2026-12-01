@@ -26,7 +26,7 @@ function cleanGame(raw) {
     if (typeof raw.target === 'string') s.target = raw.target.trim();
     s.fps = num(raw.fps, 5, 30, s.fps);
     s.brightness = num(raw.brightness, 10, 100, s.brightness);
-    if (LEVELS[raw.level]) s.level = raw.level;
+    if (typeof raw.level === 'string' && Object.hasOwn(LEVELS, raw.level)) s.level = raw.level;
     if (raw.fire === 'auto' || raw.fire === 'button') s.fire = raw.fire;
     s.maxMinutes = num(raw.maxMinutes, 1, 20, s.maxMinutes);
     s.partySecs = num(raw.partySecs, 3, 30, s.partySecs);
@@ -41,10 +41,15 @@ export const END_TEXTS = {"endWinText": "{winner} defended the show!", "endLoseT
 export function cleanSettings(raw) { return cleanEnd(raw, cleanGame(raw), END_TEXTS); }
 
 export class Game {
-    constructor(s) { this.s = s; this.id = 0; this.best = 0; this.W = 16; this.H = 16; this.statusMs = 300; this.reset(); }
+    constructor(s) { this.s = s; this.id = 0; this.best = 0; this.W = 16; this.H = 16; this.k = 1; this.statusMs = 300; this.reset(); }
 
     /** the playing field: the matrix's width, and not much taller than wide (a tall matrix gets a field in the middle) */
-    size(w, h) { this.W = w; this.H = Math.max(12, Math.min(h, Math.round(w * 1.4))); }
+    // on a big matrix the game is shown bigger (each pixel of the field k x k pixels), so a wave can still be cleared
+    size(w, h) {
+        this.k = Math.max(1, Math.floor(Math.min(w, h) / 20));
+        const fw = Math.floor(w / this.k), fh = Math.floor(h / this.k);
+        this.W = fw; this.H = Math.max(12, Math.min(fh, Math.round(fw * 1.4)));
+    }
 
     reset() {
         this.phase = 'idle';
@@ -219,8 +224,8 @@ export class Game {
 
     render(out, w, h, now) {
         const set = painter(out, w, h), t = now / 1000;
-        const ox = Math.floor((w - this.W) / 2), oy = Math.floor((h - this.H) / 2);
-        const P = (x, y, c) => set(ox + x, oy + y, c);
+        const k = this.k || 1, ox = Math.floor((w - this.W * k) / 2), oy = Math.floor((h - this.H * k) / 2);
+        const P = (x, y, c) => { for (let dy = 0; dy < k; dy++) for (let dx = 0; dx < k; dx++) set(ox + x * k + dx, oy + y * k + dy, c); };
         const legs = Math.floor(t * 2) % 2;
         for (const a of this.aliens) {
             const c = hexRgb(ROWS[a[2]][0]);

@@ -248,6 +248,9 @@
       mine = new Set(s.lastSet || []); sel = -1; nextAt = s0WaitOf(s) || Date.now() + (s.every || 0) * 1000; sentAt = 0; sentList = [];
     }
     else if (s.lastBy && app && s.lastBy === app.clientId && o.hung === undefined) mine = new Set(s.lastSet || []);   // after a reload: still mine
+    if (app && s.waits && !s.waits[app.clientId] && s.hung === o.hung && nextAt > Date.now()) nextAt = 0;   // the owner emptied the tree: no wait any more
+    if (app && o.starLastBy === app.clientId && !s.starLastBy) starNext = 0;
+    if (app && o.treeLastBy === app.clientId && !s.treeLastBy) treeNext = 0;
     if (s.starLastBy && app && s.starLastBy === app.clientId && s.starAt !== o.starAt) { starNext = s.starAt - skew + (s.starEvery || 0) * 1000; if (o.starAt !== undefined) { sfx = null; sentAt = 0; sel = -1; } }   // from when the app took it (also after a reload)
     if (s.treeLastBy && app && s.treeLastBy === app.clientId && s.treeAt !== o.treeAt) { treeNext = s.treeAt - skew + (s.starEvery || 0) * 1000; if (o.treeAt !== undefined) { sentAt = 0; sel = -1; } }
     if (s.party && !o.party) { placed = []; sel = -1; }

@@ -47,12 +47,13 @@ function cleanGame(raw) {
     s.brightness = Math.round(fl(raw.brightness, 10, 100, s.brightness));
     for (const k of ['wayBody', 'wayPhone', 'showGo', 'music', 'back']) if (typeof raw[k] === 'boolean') s[k] = raw[k];
     if (!s.wayBody && !s.wayPhone) s.wayPhone = true;
-    if (SENS[raw.sens]) s.sens = raw.sens;
+    if (typeof raw.sens === 'string' && Object.hasOwn(SENS, raw.sens)) s.sens = raw.sens;
     s.graceSecs = fl(raw.graceSecs, 0.2, 3, s.graceSecs);
     s.greenMin = fl(raw.greenMin, 1, 30, s.greenMin);
     s.greenMax = Math.max(s.greenMin, fl(raw.greenMax, 1, 30, s.greenMax));
     s.redMin = fl(raw.redMin, 1.5, 30, s.redMin);
     s.redMax = Math.max(s.redMin, fl(raw.redMax, 1.5, 30, s.redMax));
+    s.graceSecs = Math.min(s.graceSecs, Math.max(0.2, s.redMin - 1));   // shorter than the shortest red light, or nobody is ever out
     s.rounds = Math.round(fl(raw.rounds, 1, 30, s.rounds));
     s.waitSecs = Math.round(fl(raw.waitSecs, 10, 300, s.waitSecs));
     s.partySecs = Math.round(fl(raw.partySecs, 3, 30, s.partySecs));
@@ -118,7 +119,7 @@ export class Game {
         }
         if (d.type === 'quit') {
             if (this.phase === 'waiting') {
-                if (this.mode === 'body' ? client === this.starter : false) { this.reset(); return ''; }
+                if (this.mode === 'body') { if (client === this.starter) this.reset(); return ''; }   // a body game: only its starter cancels it
                 this.players = this.players.filter((p) => p.id !== client);
                 if (!this.players.length) this.reset();
                 else if (client === this.starter) this.starter = this.players[0].id;

@@ -54,3 +54,4 @@ send their taps in small batches four times a second; more than about 30 taps a 
 
 - **Version 1:** the first version.
 - **Version 5:** a custom model drawn as a grid (a garage door, a panel) can now be picked as the matrix: it counts when its pixels fill at least half of its render buffer, and its frames go through that buffer so the picture follows the layout (the idea of PR #41).
+- **Version 6:** 🔍 from a deep test of every app: a player who tapped Quit in the lobby can join again; a hand-edited setting with a built-in name (toString, constructor) is ignored instead of breaking the game (the knot became NaN); the word filter catches a symbol inside a word (f.ck, sh-t), v for u and words cut in 3 to 5 pieces, and no longer blocks normal words that contain a blocked one (the name Dick, Scunthorpe, shitake, pussycat).

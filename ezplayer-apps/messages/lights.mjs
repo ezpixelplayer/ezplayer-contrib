@@ -41,11 +41,11 @@ const HEAT = [...Array(256)].map((_, heat) => {
 // m.e.r.d.a) are all seen through. setBadExtra() adds the show's own words from the settings.
 const HIDE = ['merda', 'merdoso', 'merdosa', 'caralho', 'fodase', 'fodasse', 'foder', 'fodido', 'fodida', 'filhodaputa', 'cabrao', 'cabroes', 'piroca',
     'paneleiro', 'punheta', 'punheteiro', 'boceta', 'buceta', 'arrombado', 'arrombada', 'colhoes', 'cornudo',
-    'fuck', 'shit', 'bitch', 'pussy', 'asshole', 'arsehole', 'bastard', 'motherfucker', 'bullshit', 'wanker',
-    'whore', 'nigger', 'nigga', 'faggot', 'hitler', 'cunt', 'dildo', 'porno'];
+    'fuck', 'shithead', 'bitch', 'asshole', 'arsehole', 'bastard', 'motherfucker', 'bullshit', 'wanker',
+    'whore', 'nigger', 'nigga', 'faggot', 'hitler', 'dildo', 'porno'];
 const WORD = ['foda', 'fode', 'fodam', 'fodes', 'fdx', 'fdp', 'pqp', 'vsf', 'krl', 'crl', 'puta', 'putas', 'putaria', 'cona',
     'conas', 'pila', 'pilas', 'pissa', 'corno', 'cu', 'cus', 'porra', 'cacete', 'viado', 'maricas', 'vadia', 'merdas',
-    'caralhos', 'cagalhao', 'mongoloide', 'putinha', 'putona', 'fck', 'fuk', 'wtf', 'stfu', 'ass', 'arse', 'dick', 'dicks', 'cock', 'twat',
+    'caralhos', 'cagalhao', 'mongoloide', 'putinha', 'putona', 'fck', 'fuk', 'wtf', 'stfu', 'ass', 'arse', 'cock', 'twat', 'shit', 'shits', 'shitty', 'cunt', 'cunts', 'pussy', 'pussies',
     'slut', 'piss', 'boobs', 'tits', 'penis', 'porn', 'sex', 'sexy', 'nude', 'nudes', 'fag', 'retard', 'nazi', 'heil'];
 let BAD_EXTRA = [];
 export const plain = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\x20-\x7e]/g, '');
@@ -66,12 +66,13 @@ export function setBadExtra(list) {
 const badWord = (w) => RE_WORD.test(w) || RE_HIDE.test(w) || !!(RE_EXTRA_W && RE_EXTRA_W.test(w)) || !!(RE_EXTRA_H && RE_EXTRA_H.test(w));
 export function isBad(s) {
     const n = plain(s).toLowerCase().replace(/[0@1!|345$7]/g, (c) => ({ 0: 'o', '@': 'a', 1: 'i', '!': 'i', '|': 'i', 3: 'e', 4: 'a', 5: 's', $: 's', 7: 't' })[c]);
-    const toks = n.split(/[^a-z*]+/).map((t) => (/^\*.*\*$/.test(t) ? t.replace(/^\*+|\*+$/g, '') : t)).filter((t) => /[a-z]/.test(t)), words = [], pairs = [];
+    const n2 = n.replace(/([a-z])[^a-z\s*]{1,2}(?=[a-z])/g, '$1*');   // a symbol inside a word stands for a letter: f.ck, sh-t, p_ta
+    const toks = n2.split(/[^a-z*]+/).map((t) => (/^\*.*\*$/.test(t) ? t.replace(/^\*+|\*+$/g, '') : t)).filter((t) => /[a-z]/.test(t)), words = [], pairs = [];
     for (const t of toks) {
         if (!t.includes('*')) { words.push(t); continue; }
         const re = new RegExp(`^${t.replace(/\*/g, '[a-z]')}$`);       // f*ck, sh**: a star stands for one letter
         if (WORD_ALL.some((b) => re.test(b))) return true;
-        words.push(...t.split('*').filter(Boolean));
+        words.push(...t.split('*').filter(Boolean), t.replace(/\*/g, ''));
     }
     const plainToks = toks.map((t) => t.replace(/\*/g, ''));
     for (let i = 0; i < plainToks.length;) {            // letters spaced out (m e r d a): joined back into a word
@@ -79,12 +80,16 @@ export function isBad(s) {
         if (j - i >= 3) words.push(plainToks.slice(i, j).join(''));
         i = Math.max(j, i + 1);
     }
-    for (let i = 0; i + 1 < plainToks.length; i++) {    // a word cut in two short pieces (fu ck, sh it)
-        const a = plainToks[i], b = plainToks[i + 1];
-        if ((a.length <= 2 || b.length <= 2) && a.length + b.length >= 4) pairs.push(a + b);
+    for (let i = 0; i + 1 < plainToks.length; i++) {    // a word cut in 2 to 5 short pieces (fu ck, sh it, fu c k, mer d a)
+        let w = plainToks[i], short = w.length <= 2;
+        for (let j = i + 1; j < Math.min(plainToks.length, i + 5); j++) {
+            w += plainToks[j]; short = short || plainToks[j].length <= 2;
+            if (w.length > 12) break;
+            if (short && w.length >= 4) pairs.push(w);
+        }
     }
-    if (pairs.some((w) => RE_WORD.test(w) || !!(RE_EXTRA_W && RE_EXTRA_W.test(w)))) return true;   // only a whole blocked word
-    return words.some((w) => badWord(w) || (w.startsWith('ph') && badWord('f' + w.slice(2))));
+    if (pairs.some((w) => RE_WORD.test(w) || RE_WORD.test(w.replace(/v/g, 'u')) || !!(RE_EXTRA_W && RE_EXTRA_W.test(w)))) return true;   // only a whole blocked word
+    return words.some((w) => badWord(w) || (w.startsWith('ph') && badWord('f' + w.slice(2))) || (w.includes('v') && badWord(w.replace(/v/g, 'u'))));   // v for u: fvck
 }
 
 // ---- animations ----

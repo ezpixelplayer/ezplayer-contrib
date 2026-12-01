@@ -87,3 +87,4 @@ colour; its theme of the night starts on its own pack.
 - **Version 2:** 📊 statistics: every app reports games (players, winner, scores) and uses; the panel keeps them night by night and shows the most used apps, the top scores of the night, when it was busy, the season and a CSV download.
 
 - **Version 1:** first version.
+- **Version 4:** 🔍 from a deep test of every app: the CSV no longer turns a name starting with = + - @ into a spreadsheet formula; a damaged statistics document is repaired on reading (a damaged entry stopped every later count), and old nights are pruned on every event.

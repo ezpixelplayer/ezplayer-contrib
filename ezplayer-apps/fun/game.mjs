@@ -354,7 +354,7 @@ export class Game {
         if (!KEYS.includes(k)) return '';
         if (!this.ready().includes(k)) return 'That is closed right now.';
         if (k === 'photo') {
-            if (!s.photoFrames.includes(d.frame)) return '';
+            if (!s.photoFrames.includes(d.frame)) return 'Pick one of the frames.';
             const w = this.wait(client, k, s.photoEvery, now); if (w) return `You can do this again in ${w} s.`;
             if (!this.enqueue({ kind: k, client, label: 'a photo frame', frame: d.frame, secs: 3.8 + s.photoHold })) { this.by.delete(client + k); return BUSY; }
         } else if (k === 'wheel') {
@@ -362,7 +362,7 @@ export class Game {
             const sl = slicesOf(s), pick = Math.floor(Math.random() * sl.length);
             if (!this.enqueue({ kind: k, client, label: 'the wheel of fortune', slices: sl, pick, secs: 6.5 + (sl[pick].k === 'again' ? 3 : s.wheelResult) })) { this.by.delete(client + k); return BUSY; }
         } else if (k === 'animal') {
-            if (!s.animals.includes(d.animal)) return '';
+            if (!s.animals.includes(d.animal)) return 'Pick one of the animals.';
             const w = this.wait(client, k, s.animalEvery, now); if (w) return `You can send another in ${w} s.`;
             if (!this.enqueue({ kind: k, client, label: ANIMALS.find((a) => a[0] === d.animal)[1], animal: d.animal, secs: 2 * s.animalCross + 2 })) { this.by.delete(client + k); return BUSY; }
         } else if (k === 'paint') {
@@ -500,6 +500,7 @@ export class Game {
         if (!me || me.id !== id) { me = { id, done: new Set(), at: now }; this.solved.set(client, me); }
         me.at = now;
         if (this.solved.size > 2000) for (const [k, v] of this.solved) if (now - v.at > 6 * 3600000) this.solved.delete(k);
+        if (me.done.has(i)) return 'You already solved that clue.';   // (the last one again fired the win again and again)
         if (this.s.huntOrder) { const first = cl.findIndex((c, j) => !me.done.has(j)); if (first >= 0 && i > first) return `Solve clue ${first + 1} first.`; }
         const w = this.wait(client, 'hunt', 3, now); if (w) return `Wait ${w} s before answering again.`;
         const c = cl[i], a = String(d.a ?? '').slice(0, 30);
@@ -620,7 +621,7 @@ export class Game {
         if (ready.includes('wheel')) st.wheel = slicesOf(s).map((x, i) => [x.label.slice(0, 18), WHEEL_COLS[i % WHEEL_COLS.length]]);
         if (ready.includes('animal')) st.animals = ANIMALS.filter(([k]) => s.animals.includes(k));
         if (ready.includes('snow')) st.snow = this.snowState(now);
-        if (ready.includes('hunt')) { const cl = cluesOf(s); st.hunt = cl.map((c) => [c.q, c.k]); st.huntId = cl.map((c) => c.q + c.a).join('|').length + ':' + cl.length; st.huntOrder = s.huntOrder; }
+        if (ready.includes('hunt')) { const cl = cluesOf(s); st.hunt = cl.map((c) => [c.q, c.k]); st.huntId = [...cl.map((c) => c.q + '\u0001' + c.a).join('\u0002')].reduce((h, ch) => (h * 31 + ch.codePointAt(0)) >>> 0, 7).toString(36) + ':' + cl.length;   /* changes with any word of the clues */ st.huntOrder = s.huntOrder; }
         if (ready.includes('song')) st.song = { st: q.st, id: q.id, pl: q.players.map((p) => ({ id: p.id, name: p.name, score: q.scores.get(p.id) ?? 0 })), n: q.n, of: q.of, opts: q.opts,
             right: q.st === 'reveal' || q.st === 'over' ? q.right : -1, until: q.until, ans: q.answers.size };
         return st;

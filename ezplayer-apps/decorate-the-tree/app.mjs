@@ -416,7 +416,8 @@ export class App {
         this.test = ts ? { until: now + ts * 1000, col: new Colour(num(o.gamma, 1, 3, s.gamma), [num(o.balR, 0, 100, s.balR), num(o.balG, 0, 100, s.balG), num(o.balB, 0, 100, s.balB)]), dim: num(o.dim, 0, 40, s.dim) } : null;
 
         if (o.clear && o.clear !== this.clearId) {   // the settings page's 🧹 Empty the tree: a party first, or at once (step empties it)
-            this.clearId = o.clear; this.by.clear();   // the visitors may start again at once
+            this.clearId = o.clear; this.by.clear(); this.starBy.clear(); this.treeBy.clear();   // every wait ends: the visitors may start again at once
+            this.starLastBy = null; this.treeLastBy = null;   // (the phones drop their star and tree countdowns)
             this.partyUntil = o.party ? now + PARTY_MS : now - 1;
             if (o.party) this.showUntil = this.partyUntil;
         }
@@ -508,6 +509,8 @@ export class App {
     }
 
     step(now) {
+        // a full tree with no party (restored after a restart during its party): the party now, then it starts again empty
+        if (!this.partyUntil && this.s.restart && this.orn.length && !this.orn.includes('0')) { this.partyUntil = now + PARTY_MS; this.showUntil = this.partyUntil; }
         if (this.partyUntil && now > this.partyUntil) { this.partyUntil = 0; this.lastSet = []; this.orn = '0'.repeat(this.orn.length); this.kinds = '0'.repeat(this.orn.length); this.fxs = '0'.repeat(this.orn.length); this.starCol = ''; this.starFx = null; this.treeCol = ''; }
         if (this.test && now > this.test.until) this.test = null;
     }

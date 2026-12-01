@@ -25,7 +25,7 @@ function cleanGame(raw) {
     s.lobbySecs = num(raw.lobbySecs, 5, 120, s.lobbySecs);
     s.answerSecs = num(raw.answerSecs, 5, 60, s.answerSecs);
     s.maxPlayers = num(raw.maxPlayers, 1, 8, s.maxPlayers);
-    if (SPEEDS[raw.speed]) s.speed = raw.speed;
+    if (typeof raw.speed === 'string' && Object.hasOwn(SPEEDS, raw.speed)) s.speed = raw.speed;
     return s;
 }
 
@@ -51,12 +51,18 @@ export class Game {
         this.target = Math.floor(Math.random() * 4);
         const count = 2 + Math.floor(Math.random() * (3 + this.round));
         const others = 5 + this.round + Math.floor(Math.random() * (3 + this.round));
-        const seq = [...Array(count).fill(this.target), ...[...Array(others)].map(() => { let c; do c = Math.floor(Math.random() * 4); while (c === this.target); return c; })];
-        for (let i = seq.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [seq[i], seq[j]] = [seq[j], seq[i]]; }
-        for (let i = 1; i < seq.length; i++)      // never the same colour twice in a row, so every flash can be counted
-            if (seq[i] === seq[i - 1])
-                for (let j = i + 1; j < seq.length; j++)
-                    if (seq[j] !== seq[i - 1] && (j + 1 >= seq.length || seq[j + 1] !== seq[i]) && seq[j - 1] !== seq[i]) { [seq[i], seq[j]] = [seq[j], seq[i]]; break; }
+        // never the same colour twice in a row, so every flash can be counted: the counted colour goes in separate gaps
+        // between the other flashes, and an other flash next to one of its own colour is picked again (3 colours to pick from)
+        const oth = [...Array(others)].map(() => { let c; do c = Math.floor(Math.random() * 4); while (c === this.target); return c; });
+        const gaps = [...Array(others + 1).keys()];
+        for (let i = gaps.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [gaps[i], gaps[j]] = [gaps[j], gaps[i]]; }
+        const into = new Set(gaps.slice(0, count)), seq = [];
+        for (let i = 0; i <= others; i++) { if (into.has(i)) seq.push(this.target); if (i < others) seq.push(oth[i]); }
+        for (let i = 0; i < seq.length; i++) {
+            if (seq[i] === this.target || (seq[i] !== seq[i - 1] && seq[i] !== seq[i + 1])) continue;
+            const ok = [0, 1, 2, 3].filter((c) => c !== this.target && c !== seq[i - 1] && c !== seq[i + 1]);
+            seq[i] = ok[Math.floor(Math.random() * ok.length)];
+        }
         this.seq = seq;
         this.right = seq.filter((c) => c === this.target).length;
         for (const p of this.players) p.answer = null;
@@ -80,7 +86,7 @@ export class Game {
         }
         if (d.type === 'join') {
             if (this.phase !== 'lobby') return 'The game has started; join the next one.';
-            if (me) return '';
+            if (me) { me.left = false; return ''; }   // back in after a Quit in the lobby
             if (this.players.length >= this.s.maxPlayers) return 'The game is full.';
             const n = this.players.length;
             this.players.push({ id: client, name: cleanName(d.name, 'Player ' + (n + 1)), avatar: AVATARS[n], score: 0, answer: null, left: false });
@@ -112,8 +118,9 @@ export class Game {
     /** what happened, for the ending: who scored most (ties together), or nobody scored */
     outcome() {
         if (this.reason) return null;      // stopped
-        const top = Math.max(0, ...this.players.map((p) => p.score));
-        const best = this.players.filter((p) => p.score === top && top > 0).map((p) => p.name);
+        const ps = this.players.filter((p) => !p.left);   // who left does not win
+        const top = Math.max(0, ...ps.map((p) => p.score));
+        const best = ps.filter((p) => p.score === top && top > 0).map((p) => p.name);
         if (!best.length) return { kind: 'lose', vars: { winner: '', colour: '', score: 0 } };
         return { kind: 'win', vars: { winner: best.join(' and '), colour: '', score: top } };
     }
@@ -154,9 +161,10 @@ export class Game {
         if (this.phase === 'answer') return `How many times did ${tn} flash?`;
         if (this.phase === 'result') return `${tn[0].toUpperCase() + tn.slice(1)} flashed ${this.right} times.`;
         if (this.reason) return this.reason;
-        const top = Math.max(...this.players.map((p) => p.score));
+        const ps = this.players.filter((p) => !p.left);   // who left does not win
+        const top = Math.max(0, ...ps.map((p) => p.score));
         if (top <= 0) return 'Nobody scored a point. Try again?';
-        const win = this.players.filter((p) => p.score === top).map((p) => p.name);
+        const win = ps.filter((p) => p.score === top).map((p) => p.name);
         return `${win.join(' and ')} win${win.length > 1 ? '' : 's'} with ${top} point${top === 1 ? '' : 's'}!`;
     }
 

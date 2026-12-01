@@ -145,7 +145,8 @@ export class Game {
         if (d.type === 'quit') {
             if (me < 0) return '';
             if (this.phase === 'waiting') this.reset();
-            else if (this.phase === 'playing') this.finish(2 - me, `${this.players[me].name} left the game.`, now);
+            // not counted: no winner and no ending (the one who stays is not declared the winner, as in the other games)
+            else if (this.phase === 'playing') this.finish(0, `${this.players[me].name} left the game.`, now);
             return '';
         }
         if (d.type === 'move') {
@@ -210,6 +211,7 @@ export class Game {
         if (this.phase === 'waiting') return `${this.players[0].name} is waiting for a friend to join.`;
         if (this.phase === 'playing') return this.players[this.turn]?.id === 'cpu' ? 'The computer is thinking...' : `${this.players[this.turn]?.name}'s turn.`;
         if (this.winner === 3) return this.reason;
+        if (!this.winner) return this.reason || 'The game is over.';   // someone left: no winner
         return `${this.players[this.winner - 1]?.name} wins!${this.reason ? ' ' + this.reason : ''}`;
     }
 

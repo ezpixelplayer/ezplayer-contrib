@@ -83,6 +83,7 @@
   const secsLeft = (at) => Math.max(0, Math.ceil((at - nowMs()) / 1000));
   let draw = () => {}, tickGame = () => '', onStatus = () => {};
   let who = '', rec = null, clip = null, url = '', busy = false, rate = 11025;
+  let lastClip = null, sentAt = 0;   // the recording just sent: kept until the app takes it (a refused song is not lost)
   const button = (cls, text, f) => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = text; b.addEventListener('click', f); return b; };
   function wavBlob(a) {   // 16-bit samples -> a WAV to listen to on the phone
     const n = a.length, buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf), w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
@@ -140,11 +141,16 @@
         await app.send({ type: 'sing', a: 'part', id, n, of, s: who, rate, d: btoa(s) });
       }
       el('time').textContent = 'Sent! Listen and watch the lights: your song plays in a moment.';
-      clip = null;
+      lastClip = clip; sentAt = Date.now(); clip = null;
     } catch (e) { el('time').textContent = 'Could not send: ' + e.message; send({ type: 'sing', a: 'cancel' }); }
     setTimeout(() => { busy = false; render(); }, 1500);
     render();
   }
+  // the app refused the song (a wait, a full line, already in line): the recording comes back, to send again
+  onStatus = (o, s) => {
+    const n = app && s.notices && s.notices[app.clientId];
+    if (n && lastClip && !clip && Date.now() - sentAt < 15000) { clip = lastClip; lastClip = null; el('time').textContent = 'Not sent: ' + n + ' Your recording is kept: send it again.'; render(); }
+  };
   draw = () => {
     const s = status, list = s.singers || [];
     el('namePanel').classList.add('hidden');

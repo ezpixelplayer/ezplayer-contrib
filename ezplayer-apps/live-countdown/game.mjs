@@ -191,6 +191,7 @@ function overlay(out, frame, rows = null) {
 export class Game {
     static startTypes = [];   // nothing a phone sends starts anything
     live = 'timer';           // the settings page's Start / Stop / Reset (read twice a second by player.mjs)
+    rereadWhileBusy = true;   // a countdown can run for days: the owner's changes apply while it counts (player.mjs)
 
     constructor(s, opts = {}) {
         this.s = s; this.w = 32; this.h = 16; this.statusMs = 500;

@@ -37,7 +37,7 @@ function cleanGame(raw) {
     if (typeof raw.target === 'string') s.target = raw.target.trim();
     s.fps = num(raw.fps, 5, 30, s.fps);
     s.brightness = num(raw.brightness, 10, 100, s.brightness);
-    if (LEVELS[raw.level]) s.level = raw.level;
+    if (typeof raw.level === 'string' && Object.hasOwn(LEVELS, raw.level)) s.level = raw.level;
     s.secs = num(raw.secs, 20, 300, s.secs);
     s.lives = num(raw.lives, 1, 9, s.lives);
     for (const k of ['coal', 'stars', 'missLoses', 'friend']) if (typeof raw[k] === 'boolean') s[k] = raw[k];

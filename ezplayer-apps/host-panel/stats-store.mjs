@@ -23,8 +23,27 @@ export function nightOf(at, nightEnds = 6) {
 
 /** a stats document read back: anything broken is dropped, so a bad document never stops the panel */
 export function cleanStats(o, now = Date.now()) {
-    if (!o || typeof o !== 'object' || o.v !== 1 || typeof o.nights !== 'object') return emptyStats(now);
-    return { v: 1, since: Number.isFinite(o.since) ? o.since : now, nights: o.nights ?? {}, best: o.best ?? {}, recent: Array.isArray(o.recent) ? o.recent.slice(-MAX_RECENT) : [] };
+    if (!o || typeof o !== 'object' || o.v !== 1 || !o.nights || typeof o.nights !== 'object') return emptyStats(now);
+    // every night, app entry and record checked: a damaged one is dropped (it made every later report throw)
+    const num = (v) => (Number.isFinite(v) && v >= 0 ? v : 0), nights = {}, best = {};
+    const keys = Object.keys(o.nights).filter((k) => /^\d{4}-\d\d-\d\d$/.test(k)).sort().slice(-400);   // at most 400 nights, the newest
+    for (const k of keys) {
+        const nt = o.nights[k];
+        if (!nt || typeof nt !== 'object' || !nt.apps || typeof nt.apps !== 'object') continue;
+        const apps = {};
+        for (const [id, a] of Object.entries(nt.apps)) {
+            if (!appOk(id) || !a || typeof a !== 'object') continue;
+            const usesBy = {};
+            if (a.usesBy && typeof a.usesBy === 'object') for (const [w, n] of Object.entries(a.usesBy)) if (typeof w === 'string' && w.length <= 30) usesBy[w] = num(n);
+            const top = a.top && typeof a.top === 'object' && Number.isFinite(a.top.score) ? { score: a.top.score, name: cleanName(a.top.name) } : null;
+            const hours = Array.isArray(a.hours) && a.hours.length === 24 ? a.hours.map(num) : Array(24).fill(0);
+            apps[id] = { games: num(a.games), players: num(a.players), uses: num(a.uses), usesBy, wins: num(a.wins), cpuWins: num(a.cpuWins), top, hours };
+        }
+        nights[k] = { ...nt, apps };
+    }
+    if (o.best && typeof o.best === 'object') for (const [id, b] of Object.entries(o.best))
+        if (appOk(id) && b && typeof b === 'object' && Number.isFinite(b.score)) best[id] = { ...b, name: cleanName(b.name) };
+    return { v: 1, since: Number.isFinite(o.since) ? o.since : now, nights, best, recent: Array.isArray(o.recent) ? o.recent.filter((r) => r && typeof r === 'object').slice(-MAX_RECENT) : [] };
 }
 
 const appOk = (s) => typeof s === 'string' && /^[a-z0-9][a-z0-9-]{0,39}$/.test(s);
@@ -38,6 +57,10 @@ export function addEvent(stats, d, opts = {}, receivedAt = Date.now()) {
     if (!d || d.type !== 'stat' || !appOk(d.app) || (d.kind !== 'game' && d.kind !== 'use')) return false;
     // the time is the panel's own (an app's clock could be off; events arrive within seconds)
     const at = receivedAt, night = nightOf(at, opts.nightEnds ?? 6), hour = new Date(at).getHours();
+    if (!stats.nights[night]) {   // a new night: only the latest nights are kept (a season is far shorter than this)
+        const keys = Object.keys(stats.nights).sort();
+        for (const k of keys.slice(0, Math.max(0, keys.length - MAX_NIGHTS + 1))) delete stats.nights[k];
+    }
     const nt = (stats.nights[night] ??= { apps: {} });
     const a = (nt.apps[d.app] ??= { games: 0, players: 0, uses: 0, usesBy: {}, wins: 0, cpuWins: 0, top: null, hours: Array(24).fill(0) });
     const named = (s) => (opts.keepNames === false ? '' : cleanName(s));

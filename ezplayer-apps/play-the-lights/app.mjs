@@ -24,7 +24,7 @@ export function cleanSettings(raw) {
         ['pulse', 0.1, 3], ['attack', 0, 2], ['release', 0, 4]]) s[k] = num(raw[k], lo, hi, s[k]);
     if (typeof raw.props === 'string') s.props = raw.props.slice(0, 6000);
     if (['layout', 'list'].includes(raw.order)) s.order = raw.order;
-    if (PROP_FX[raw.fx]) s.fx = raw.fx;
+    if (typeof raw.fx === 'string' && Object.hasOwn(PROP_FX, raw.fx)) s.fx = raw.fx;
     if (typeof raw.rainbow === 'boolean') s.rainbow = raw.rainbow;
     return s;
 }

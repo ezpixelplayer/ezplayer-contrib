@@ -220,7 +220,7 @@ export class Scene {
                 const c = m.col[i], r = m.row[i];
                 const bg = this.bgPx(o, mi, i, c, r, dt);
                 let px = flash ?? bg, k = flash ? 0.4 : o.dim;   // the order test: each model in its own colour
-                if (c >= 0 && tb[c] && (m.outline || (r >= top && (tb[c] >> (r - top)) & 1))) { px = tc[c]; k = 1; }
+                if (c >= 0 && tb[c] && (m.outline || (r >= top && r - top < 32 && (tb[c] >> (r - top)) & 1))) { px = tc[c]; k = 1; }
                 out[i * 3] = px[0] * k; out[i * 3 + 1] = px[1] * k; out[i * 3 + 2] = px[2] * k;
             }
             return out;
