@@ -12,7 +12,7 @@
  * Environment (set by the player): EZP_API_URL, EZP_APP_INSTANCE, EZP_APP_TOKEN.
  */
 import { THEME } from './theme.mjs';
-import { changesFor, nextChange, cleanPlan, effective, dayBars, inRange, mdLabel, hhmm, DAY_SHORT } from './plan.mjs';
+import { wantsFor, nextChange, cleanPlan, effective, dayBars, inRange, mdLabel, hhmm, DAY_SHORT } from './plan.mjs';
 
 const TICK_MS = Math.max(1000, Number(process.env.AGENDA_TICK_MS) || 60_000);   // a shorter tick only for tests
 // no request may hang the loop: a stalled player must not stop the next minute's check
@@ -42,6 +42,17 @@ async function readPlan() {
     if (!res.ok) throw new Error(`plan: HTTP ${res.status}`);
     return cleanPlan(await res.json().catch(() => null));
 }
+// what Agenda applied last to each dated app ({ name: { want, key } }), kept across restarts (private document "applied")
+async function readApplied() {
+    const res = await fetch(appUrl('/data/private/applied'), { headers: authHeaders, signal: within(5000) });
+    if (res.status === 404) return {};
+    if (!res.ok) throw new Error(`applied: HTTP ${res.status}`);
+    const o = await res.json().catch(() => null);
+    return o && typeof o === 'object' && !Array.isArray(o) ? o : {};
+}
+const saveApplied = (o) => fetch(appUrl('/data/private/applied'), { method: 'PUT', headers: jsonHeaders, body: JSON.stringify(o), signal: within(5000) }).catch(() => undefined);
+let applied = null;   // read once at start
+
 async function readApps() {
     const res = await fetch(`${base}/api/ezp/apps`, { headers: authHeaders, signal: within(5000) });
     if (!res.ok) throw new Error(`apps: HTTP ${res.status}`);
@@ -90,18 +101,30 @@ async function tick() {
     const now = new Date();
     const plan = await readPlan();
     const state = await readApps();
-    for (const c of changesFor(plan, state.instances, self, now)) {
-        const r = plan.dates[c.name];
+    if (applied === null) applied = await readApplied();
+    // only when what an app's dates say CHANGES (its range starts or ends, or the owner changes its dates): an app switched
+    // by hand inside its dates (the host panel, the theme of the night) stays as it was put until its next date change
+    let dirty = false;
+    const byHand = [];
+    for (const c of wantsFor(plan, state.instances, self, now)) {
+        const r = plan.dates[c.name], last = applied[c.name];
+        const due = !last || last.want !== c.want || last.key !== c.key;
+        if (!due) { if (c.enabled !== c.want) byHand.push(c.name); continue; }
+        if (c.enabled === c.want) { applied[c.name] = { want: c.want, key: c.key }; dirty = true; continue; }
         try {
-            await command({ op: 'setInstance', name: c.name, patch: { enabled: c.enabled } });
+            await command({ op: 'setInstance', name: c.name, patch: { enabled: c.want } });
             const inst = state.instances.find((i) => i.name === c.name);
-            if (inst) inst.enabled = c.enabled;
-            console.log(`${now.toISOString()} turned ${c.name} ${c.enabled ? 'on' : 'off'} (its dates: ${mdLabel(r.from)} to ${mdLabel(r.to)})`);
+            if (inst) inst.enabled = c.want;
+            applied[c.name] = { want: c.want, key: c.key }; dirty = true;
+            console.log(`${now.toISOString()} turned ${c.name} ${c.want ? 'on' : 'off'} (its dates: ${mdLabel(r.from)} to ${mdLabel(r.to)})`);
         } catch (e) {
-            console.error(`could not turn ${c.name} ${c.enabled ? 'on' : 'off'}: ${e.message}`);
+            console.error(`could not turn ${c.name} ${c.want ? 'on' : 'off'}: ${e.message}`);
         }
     }
-    return { phase: 'idle', message: message(plan, state, now), players: [], today: today(state, plan, now),
+    for (const k of Object.keys(applied)) if (!plan.dates[k]) { delete applied[k]; dirty = true; }   // dates taken away: forgotten
+    if (dirty) await saveApplied(applied);
+    const hand = byHand.length ? ` · switched by hand, left as it is until its next date change: ${byHand.join(', ')}` : '';
+    return { phase: 'idle', message: message(plan, state, now) + hand, players: [], today: today(state, plan, now),
         title: THEME.title ?? 'Agenda', icon: THEME.icon ?? '🗓️', at: now.getTime() };
 }
 
