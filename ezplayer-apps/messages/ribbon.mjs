@@ -114,7 +114,7 @@ export function dropsOf(world, n) {
 
 /**
  * the ribbon: models = [{ name, world, n }] icicle models (in the order chosen), outlines = [{ name, world, n }],
- * opts = { order: 'list' | 'pos', reverse, rows: 'common' | 'shortest' | 3..12 }.
+ * opts = { order: 'list' | 'pos', reverse, rows: 'common' | 'shortest' | 3..12, sides: 'front' | 'along' }.
  * -> { cols (drops and gaps along the house, left to right), W, rows (letter height), common, shortest, maps (per model:
  *      Int32Array column per node and Int16Array row per node; outlines: row -1), info, problems }
  */
@@ -124,36 +124,62 @@ export function buildRibbon(models, outlines = [], opts = {}) {
     for (const m of models) if (!(m.n > 0)) problems.push(`${m.name} has no pixels`);
     if (!ms.length) return { cols: [], W: 0, rows: 0, maps: [], problems: problems.length ? problems : ['no icicle models'], info: 'No icicle models.' };
     const all = ms.flatMap((m) => m.drops.map((d) => [d.x, d.z]));
+    // left to right as seen from the street: along x, as the layout is drawn (the house's own main line only for a house
+    // drawn along the depth)
     let [ex, ez] = mainDir(all);
+    if (Math.abs(ex) >= 0.5) { ex = 1; ez = 0; }
     if (opts.reverse) { ex = -ex; ez = -ez; }
     const along = (x, z) => x * ex + z * ez;
     for (const m of ms) { m.cx = m.drops.reduce((a, d) => a + d.x, 0) / m.drops.length; m.cz = m.drops.reduce((a, d) => a + d.z, 0) / m.drops.length; }
     if (opts.order === 'pos') ms = [...ms].sort((a, b) => along(a.cx, a.cz) - along(b.cx, b.cz));
-    // each model's drops along its own line, turned so the house reads left to right, and joined to the model before
-    let prevEnd = null;
+    // a list given from right to left (e.g. the models tapped from the garage to the gable) is read from its other end
+    else if (ms.length > 1 && along(ms[0].cx, ms[0].cz) > along(ms[ms.length - 1].cx, ms[ms.length - 1].cz)) ms = [...ms].reverse();
+    // each model's drops along its own line, always turned so it reads left to right seen from the front (never from the
+    // model before: a model wired the other way, or listed out of order, would come out mirrored). A model that goes back
+    // from the front (a side of the house, the corner of a porch) is turned to follow on from its neighbours.
     const spacings = [];
+    const turn = [];
     ms.forEach((m, k) => {
         const [mx, mz] = m.drops.length > 1 ? mainDir(m.drops.map((d) => [d.x, d.z])) : [ex, ez];
         m.drops.sort((a, b) => (a.x * mx + a.z * mz) - (b.x * mx + b.z * mz));
-        const first = m.drops[0], last = m.drops[m.drops.length - 1], dot = mx * ex + mz * ez;
-        let flip;
-        if (prevEnd) flip = Math.hypot(last.x - prevEnd.x, last.z - prevEnd.z) < Math.hypot(first.x - prevEnd.x, first.z - prevEnd.z);
-        else if (Math.abs(dot) >= 0.3 || !ms[k + 1]) flip = dot < 0;
-        else { const nx = ms[k + 1]; flip = Math.hypot(first.x - nx.cx, first.z - nx.cz) > Math.hypot(last.x - nx.cx, last.z - nx.cz) ? false : true; }
-        if (flip) m.drops.reverse();
+        m.dot = mx * ex + mz * ez;
+        if (Math.abs(m.dot) >= 0.3) { if (m.dot < 0) m.drops.reverse(); turn[k] = true; }
         for (let i = 1; i < m.drops.length; i++) spacings.push(Math.hypot(m.drops[i].x - m.drops[i - 1].x, m.drops[i].z - m.drops[i - 1].z));
-        prevEnd = m.drops[m.drops.length - 1];
     });
+    const near = (p, q) => Math.hypot(p.x - q.x, p.z - q.z);
+    for (let pass = 0; pass < ms.length && turn.filter(Boolean).length < ms.length; pass++)
+        ms.forEach((m, k) => {
+            if (turn[k]) return;
+            const prev = turn[k - 1] ? ms[k - 1].drops[ms[k - 1].drops.length - 1] : null, next = turn[k + 1] ? ms[k + 1].drops[0] : null;
+            const first = m.drops[0], last = m.drops[m.drops.length - 1];
+            if (prev) { if (near(last, prev) < near(first, prev)) m.drops.reverse(); }
+            else if (next) { if (near(first, next) < near(last, next)) m.drops.reverse(); }
+            else if (ms.length > 1) return;   // wait for a neighbour
+            turn[k] = true;
+        });
     const spacing = median(spacings) || 1;
-    // the columns: every drop, and dark columns for a gap between two models (a door, the garage further on), at most 12
+    // the columns, as seen from the front (opts.sides 'front', the default): a drop takes a column of its own when it is at
+    // least half a spacing further along the house than the last one, otherwise it shows the same column (so a side going
+    // back, or the corner of a porch, does not squash the letters: from the street it is only as wide as it looks);
+    // opts.sides 'along': every drop a column (letters follow the eaves all round, for a house seen from all sides).
+    // Dark columns for a gap between two models (a door, the garage further on), at most 12.
+    const front = opts.sides !== 'along';
     const cols = [];
+    let lastAt = null;
     ms.forEach((m, k) => {
         if (k) {
             const a = cols[cols.length - 1], b = m.drops[0];
-            const gap = Math.max(0, Math.min(12, Math.round(Math.hypot(b.x - a.x, b.z - a.z) / spacing) - 1));
+            const dist = front ? Math.abs(along(b.x, b.z) - along(a.x, a.z)) : Math.hypot(b.x - a.x, b.z - a.z);
+            const gap = Math.max(0, Math.min(12, Math.round(dist / spacing) - 1));
             for (let g = 0; g < gap; g++) cols.push({ gap: true, x: a.x + (b.x - a.x) * (g + 1) / (gap + 1), z: a.z + (b.z - a.z) * (g + 1) / (gap + 1), len: 0 });
+            if (gap) lastAt = null;
         }
-        for (const d of m.drops) cols.push({ model: m.name, x: d.x, z: d.z, top: d.top, len: d.nodes.length, nodes: d.nodes });
+        for (const d of m.drops) {
+            const at = along(d.x, d.z), cur = cols[cols.length - 1];
+            if (front && lastAt !== null && cur && !cur.gap && Math.abs(at - lastAt) < 0.5 * spacing) { (cur.more ??= []).push({ model: m.name, nodes: d.nodes }); continue; }
+            cols.push({ model: m.name, x: d.x, z: d.z, top: d.top, len: d.nodes.length, nodes: d.nodes });
+            lastAt = at;
+        }
     });
     const lens = cols.filter((c) => !c.gap).map((c) => c.len);
     const count = new Map();
@@ -167,7 +193,10 @@ export function buildRibbon(models, outlines = [], opts = {}) {
     const colOf = new Map(cols.map((c, i) => [c, i]));
     for (const m of ms) {
         const col = new Int32Array(m.n).fill(-1), row = new Int16Array(m.n).fill(-1);
-        for (const c of cols) if (c.model === m.name) c.nodes.forEach((ni, r) => { col[ni] = colOf.get(c); row[ni] = r; });
+        for (const c of cols) {
+            if (c.model === m.name) c.nodes.forEach((ni, r) => { col[ni] = colOf.get(c); row[ni] = r; });
+            for (const o of c.more ?? []) if (o.model === m.name) o.nodes.forEach((ni, r) => { col[ni] = colOf.get(c); row[ni] = r; });
+        }
         maps.push({ name: m.name, n: m.n, col, row, outline: false });
     }
     // outlines: each pixel takes the nearest drop (seen from above); a pixel far from every drop shows the background only

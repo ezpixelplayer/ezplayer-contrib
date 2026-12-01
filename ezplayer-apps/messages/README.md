@@ -1,13 +1,14 @@
 # Messages on the lights
 
 Visitors send a message (their own words or one you wrote), an effect of the season, or a drawing of their own, and
-each is shown on a matrix of the show in turn. Between requests the matrix goes back to the show.
+each is shown in turn on a place of the show: one or more matrices, and the house (messages along its icicles), all at
+the same time, each with its own line. Between requests each place goes back to the show.
 
 ## Install
 
 In the player, open the Apps tile and install from the contrib repository, or point it at this folder (the one
 holding `ezapp.json`). The player creates an instance and gives it a token. Open the instance's settings page (the
-gear on the Apps tile) on the home network so the models can be listed, pick the model and Save. Settings are saved
+gear on the Apps tile) on the home network so the models can be listed, add the places and Save. Settings are saved
 to the instance's private `settings` document and re-read every few seconds.
 
 ## How it is built
@@ -15,9 +16,11 @@ to the instance's private `settings` document and re-read every few seconds.
 A port of the feature in ShowPlay to the EZPlayer app runtime. Plain Node (22+), no dependencies.
 - `game.mjs`: the rules and the drawing, with nothing about the player's API, so it can move to another way of talking
   to phones by changing only the other files;
+- `setup.mjs`: the places (also turns older settings into places; the settings page uses the same file);
+- `places.mjs`: each matrix place's model and lease; `house.mjs` and `ribbon.mjs`: the house places;
 - `lights.mjs`: the font, the colours and the effects shared by the ShowPlay apps that draw on a matrix;
-- `player.mjs`: the part that talks to the player, the same in every ShowPlay app (settings, the matrix, the phones'
-  events, the overlay lease while something is on the lights, released between, and the app's status);
+- `player.mjs`: the part that talks to the player, the same in every ShowPlay app (settings, the phones' events, the
+  app's status, the statistics); here each place keeps its own leases, so it opens none itself;
 - `main.mjs`: starts the two together; `page/` is the phones' page and `config/` the settings page.
 
 The status carries `notices`: why a phone's last request was refused, keyed by its client id, so only that phone
@@ -25,34 +28,67 @@ shows it.
 
 ## Configure
 
-- **Where messages show**: the matrix, along the house, or both (see "Along the house").
-- **Matrix**: any model at least 8 x 5 pixels (None when messages only go along the house).
+- **Places**: the matrices (any model at least 8 x 5 pixels) and the house, each with its name, emoji and what it
+  takes, and **✨ Everywhere** (see "Places").
 - **Effects of**: Christmas, Halloween or other celebrations (17 effects in all, the ones of ShowPlay).
-- **Messages**, **Pictures**, **Effects**, **Drawings**: which tabs the phones see.
 - **Pictures of every theme** (off: only the pictures of the theme above).
 - **Visitors may write their own message**: on, with a word filter; off, they only pick from **Messages to pick
   from** (one a line, up to 40 letters).
 - **Seconds** for a message (at least one full scroll), an effect and a drawing (15 each), and a picture (10).
-- **Each phone waits** (20 s) and **most requests waiting** (10).
+- **Each phone waits** (20 s, whatever the place) and **most requests waiting** (10 in each place).
 - **Frames per second** and **brightness**.
 
 ## Use
 
-The phone picks a tab: **Message** (type or tap a ready message, pick a colour), **Picture** (one of 73 animated
+The phone picks the place (when there are several) and a tab: **Message** (type or tap a ready message, pick a colour), **Picture** (one of 73 animated
 GIFs: 29 for Halloween, 27 for Christmas, 17 for other celebrations), **Effect** (tap one) or **Draw** (paint
 on a small grid with 9 colours, at most 32 x 32, stretched to the matrix). **Show it on the lights!** puts it in line;
 the page says when it is next and when it is on.
 
+## Places
+
+One instance of the app lights **several places at the same time**, so there is no need to install it twice: up to
+**8 places**, each a **matrix** (one model) or **the house** (icicle and outline models, see "Along the house"). Each
+place has:
+- a **name** and an **emoji** that visitors see (the name comes from the model, "MainMatrix" becomes "Main matrix";
+  the house is "🏠 The house"), both easy to change;
+- **what it takes**: a matrix messages, pictures, effects and/or drawings (tick them); the house messages only;
+- **its own line of requests** and its own overlay lease(s): a long message going along the house never holds up a
+  picture on a matrix. A matrix place holds one grid lease on its model, the house one lease per model (all
+  exclusive, with the app token), only while that place shows something.
+
+Two places can never share a model: the settings page will not save it, and the app does not run the second place
+(its status says why). A place whose model is missing, too small or used by another app shows the problem in the status
+(and on the settings page); the other places go on working.
+
+On the phones, with more than one place, **Where** at the top lists the places (emoji, name, how many are waiting),
+remembered on the phone; the tabs show only what that place takes. **✨ Everywhere** (a setting, off unless the
+settings came from "both at once") puts one message in the line of every place that takes messages. With one place
+the page looks as before. The wait between requests and the word filter are the same for the phone whatever the
+place, and a request counts once in the statistics (the same keys as before).
+
+On the settings page, **➕ Add a matrix** / **➕ Add the house**, ↑ ↓ to change the order (the order on the phones),
+✕ to remove; each house place has its own **🏠 Show a test on the house**.
+
+**Older settings** (version 8 and before) become places by themselves when the app reads them, with nothing to do:
+"on the matrix" becomes one matrix place, "along the house" one house place with the same models and settings, "both at
+once" a matrix place and a house place with **Everywhere** on. The settings page shows them as places; Save writes the
+new form.
+
 ## Along the house
 
 Messages can also scroll **along the house**: along the icicle models under the eaves, following the roofline, up and
-down a gable and on along the garage, like the houses that write "MERRY CHRISTMAS" on their icicles. **Where messages
-show**: on the matrix (as before), along the house, or both at once. Along the house only messages are shown (pictures,
-effects and drawings need the matrix); the phones' page is the same and its status line says "🏠 Showing along the house".
+down a gable and on along the garage, like the houses that write "MERRY CHRISTMAS" on their icicles. The house is a
+place (see "Places"). Along the house only messages are shown (pictures, effects and drawings need a matrix); with the
+house as the only place the phones' page says "🏠 Showing along the house".
 
 - **The house: icicle models**, in order left to right (tap them in the list), and optional **outline models** one
-  pixel high, which light in the colour of each letter passing under them. **Order**: as listed, or by where they are.
-  **Swap left and right** if the text runs the wrong way.
+  pixel high, which light in the colour of each letter passing under them. **Order**: by where they are (the default),
+  or as listed (a list tapped from right to left is read from its other end). Every model reads left to right seen from
+  the street, whichever way it is wired. **Swap left and right** only if the layout itself is drawn mirrored.
+- **Parts that go back** (a side of the house, the corner of a porch): *as seen from the street* (the default) they are
+  only as wide as they look from the front and show the letter passing in front of them, so the text stays readable;
+  *every drop a letter column* for a house seen from all round.
 - Nothing to count or measure: the app reads where every pixel is (`targets?detail=nodes`), splits each icicle model
   into its drops, puts them in order along the house (a gap, like a door or the space before the garage, stays dark
   while the letters cross it) and counts each drop's rows from its own top, so the text follows the roofline.
@@ -66,17 +102,17 @@ effects and drawings need the matrix); the phones' page is the same and its stat
 - **Between messages**: the house goes back to the show (no lease), the background goes on, or the background with a
   rainbow sweeping along the house every 12 seconds.
 - **Speed** (8 drops a second) and **times each message goes along the house** (once): a message goes from the right
-  end to the left end and then the next one comes; with "both at once" it lasts as long as the longer of the two.
-- **🏠 Show a test on the house** (settings page, with the settings on the page, saved or not): for 60 seconds each
+  end to the left end and then the next one comes.
+- **🏠 Show a test on the house** (settings page, on each house place, with its settings on the page, saved or not): for 60 seconds each
   icicle model lights in its own colour with its number (to check the order and that none is missing), then a sample
   text goes by; **⏹ Stop** ends it.
 
-The app holds one overlay lease per house model (exclusive, with the app token) only while the house shows something,
-next to the matrix lease. A message counts once in the statistics wherever it shows.
+The app holds one overlay lease per house model (exclusive, with the app token) only while the house shows something.
+A message counts once in the statistics wherever it shows.
 
 ## Events
 
-The page sends `text` (`text`, `color`), `gif` (`f`: a file name from `page/gifs/pack.json`), `fx` (`fx`), `draw` (`w`, `h`, `px`: one digit 0 to 8 a pixel).
+Each carries `place` (a place id, or `all` for Everywhere; a page of an older version sends none: the first place that takes it). The page sends `text` (`text`, `color`), `gif` (`f`: a file name from `page/gifs/pack.json`), `fx` (`fx`), `draw` (`w`, `h`, `px`: one digit 0 to 8 a pixel).
 
 ## Pictures
 
@@ -90,6 +126,8 @@ on the matrix, keeping its shape, in the middle, looping. A GIF added to the fol
 Picking up to 3 pictures in a row (ShowPlay's page could queue three at once); here it is one at a time.
 
 ## Changes
+
+- **Version 9:** 📍 **Places**: one instance lights several places at the same time, up to 8 matrices and the house, each with its own line of requests, its own leases, a name and an emoji for visitors and what it takes; a **Where** picker on the phones (with how many are waiting) and **✨ Everywhere** (one message in every place); two places can never share a model; a missing model only stops its own place. Older settings become places by themselves ("both at once": a matrix, the house and Everywhere). Along the house: every icicle model now reads left to right seen from the street (before, models listed from right to left came out mirrored and the text seemed to start at the far end), and parts going back are as wide as they look from the street.
 
 - **Version 8:** 🏠 **Along the house**: messages can also scroll along the house's icicle models, following the roofline (gables included), with falling snow on the icicles and outline models lighting in the letters' colours; letter height found from the drops (most common, shortest, or fixed), two colours one letter each, rainbow sweeps between messages, and a **🏠 Show a test on the house** button on the settings page. "Where messages show": the matrix, along the house or both.
 

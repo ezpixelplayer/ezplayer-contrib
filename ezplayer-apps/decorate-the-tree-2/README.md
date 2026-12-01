@@ -146,3 +146,4 @@ most 5 times a second while dragging, `hang` with `d`: a list of up to `maxDeco`
 
 - **Version 1:** first version: made from Decorate the tree 17 with free placement by dragging, the live preview on the
   real tree, sizes, and colours corrected for LEDs (gamma, balance, dim level in light, colour test).
+- **Version 4:** a tree drawn as a custom model can now be picked: the settings page lists every model (the matrices first, then the other models, decorated by where their pixels are) instead of saying "No matrix found"; a custom model drawn as a grid counts as a matrix too (the idea of PR #41).

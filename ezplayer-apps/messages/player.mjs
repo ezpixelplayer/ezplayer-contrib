@@ -51,14 +51,17 @@ export async function run({ name, Game, cleanSettings, minSize }) {
         if (!settings.target) return { error: 'Not set up yet: no matrix chosen in the app settings.' };
         const t = await findTarget(settings.target);
         if (!t) return { error: `"${settings.target}" is not in the show any more; check the app settings.` };
-        let w = t.width, h = t.height;
+        // A matrix model has a grid; a custom model drawn as a grid (a garage door, a panel) has only a render
+        // buffer, and its frames go through that buffer so the picture follows the layout, not the wiring.
+        const format = t.width ? 'grid' : t.buffer ? 'buffer' : 'grid';
+        let w = t.width ?? t.buffer?.width, h = t.height ?? t.buffer?.height;
         if (!(w >= minSize.w && h >= minSize.h)) return { error: `"${settings.target}" is too small (it needs at least ${minSize.w} x ${minSize.h} pixels).` };
         if (w * h > MAX_GRID_PIXELS) {
             const k = Math.sqrt(MAX_GRID_PIXELS / (w * h));
             w = Math.max(minSize.w, Math.round(w * k));   // never below the game's own minimum (a very long, thin matrix)
             h = Math.max(minSize.h, Math.round(h * k));
         }
-        return { settings, target: { name: t.target ?? t.model, width: w, height: h } };
+        return { settings, target: { name: t.target ?? t.model, width: w, height: h, format } };
     }
 
     async function openLease(body) {
@@ -102,6 +105,7 @@ export async function run({ name, Game, cleanSettings, minSize }) {
     let lease = null;
     const notices = new Map();
     const note = (client, text) => { if (client && text) notices.set(client, { text, at: Date.now() }); };
+    game.notify = note;   // a game that drops a request later (messages: a place whose lease was refused) tells that phone
     const startedAt = Date.now();
     const stats = statsReporter();   // what happened, for the host panel's statistics
     const usesSeen = {};
@@ -170,7 +174,7 @@ export async function run({ name, Game, cleanSettings, minSize }) {
     while (!quit) {
       try {   // one bad frame or game step must not stop the app: the game starts again
         const now = Date.now();
-        if (game.phase === 'idle' && now - lastConfigCheck > 5000) {   // settings are re-read between games
+        if ((game.phase === 'idle' || Game.settingsAnyTime) && now - lastConfigCheck > 5000) {   // settings are re-read between games (or at any time: Game.settingsAnyTime)
             lastConfigCheck = now;
             try {
                 const c = await loadConfig();
@@ -186,7 +190,7 @@ export async function run({ name, Game, cleanSettings, minSize }) {
         if (game.phase !== 'idle' && !lease && config?.target && now - leaseFailedAt > 3000) {
             try {
                 const t = config.target;
-                lease = await openLease({ model: t.name, format: 'grid', width: t.width, height: t.height, name });
+                lease = await openLease({ model: t.name, format: t.format ?? 'grid', width: t.width, height: t.height, name });
                 frameFails = 0;
                 console.log(`Lease ${lease.id} on ${t.name} (${lease.width} x ${lease.height})`);
                 game.size?.(lease.width, lease.height);

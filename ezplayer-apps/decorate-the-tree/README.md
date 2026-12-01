@@ -200,3 +200,4 @@ numbers). A matrix or a flat model is not changed by any of this.
 - **Version 12:** the tree's own colour: a setting for the colour the tree is lit in between the decorations (green by
   default; dim), and visitors can tap the tree on the phone to pick its colour (green, red, blue, white, gold, pink,
   purple, ice blue), waiting between changes like for the star. After the party it goes back to the settings' colour.
+- **Version 20:** a tree drawn as a custom model can now be picked: the settings page lists every model (the matrices first, then the other models, decorated by where their pixels are) instead of saying "No matrix found"; a custom model drawn as a grid counts as a matrix too (the idea of PR #41).

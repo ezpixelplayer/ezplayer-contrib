@@ -98,3 +98,4 @@ The page sends `new` (`mode`: `solo` or `group`, `name`), `join` (`name`), `star
 - **Version 2:** 📊 statistics: each game played (its players, the winner and the scores) is reported to the host panel, which keeps them night by night.
 
 - **Version 1:** first version.
+- **Version 3:** a custom model drawn as a grid (a garage door, a panel) can now be picked as the matrix: it counts when its pixels fill at least half of its render buffer, and its frames go through that buffer so the picture follows the layout (the idea of PR #41).

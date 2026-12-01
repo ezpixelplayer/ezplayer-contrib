@@ -1,8 +1,8 @@
 {
     "id": "messages",
     "name": "Messages on the lights",
-    "version": "8",
-    "description": "Visitors put a message, an animated picture, an effect or their own drawing on a matrix of the show from their phones, one after another; messages can also scroll along the house's icicles, following the roofline",
+    "version": "9",
+    "description": "Visitors put a message, an animated picture, an effect or their own drawing on the show from their phones, one after another: on one or more matrices and along the house's icicles (following the roofline), all at the same time, each place with its own line",
     "icon": "💬",
     "runtime": "node",
     "start": ["main.mjs"],

@@ -212,11 +212,18 @@
       el('targetsNote').textContent = 'The list of models is only available on the home network; the other settings can still be saved.';
       return;
     }
-    const res = await fetch(`${app.apiBase}/api/ezp/overlays/targets`);
+    // detail=submodels also gives each model's render buffer, so a custom model drawn as a grid (a garage door, a panel)
+    // can be picked too: when its pixels fill at least half of its buffer (a star or an outline has a buffer too, but is no matrix)
+    const res = await fetch(`${app.apiBase}/api/ezp/overlays/targets?detail=submodels`);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const { targets = [] } = await res.json();
-    const rows = targets.filter((t) => t.width >= MIN.w && t.height >= MIN.h)
-      .map((t) => ({ name: t.model, label: `${t.model} (${t.width} x ${t.height})` }))
+    const whole = targets.filter((t) => !t.subModel && t.model && (t.target ?? t.model) === t.model);
+    const dense = (t) => t.width || (t.buffer && t.nodeCount >= 0.5 * t.buffer.width * t.buffer.height);
+    const seen = new Set();
+    const rows = whole.filter((t) => dense(t) && !seen.has(t.model) && seen.add(t.model))
+      .map((t) => ({ name: t.model, width: t.width ?? t.buffer?.width, height: t.height ?? t.buffer?.height }))
+      .filter((t) => t.width >= MIN.w && t.height >= MIN.h)
+      .map((t) => ({ name: t.name, label: `${t.name} (${t.width} x ${t.height})` }))
       .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
     const sel = el('target');
     sel.replaceChildren(new Option(TARGET === 'optional' ? 'None' : 'Pick a matrix...', ''));
