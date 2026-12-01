@@ -36,11 +36,11 @@
   .kinds { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
   .kinds button { border-radius: 999px; border: 2px solid var(--line); background: var(--raise); color: var(--text); padding: 7px 11px; font: 700 13px/1.2 system-ui, sans-serif; cursor: pointer; }
   .kinds button[aria-pressed="true"] { border-color: var(--accent); background: #3a2f12; }
-
   .turn { display: flex; align-items: center; justify-content: center; gap: 14px; }
   .turn.hidden { display: none; }
   .turn button { width: 52px; height: 42px; border-radius: 12px; border: 2px solid var(--line); background: var(--raise); color: var(--text); font: 700 20px/1 system-ui, sans-serif; cursor: pointer; }
   .turn span { min-width: 110px; text-align: center; font-weight: 700; }
+
 </style>
 </head>
 <body>
@@ -372,9 +372,9 @@ function backdrop(set, w, h, t, kind) {
       : !picks.size ? (maxD > 1 ? `Tap free spots on the tree (up to ${maxD})` : 'Tap a free spot on the tree') + (s.starPick || s.treePick ? ', or ' + [s.starPick && 'the star', s.treePick && 'the tree'].filter(Boolean).join(' or ') + ' to change its colour' : '') + '. (' + used + ' of ' + n + ' decorations)' + (s.turn ? ' Turn the tree with ◀ ▶ (or swipe) to decorate it all the way round.' : s.round ? ' This is the front of the tree, as you see it.' : '') : `Pick a decoration, a colour and effects for the one with the white ring. ${picks.size < maxD ? 'Tap more spots, or ' : ''}press Show it on the tree! (tap a chosen one twice to take it off)`);
   };
   tickGame = () => { if (Math.max(nextAt, starNext) > Date.now() - 1000) draw(); return ''; };   // the countdown (draw only: render calls this)
-  onStatus = (o, s) => { if (s.lastBy && app && s.lastBy === app.clientId && s.hung !== o.hung) { mine = new Set(s.lastSet || [s.last]); picks.clear(); sel = -1; nextAt = Date.now() + (s.every || 0) * 1000; sentAt = 0; }
-    if (s.starLastBy && app && s.starLastBy === app.clientId && s.starAt !== o.starAt) { sfx = null; starNext = Date.now() + (s.starEvery || 0) * 1000; sentAt = 0; sel = -1; }
-    if (s.treeLastBy && app && s.treeLastBy === app.clientId && s.treeAt !== o.treeAt) { treeNext = Date.now() + (s.starEvery || 0) * 1000; sentAt = 0; sel = -1; }
+  onStatus = (o, s) => { if (s.lastBy && app && s.lastBy === app.clientId && s.hung !== o.hung) { mine = new Set(s.lastSet || [s.last]); if (o.hung !== undefined) { picks.clear(); sel = -1; sentAt = 0; nextAt = s0WaitOf(s) || Date.now() + (s.every || 0) * 1000; } }   // the first status after a reload: the wait is status.waits
+    if (s.starLastBy && app && s.starLastBy === app.clientId && s.starAt !== o.starAt) { starNext = s.starAt - skew + (s.starEvery || 0) * 1000; if (o.starAt !== undefined) { sfx = null; sentAt = 0; sel = -1; } }   // from when the app took it (also after a reload)
+    if (s.treeLastBy && app && s.treeLastBy === app.clientId && s.treeAt !== o.treeAt) { treeNext = s.treeAt - skew + (s.starEvery || 0) * 1000; if (o.treeAt !== undefined) { sentAt = 0; sel = -1; } }
     if (app && s.notices && s.notices[app.clientId]) sentAt = 0; };
   el('hang').addEventListener('click', () => {
     if (sel === 'tree') { sentAt = Date.now(); send({ type: 'tree', c: tcol + 1 }); say('Colouring the tree… watch the lights 🎄'); el('hang').disabled = true; return; }

@@ -86,9 +86,12 @@ house as the only place the phones' page says "🏠 Showing along the house".
   pixel high, which light in the colour of each letter passing under them. **Order**: by where they are (the default),
   or as listed (a list tapped from right to left is read from its other end). Every model reads left to right seen from
   the street, whichever way it is wired. **Swap left and right** only if the layout itself is drawn mirrored.
-- **Parts that go back** (a side of the house, the corner of a porch): *as seen from the street* (the default) they are
-  only as wide as they look from the front and show the letter passing in front of them, so the text stays readable;
-  *every drop a letter column* for a house seen from all round.
+- **Parts that go back** (a side of the house, the corner of a porch): *every drop a letter column* (the default: the
+  letters follow the eaves round the corners), or *squeezed as seen from straight in front* (only as wide as they look
+  from the front; for a long side seen only from the front).
+- **Letters**: the visitors pick the font (Classic, Blocky, Small, Wide, Tall) and the style (Normal, Bold, Italic,
+  Outline, Underline) next to the colour; on a matrix and along the house. Letters too tall for the lights use the next
+  smaller font; hollow (outline) letters need 14 rows (a matrix of 16 rows or more) and are bold below that.
 - Nothing to count or measure: the app reads where every pixel is (`targets?detail=nodes`), splits each icicle model
   into its drops, puts them in order along the house (a gap, like a door or the space before the garage, stays dark
   while the letters cross it) and counts each drop's rows from its own top, so the text follows the roofline.
@@ -142,3 +145,4 @@ Picking up to 3 pictures in a row (ShowPlay's page could queue three at once); h
 - **Version 2:** the **Picture** tab: the 73 animated GIFs of the ShowPlay page, filtered by the theme.
 
 - **Version 3:** the word filter is much longer (Portuguese and English), sees through letters spaced out (`m e r d a`) and repeated letters (`fuuuck`), no longer joins separate words (so "por nossa senhora" passes), and a new setting **Extra blocked words** adds your own words (commas or one a line).
+- **Version 10:** ✍️ the visitors pick the **letters**: font (Classic, Blocky, Small, Wide, Tall) and style (Normal, Bold, Italic, Outline, Underline), on a matrix and along the house (the classic letters are exactly as before). Along the house, **every drop is a letter column again by default**: version 9 squeezed the parts going back to the width they have seen from straight in front, so on a real house the porch corners went dark but one column and the text jumped over them; that is now the option *squeezed*, and every saved house goes back to every drop a column by itself.

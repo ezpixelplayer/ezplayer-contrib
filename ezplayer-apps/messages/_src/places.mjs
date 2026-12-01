@@ -40,8 +40,8 @@ const CSS = `  .place { border: 1px solid var(--line); border-radius: 12px; padd
 // how a house place looks: the fields of version 8's "Along the house"
 const HOUSE_FIELDS = [
     { id: 'houseOrder', type: 'select', label: 'Order of the icicle models', options: [['list', 'As listed above'], ['pos', 'By where they are (left to right, seen from the front)']] },
-    { id: 'sides', type: 'select', label: 'Parts that go back (a side of the house, the corner of a porch)', options: [['front', 'As seen from the street: only as wide as they look'], ['along', 'Every drop a letter column (for a house seen from all round)']],
-      hint: 'As seen from the street, a part going back shows the letter passing in front of it, so the text stays readable from the front.' },
+    { id: 'sides', type: 'select', label: 'Parts that go back (a side of the house, the corner of a porch)', options: [['along', 'Every drop a letter column (the letters follow the eaves round the corners)'], ['street', 'Squeezed as seen from straight in front: only as wide as they look']],
+      hint: 'Squeezed: a part going back is only as wide as it looks from straight in front and shows the letter passing in front of it (for a long side seen only from the front; a porch corner seen at an angle is better with every drop a column).' },
     { id: 'letterRows', type: 'select', label: 'Letter height on the icicles', options: [['common', 'The most common drop length'], ['shortest', 'The shortest drop (letters always whole)'], ...[3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((n) => [String(n), n + ' rows'])],
       hint: 'With the most common length, shorter drops show only the top rows of the letters. 7 rows or more: the big letters; 5 or 6: small letters; 3 or 4: dots.' },
     { id: 'reverse', type: 'check', text: 'Swap left and right (if the text runs the wrong way along the house)' },

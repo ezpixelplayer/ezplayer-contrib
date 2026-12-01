@@ -13,9 +13,9 @@
 export const MAX_PLACES = 8;
 export const KINDS = ['text', 'gif', 'fx', 'draw'];
 /** how the house looks: the defaults of a new house place (a theme pack gives its own two colours) */
-export const HOUSE_DEFAULTS = { house: '', outlines: '', houseOrder: 'pos', sides: 'front', reverse: false, letterRows: 'common', letters: 'alt',
+export const HOUSE_DEFAULTS = { house: '', outlines: '', houseOrder: 'pos', sides: 'along', reverse: false, letterRows: 'common', letters: 'alt',
     col1: 'ff2a2a', col2: '39d353', houseBg: 'snow', bgColor: 'ffd9a0', bgDim: 35, between: 'show', houseSpeed: 8, houseTimes: 1 };
-const ONE_OF = { houseOrder: ['list', 'pos'], sides: ['front', 'along'], letters: ['alt', 'one', 'rainbow'], houseBg: ['snow', 'twinkle', 'rainbow', 'steady', 'none'], between: ['show', 'bg', 'rainbow'] };
+const ONE_OF = { houseOrder: ['list', 'pos'], sides: ['along', 'street'], letters: ['alt', 'one', 'rainbow'], houseBg: ['snow', 'twinkle', 'rainbow', 'steady', 'none'], between: ['show', 'bg', 'rainbow'] };
 const int = (v, lo, hi, d) => (typeof v === 'number' && Number.isFinite(v) ? Math.round(Math.min(hi, Math.max(lo, v))) : d);
 const colour = (v, d) => { const c = String(v ?? '').replace(/^#/, '').toLowerCase(); return /^[0-9a-f]{6}$/.test(c) ? c : d; };
 

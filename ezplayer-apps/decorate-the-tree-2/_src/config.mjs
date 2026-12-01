@@ -7,6 +7,7 @@
  *   - "front": the front of a round tree, turned in 15° steps while a white stripe shows it on the tree;
  *   - "ctest": the 🎨 colour test: bands of colour on the tree for 120 s; while it shows, the gamma, balance and dim
  *     inputs are tried live (the app uses them for the test only, until Save);
+ *   - every model in the model picker, not only matrices (decorate-the-tree/_src/picker.mjs);
  *   - in a theme pack: the pack's decorations in "Decorations visitors can hang" and its tree colour as the default.
  * Both live parts write ONE private document, "calib" ({ deg, mirror, secs, test, gamma, balR, balG, balB, dim, n }),
  * which the app reads twice a second (multi.mjs, app.live) and acts on each new n. Running it twice changes nothing.
@@ -16,6 +17,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { anyModel } from '../../decorate-the-tree/_src/picker.mjs';   // every model in the picker, not only matrices
 
 const MARK = '// the live parts (decorate-the-tree-2)';
 
@@ -23,7 +25,7 @@ const CSS = `  .frontRow { display: flex; flex-wrap: wrap; gap: 8px; align-items
   .frontRow button { margin: 0; padding: 10px 14px; }
   .frontBtn { display: block; margin-top: 8px; }
   #fr_val { min-width: 96px; text-align: center; font-weight: 700; }
-  #ct_note { color: var(--accent); min-height: 18px; margin-top: 4px; }
+  #ct_note, #em_note { color: var(--accent); min-height: 18px; margin-top: 4px; }
 </style>`;
 
 const CODE = `  let app;
@@ -31,6 +33,7 @@ const CODE = `  let app;
   const front = { deg: 0, mirror: false, on: false }, ct = { on: false, timer: 0, end: 0 };
   let liveN = Date.now() % 1000000;
   const CT_KEYS = ['gamma', 'balR', 'balG', 'balB', 'dim'];
+  let clearReq = null;   // 🧹 Empty the tree: sent once with the next live document
   function frontShow() {
     const v = el('fr_val'); if (!v) return;
     v.textContent = front.deg + '°' + (front.mirror ? ' · inverted' : '');
@@ -45,6 +48,7 @@ const CODE = `  let app;
     if (!app) return;
     const o = { deg: front.deg, mirror: front.mirror, secs: front.on ? 120 : 0, test: ct.on ? 120 : 0, n: ++liveN };
     for (const k of CT_KEYS) { const i = el('f_' + k); if (i) o[k] = Number(i.value); }
+    if (clearReq) { o.clear = clearReq.id; o.party = clearReq.party; clearReq = null; }   // 🧹 Empty the tree
     app.put('private', 'calib', o).catch((e) => { el('note').textContent = 'Could not reach the app: ' + e.message; });
   }
   function frontSend() { liveSend(); }
@@ -83,14 +87,29 @@ const FIELD = `      if (f.type === 'front') {
         const h = document.createElement('p'); h.className = 'hint';
         h.textContent = 'The tree lights in bands, from the top: pure red, pure green, pure blue (sent as they are), the 8 decoration colours, white, a 50 % grey and the tree\\'s dim colour; the star goes red, green, blue, 2 s each. If the red band is not red, the model\\'s colour order (RGB/GRB/BRG…) is wrong in xLights or the controller — fix it there, not here (the same for the star). Then, standing where the visitors stand: raise the gamma if the colours look pale or washed out (gold looks yellow-white, the dim tree looks cyan), lower it if they look too dark and harsh; lower Green or Blue if white looks green or blue; set the dim level so the tree is just visible. LEDs are linear and the phones are not: without gamma, mixed colours wash out.';
         wrap.append(l, b, n, h); box.append(wrap); row = null; ctShow();
+        const ew = document.createElement('div');
+        const el2 = document.createElement('label'); el2.textContent = '🧹 Empty the tree';
+        const eb = document.createElement('button'); eb.type = 'button'; eb.className = 'frontBtn'; eb.textContent = '🧹 Empty the tree now';
+        const pb = document.createElement('button'); pb.type = 'button'; pb.className = 'frontBtn'; pb.textContent = '🎉 A party on the lights, then empty it';
+        const en = document.createElement('div'); en.id = 'em_note';
+        const eh = document.createElement('p'); eh.className = 'hint';
+        eh.textContent = 'Takes every decoration off the tree and puts the star and the tree back to their own colours, as when the tree is full; the visitors may start again at once (their waits end too). Nothing else changes, no need to Save. The app must be running.';
+        const emptyNow = (party) => {
+          if (!confirm(party ? 'A party on the lights, then the tree starts again empty?' : 'Take every decoration off the tree now?')) return;
+          clearReq = { id: Date.now(), party: party };
+          en.textContent = !app ? 'Open this page on the home network to empty the tree.' : party ? '🎉 Party on the lights, then the tree is empty.' : '🧹 The tree is empty.';
+          liveSend();
+        };
+        eb.addEventListener('click', () => emptyNow(false)); pb.addEventListener('click', () => emptyNow(true));
+        ew.append(el2, eb, pb, en, eh); box.append(ew);
         continue;
       }
       if (f.type === 'models') {`;
 
 export async function finish(dir) {
     const file = path.join(dir, 'config', 'index.html');
-    let s = fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
-    if (s.includes(MARK)) return false;
+    let s = anyModel(fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n'));
+    if (s.includes(MARK)) { fs.writeFileSync(file, s); return false; }
     const edits = [
         ['</style>', CSS],
         ['  let app;', CODE],
