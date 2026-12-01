@@ -156,7 +156,7 @@
     let t = s.message || '';
     if (s.phase === 'waiting' && m) t = 'Waiting for a friend: ask them to open this page and tap Join.';
     if (playing()) t = 'Swipe on the pad across the treats you see on the lights. Not the coal!';
-    if (s.phase === 'over' && m) t = (ps.length === 1 || s.winner === i + 1 ? '🎉 ' : s.winner === 3 ? '🤝 ' : '😅 ') + s.message;
+    if (s.phase === 'over' && m) t = (!s.winner ? '' : ps.length === 1 || s.winner === i + 1 ? '🎉 ' : s.winner === 3 ? '🤝 ' : '😅 ') + s.message;
     say(t);
   };
   tickGame = () => status.phase === 'waiting' && status.waitEndsAt ? 'The game is open for ' + secsLeft(status.waitEndsAt) + ' s' : '';

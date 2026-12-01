@@ -26,7 +26,7 @@ function cleanGame(raw) {
     if (typeof raw.target === 'string') s.target = raw.target.trim();
     s.fps = num(raw.fps, 5, 30, s.fps);
     s.brightness = num(raw.brightness, 10, 100, s.brightness);
-    if (LEVELS[raw.level]) s.level = raw.level;
+    if (typeof raw.level === 'string' && Object.hasOwn(LEVELS, raw.level)) s.level = raw.level;
     s.points = num(raw.points, 1, 21, s.points);
     for (const k of ['cpu', 'friend']) if (typeof raw[k] === 'boolean') s[k] = raw[k];
     if (!s.cpu && !s.friend) s.cpu = true;
@@ -59,13 +59,13 @@ export class Game {
         this.pad = [0.5, 0.5]; this.goal = [0.5, 0.5];
         this.score = [0, 0];
         this.ball = [0.5, 0.5]; this.vel = [0, 0];
-        this.serveAt = 0; this.last = 0; this.touched = 0; this.flash = 0; this.aim = 0;
+        this.serveAt = 0; this.rallyAt = 0; this.last = 0; this.touched = 0; this.flash = 0; this.aim = 0;
         this.winner = 0; this.reason = ''; this.until = 0; this.waitEndsAt = null;
         this.ctl = ['finger', 'finger'];
     }
 
     L() { return LEVELS[this.s.level]; }
-    half() { return Math.max(this.L().half, 3 / Math.max(3, this.acrossPx())); }
+    half() { return Math.max(this.L().half, 1.5 / Math.max(3, this.acrossPx())); }   // at least 3 pixels in all
 
     handle(client, d, now) {
         const me = this.players.findIndex((p) => p.id === client);
@@ -114,6 +114,7 @@ export class Game {
         const a = (Math.random() * 1.2 - 0.6), sp = this.L().ball;
         this.vel = [dir * sp * Math.cos(a), sp * Math.sin(a)];
         this.serveAt = now + this.L().serve;
+        this.rallyAt = this.serveAt;
     }
 
     finish(winner, reason, now) { this.phase = 'over'; this.winner = winner; this.reason = reason; this.until = now + this.s.partySecs * 1000; }
@@ -152,12 +153,13 @@ export class Game {
         const dt = Math.min(0.1, Math.max(0, (now - (this.last || now)) / 1000));
         this.last = now;
         const L = this.L(), ph = this.half();
+        const tired = Math.max(0, (now - this.rallyAt - 20000) / 1000);   // a long rally: the computer tires, the ball may go faster
         for (let p = 0; p < 2; p++) {
             if (this.players[p]?.id === 'cpu') {          // the computer reacts late and aims a little off
                 const coming = (this.vel[0] > 0) === (p === 1);
                 const near = p === 1 ? this.ball[0] > L.react : this.ball[0] < 1 - L.react;
                 const goal = coming && near ? this.ball[1] + this.aim : 0.5;
-                const sp = L.cpu + L.cpuUp * (this.score[0] + this.score[1]);
+                const sp = (L.cpu + L.cpuUp * (this.score[0] + this.score[1])) / (1 + 0.1 * tired);
                 this.pad[p] += Math.max(-sp * dt, Math.min(sp * dt, goal - this.pad[p]));
             } else this.pad[p] += Math.max(-3 * dt, Math.min(3 * dt, this.goal[p] - this.pad[p]));
         }
@@ -170,7 +172,7 @@ export class Game {
             const crossed = p === 0 ? bx <= xh : bx >= xh;
             if (coming && crossed && Math.abs(by - this.pad[p]) <= ph + 0.04) {
                 const off = (by - this.pad[p]) / (ph + 0.04);
-                const sp = Math.min(L.max, Math.hypot(...this.vel) * L.accel), a = off * 0.9;
+                const sp = Math.min(L.max * (1 + 0.05 * tired), Math.hypot(...this.vel) * L.accel), a = off * 0.9;
                 this.vel = [(p === 0 ? 1 : -1) * sp * Math.cos(a), sp * Math.sin(a)];
                 bx = xh; this.flash = now; this.aim = (Math.random() * 2 - 1) * L.aim;
             }

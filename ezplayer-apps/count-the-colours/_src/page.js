@@ -15,7 +15,7 @@
     el('go').disabled = !app || busy || s.phase === 'unconfigured';
     el('go').textContent = s.phase === 'over' ? 'Play again' : 'New game';
     el('go').classList.toggle('hidden', s.phase === 'lobby');
-    el('join').classList.toggle('hidden', !(s.phase === 'lobby' && !m && ps.length < (s.maxPlayers || 8)));
+    el('join').classList.toggle('hidden', !(s.phase === 'lobby' && (!m || m.left) && ps.length < (s.maxPlayers || 8)));
     el('start').classList.toggle('hidden', !(s.phase === 'lobby' && ps[0] && app && ps[0].id === app.clientId));
     el('setup').classList.toggle('hidden', !!m && busy && s.phase !== 'lobby');
     const asking = m && ['show', 'answer'].includes(s.phase);

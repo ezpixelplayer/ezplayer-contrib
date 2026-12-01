@@ -288,3 +288,4 @@ Every part works on its own: only the sound, only the words, only the machine, o
   pulse mode, fog machines, safety).
 - **Version 2:** the longer word filter (Portuguese and English) for the texts in the settings.
 - **Version 11:** a custom model drawn as a grid (a garage door, a panel) can now be picked as the matrix: it counts when its pixels fill at least half of its render buffer, and its frames go through that buffer so the picture follows the layout (the idea of PR #41).
+- **Version 12:** 🔍 from a deep test of every app: treasure hunt: a solved clue cannot be answered again (the last one fired the win again and again), and changing a clue's word resets the phones' progress; an unknown frame or animal gets an answer; the word filter catches a symbol inside a word (f.ck, sh-t), v for u and words cut in 3 to 5 pieces, and no longer blocks normal words that contain a blocked one (the name Dick, Scunthorpe, shitake, pussycat).

@@ -31,6 +31,7 @@ const authHeaders = { 'x-ezp-app-token': token };
 const jsonHeaders = { ...authHeaders, 'content-type': 'application/json' };
 const appUrl = (path) => `${base}/api/ezp/apps/${encodeURIComponent(instance)}${path}`;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const within = (ms) => AbortSignal.timeout(ms);   // no request to the player may hang the app
 const MAX_GRID_PIXELS = 40000;
 const NOTICE_MS = 5000;
 const IDLE_MS = 250;
@@ -38,14 +39,14 @@ const IDLE_MS = 250;
 // ---- Player API: settings, targets, leases, status ----
 
 async function findTarget(name) {
-    const res = await fetch(`${base}/api/ezp/overlays/targets?model=${encodeURIComponent(name)}&detail=submodels`);
+    const res = await fetch(`${base}/api/ezp/overlays/targets?model=${encodeURIComponent(name)}&detail=submodels`, { signal: within(5000) });
     if (!res.ok) throw new Error(`targets: HTTP ${res.status}`);
     const { targets = [] } = await res.json();
     return targets.find((t) => (t.target ?? t.model) === name) ?? null;
 }
 
 async function loadConfig() {
-    const res = await fetch(appUrl('/data/private/settings'), { headers: authHeaders });
+    const res = await fetch(appUrl('/data/private/settings'), { headers: authHeaders, signal: within(5000) });
     if (res.status === 404) return { error: 'Not set up yet: open the app settings and pick a matrix.' };
     if (!res.ok) throw new Error(`settings: HTTP ${res.status}`);
     const settings = cleanSettings(await res.json().catch(() => null));
@@ -68,6 +69,7 @@ async function openLease(body) {
         method: 'POST',
         headers: jsonHeaders,
         body: JSON.stringify({ ...body, mode: 'exclusive', blend: 'replace', ttlMs: 10_000 }),
+        signal: within(5000),
     });
     const opened = await res.json().catch(() => ({}));
     if (!opened.ok || !opened.lease) throw new Error(opened.error ?? `HTTP ${res.status}`);
@@ -76,19 +78,21 @@ async function openLease(body) {
 
 async function closeLease(lease) {
     if (!lease) return;
-    await fetch(`${base}/api/ezp/overlays/${lease.id}?token=${lease.token}`, { method: 'DELETE' }).catch(() => undefined);
+    await fetch(`${base}/api/ezp/overlays/${lease.id}?token=${lease.token}`, { method: 'DELETE', signal: within(3000) }).catch(() => undefined);
 }
 
+/** -> true when the player took the frame */
 function putFrame(lease) {
     return fetch(`${base}/api/ezp/overlays/${lease.id}/frame?token=${lease.token}&seq=${lease.seq++}`, {
         method: 'PUT',
         headers: { 'content-type': 'application/octet-stream' },
         body: lease.payload,
-    }).catch(() => undefined);
+        signal: within(3000),
+    }).then((r) => r.ok, () => false);
 }
 
 async function publishStatus(status) {
-    await fetch(appUrl('/status'), { method: 'PUT', headers: jsonHeaders, body: JSON.stringify(status) }).catch(() => undefined);
+    await fetch(appUrl('/status'), { method: 'PUT', headers: jsonHeaders, body: JSON.stringify(status), signal: within(3000) }).catch(() => undefined);
 }
 
 // ---- Main ----
@@ -107,7 +111,7 @@ async function main() {
     let configError = 'Starting up';
     let lastConfigCheck = -Infinity;
     let game = new Game(cleanSettings(null));
-    let lease = null;
+    let lease = null, frameFails = 0, leaseFailedAt = 0;   // frames refused in a row; when opening the lease last failed
     let pending = null;              // { client, data } of a phone asking for a new game; the main loop opens it
     const notices = new Map();       // client -> { text, at }: why a request was refused, for that phone only
     const startedAt = Date.now();
@@ -179,6 +183,7 @@ async function main() {
                     try {
                         const t = config.target;
                         lease = await openLease({ model: t.name, format: 'grid', width: t.width, height: t.height, name: 'tic-tac-toe' });
+                        frameFails = 0;
                         console.log(`Lease ${lease.id} on ${t.name} (${lease.width} x ${lease.height})`);
                     } catch (e) {
                         game.reset();
@@ -188,6 +193,16 @@ async function main() {
                     }
                 }
             }
+        }
+
+        // the lease was lost during a game (frames refused): opened again, at most every 3 s
+        if (!lease && config && game.phase !== 'idle' && now - leaseFailedAt > 3000) {
+            try {
+                const t = config.target;
+                lease = await openLease({ model: t.name, format: 'grid', width: t.width, height: t.height, name: 'tic-tac-toe' });
+                frameFails = 0;
+                console.log(`Lease ${lease.id} on ${t.name} opened again`);
+            } catch (e) { leaseFailedAt = Date.now(); console.log(`Could not open the lease again: ${e.message}`); }
         }
 
         game.step(now);
@@ -203,9 +218,18 @@ async function main() {
                 lease = null;
                 await closeLease(l);
             } else {
-                render(lease.payload, lease.width, lease.height, game, game.s, now);
+                render(lease.payload, lease.width, lease.height, game, { ...game.s, brightness: 100 }, now);
                 ending.draw(lease.payload, lease.width, lease.height, now);
-                await putFrame(lease);
+                const k = (game.s.brightness ?? 100) / 100;   // the board and the ending's banner, both dimmed
+                if (k < 1) for (let i = 0; i < lease.payload.length; i++) lease.payload[i] = lease.payload[i] * k;
+                if (await putFrame(lease)) frameFails = 0;
+                else if (++frameFails >= 3) {   // the lease is gone (the player restarted): opened again in 3 s
+                    console.log('Frames refused: opening the lease again');
+                    const l = lease;
+                    lease = null;
+                    leaseFailedAt = Date.now();
+                    await closeLease(l);
+                }
             }
         }
 

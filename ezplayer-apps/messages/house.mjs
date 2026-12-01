@@ -113,8 +113,14 @@ export class House {
                     let l = this.leases.get(model);
                     if (!l) {
                         if (t0 - (this.failed.get(model) ?? 0) < 5000) return;
-                        try { l = await open(model); this.leases.set(model, l); console.log(`House lease ${l.id} on ${model}`); }
-                        catch (e) { this.failed.set(model, t0); console.log(`Could not light ${model}: ${e.message}`); return; }
+                        try { l = await open(model); this.leases.set(model, l); console.log(`House lease ${l.id} on ${model}`); if (this.problems.some((p) => p.startsWith(`${model} could not be lit`))) this.key = ''; }   // lit again: its problem goes at the next build
+                        catch (e) {
+                            this.failed.set(model, t0); console.log(`Could not light ${model}: ${e.message}`);
+                            // told on the settings page (another app holds the model, or the player refused it): not dark in silence
+                            const why = `${model} could not be lit: ${e.message}`;
+                            if (!this.problems.includes(why)) { this.problems.push(why); this.info += (this.info.includes(' Problems: ') ? '; ' : ' Problems: ') + why; }
+                            return;
+                        }
                     }
                     const out = new Uint8Array(l.frameBytes);
                     out.set(bytes.subarray(0, Math.min(bytes.length, out.length)));
@@ -123,7 +129,7 @@ export class House {
                     if (r && r.ok) l.fails = 0;
                     else if ((r && r.status >= 400 && r.status < 500) || ++l.fails >= 3) {   // refused, or no answer three times: opened again in 5 s
                         this.leases.delete(model); console.log(`House lease on ${model} lost (${r ? 'HTTP ' + r.status : 'no answer'}); opening it again`);
-                        this.failed.set(model, Date.now()); if (!r) void close(l);
+                        this.failed.set(model, Date.now()); void close(l);   // given back at once, so opening it again is not refused by itself
                     }
                 }));
                 for (const [m, l] of this.leases) if (!seen.has(m)) { this.leases.delete(m); await close(l); }   // free models go back to the show

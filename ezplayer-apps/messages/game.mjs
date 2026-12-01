@@ -46,7 +46,7 @@ export function cleanSettings(raw) {
     if (!raw || typeof raw !== 'object') return s;
     s.fps = num(raw.fps, 5, 30, s.fps);
     s.brightness = num(raw.brightness, 10, 100, s.brightness);
-    if (FX_LIST[raw.theme]) s.theme = raw.theme;
+    if (typeof raw.theme === 'string' && Object.hasOwn(FX_LIST, raw.theme)) s.theme = raw.theme;
     for (const k of ['free', 'gifAll']) if (typeof raw[k] === 'boolean') s[k] = raw[k];
     if (typeof raw.presets === 'string') s.presets = raw.presets.slice(0, 2000);
     if (typeof raw.badWords === 'string') s.badWords = raw.badWords.slice(0, 3000);
@@ -83,7 +83,7 @@ class GifAnim extends Anim {
     }
 }
 
-export const presetsOf = (s) => s.presets.split('\n').map((x) => plain(x).trim().slice(0, 40)).filter((x) => x && !isBad(x)).slice(0, 20);
+export const presetsOf = (s) => s.presets.split('\n').map((x) => plain(x).replace(/\s+/g, ' ').trim().slice(0, 40)).filter((x) => x && !isBad(x)).slice(0, 20);
 
 /** a drawing made on the phone (colour indexes of PAL), stretched to the matrix */
 class Drawing extends Anim {
@@ -171,6 +171,8 @@ export class Game {
         for (const p of old.values()) { p.stop(); this.drop(p, `${p.cfg.name} is not in the show any more.`); }
         this.places = list;
         if (this.test && !this.test.temp && !list.includes(this.test.place)) this.test = null;
+        // a test on a place not saved yet ends when the place is saved: two houses must not fight over the same models
+        if (this.test?.temp && list.some((p) => p.kind === 'house' && p.id === this.test.place.id)) this.endTest();
     }
 
     place(id) { return this.places.find((p) => p.id === id) ?? null; }
@@ -310,7 +312,7 @@ export class Game {
         if (t < 4) {
             const flash = rib.maps.map((m, i) => hsv(i / Math.max(3, rib.maps.length) * 0.85, 1, 1));
             const digits = rib.order.map((name, i) => {
-                const lay = layoutText(String(i + 1), rib.rows), idx = rib.cols.map((c, k) => (c.model === name ? k : -1)).filter((k) => k >= 0);
+                const lay = layoutText(String(i + 1), rib.rows), idx = rib.cols.map((c, k) => (c.model === name || (c.more ?? []).some((o) => o.model === name) ? k : -1)).filter((k) => k >= 0);
                 return { lay, top: Math.max(0, Math.floor((rib.rows - lay.h) / 2)), at: Math.round((idx[0] + idx[idx.length - 1]) / 2 - lay.cols.length / 2), colour: [255, 255, 255] };
             });
             return { t: now / 1000, bg: 'none', bgColor: [0, 0, 0], dim: 0, flash, digits };

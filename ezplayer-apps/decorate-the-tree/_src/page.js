@@ -129,6 +129,9 @@
   };
   tickGame = () => { if (Math.max(nextAt, starNext) > Date.now() - 1000) draw(); return ''; };   // the countdown (draw only: render calls this)
   onStatus = (o, s) => { if (s.lastBy && app && s.lastBy === app.clientId && s.hung !== o.hung) { mine = new Set(s.lastSet || [s.last]); if (o.hung !== undefined) { picks.clear(); sel = -1; sentAt = 0; nextAt = s0WaitOf(s) || Date.now() + (s.every || 0) * 1000; } }   // the first status after a reload: the wait is status.waits
+    if (app && s.waits && !s.waits[app.clientId] && s.hung === o.hung && nextAt > Date.now()) nextAt = 0;   // the owner emptied the tree: no wait any more
+    if (app && o.starLastBy === app.clientId && !s.starLastBy) starNext = 0;
+    if (app && o.treeLastBy === app.clientId && !s.treeLastBy) treeNext = 0;
     if (s.starLastBy && app && s.starLastBy === app.clientId && s.starAt !== o.starAt) { starNext = s.starAt - skew + (s.starEvery || 0) * 1000; if (o.starAt !== undefined) { sfx = null; sentAt = 0; sel = -1; } }   // from when the app took it (also after a reload)
     if (s.treeLastBy && app && s.treeLastBy === app.clientId && s.treeAt !== o.treeAt) { treeNext = s.treeAt - skew + (s.starEvery || 0) * 1000; if (o.treeAt !== undefined) { sentAt = 0; sel = -1; } }
     if (app && s.notices && s.notices[app.clientId]) sentAt = 0; };

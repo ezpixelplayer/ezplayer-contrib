@@ -21,7 +21,7 @@ function cleanGame(raw) {
     if (typeof raw.target === 'string') s.target = raw.target.trim();
     s.fps = num(raw.fps, 5, 30, s.fps);
     s.brightness = num(raw.brightness, 10, 100, s.brightness);
-    if (SPEEDS[raw.speed]) s.speed = raw.speed;
+    if (typeof raw.speed === 'string' && Object.hasOwn(SPEEDS, raw.speed)) s.speed = raw.speed;
     s.maxRounds = num(raw.maxRounds, 5, 99, s.maxRounds);
     s.pressSecs = num(raw.pressSecs, 3, 30, s.pressSecs);
     s.partySecs = num(raw.partySecs, 3, 30, s.partySecs);
@@ -103,8 +103,9 @@ export class Game {
     outcome() {
         if (this.reason === 'You stopped the game.') return null;
         const vars = { winner: this.players[0]?.name ?? 'Player', colour: '', score: this.score };
+        if (this.won) return { kind: 'win', vars };   // all the rounds: its own words, even when it is also the best of the day
         if (this.score > 0 && this.score > (this.bestBefore ?? 0)) return { kind: 'record', vars };
-        return { kind: this.won ? 'win' : 'lose', vars };
+        return { kind: 'lose', vars };
     }
 
     /** the game for the statistics (player.mjs sends it when the game ends): null when it did not really end */

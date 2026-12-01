@@ -85,3 +85,4 @@ Every part works on its own: only the sound, only the words, only the machine, o
 
 - **Version 2:** a swipe that started on an arrow button sent two turns (the button and the swipe); now it is only the button.
 - **Version 8:** a custom model drawn as a grid (a garage door, a panel) can now be picked as the matrix: it counts when its pixels fill at least half of its render buffer, and its frames go through that buffer so the picture follows the layout (the idea of PR #41).
+- **Version 9:** 🔍 from a deep test of every app: a hand-edited setting with a built-in name (toString, constructor) is ignored instead of breaking the game; the word filter catches a symbol inside a word (f.ck, sh-t), v for u and words cut in 3 to 5 pieces, and no longer blocks normal words that contain a blocked one (the name Dick, Scunthorpe, shitake, pussycat).

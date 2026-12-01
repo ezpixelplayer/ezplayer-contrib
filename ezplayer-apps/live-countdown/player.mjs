@@ -181,10 +181,14 @@ export async function run({ name, Game, cleanSettings, minSize }) {
     while (!quit) {
       try {   // one bad frame or game step must not stop the app: the game starts again
         const now = Date.now();
-        if (game.phase === 'idle' && now - lastConfigCheck > 5000) {   // settings are re-read between games
+        if ((game.phase === 'idle' || game.rereadWhileBusy) && now - lastConfigCheck > 5000) {   // settings are re-read between games (a countdown: also while it counts)
             lastConfigCheck = now;
             try {
                 const c = await loadConfig();
+                const was = config?.target, t = c.settings ? c.target : null;
+                if (lease && (!t || !was || t.name !== was.name || t.width !== was.width || t.height !== was.height || t.format !== was.format)) {
+                    const l = lease; lease = null; await closeLease(l);   // another matrix (or none): the lease is opened again for it
+                }
                 config = c.settings ? c : null;
                 configError = c.error ?? '';
                 if (config) { game.s = config.settings; game.size?.(config.target.width, config.target.height); }

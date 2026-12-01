@@ -32,8 +32,8 @@ function cleanGame(raw) {
     s.maxPlayers = num(raw.maxPlayers, 2, 40, s.maxPlayers);
     s.lobbySecs = num(raw.lobbySecs, 5, 120, s.lobbySecs);
     s.roundSecs = num(raw.roundSecs, 10, 120, s.roundSecs);
-    if (STRENGTH[raw.strength]) s.strength = raw.strength;
-    if (raw.cpu in CPU) s.cpu = raw.cpu;
+    if (typeof raw.strength === 'string' && Object.hasOwn(STRENGTH, raw.strength)) s.strength = raw.strength;
+    if (typeof raw.cpu === 'string' && Object.hasOwn(CPU, raw.cpu)) s.cpu = raw.cpu;
     return s;
 }
 
@@ -82,7 +82,7 @@ export class Game {
         }
         if (d.type === 'join') {
             if (this.phase !== 'lobby') return 'The game has started; join the next one.';
-            if (me) { if (want) me.team = want; return ''; }
+            if (me) { me.left = false; if (want) me.team = want; return ''; }   // back in after a Quit in the lobby
             if (this.players.length >= this.s.maxPlayers) return 'The game is full.';
             this.players.push({ id: client, name: cleanName(d.name, 'Player ' + (this.players.length + 1)), team: want || this.smaller(), taps: 0, left: false, last: 0 });
             return '';

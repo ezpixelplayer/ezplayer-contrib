@@ -42,7 +42,7 @@ function cleanGame(raw) {
     s.fps = numOf(raw.fps, 5, 30, s.fps);
     s.brightness = numOf(raw.brightness, 10, 100, s.brightness);
     s.bpm = numOf(raw.bpm, 60, 180, s.bpm);
-    if (FALL_MS[raw.level]) s.level = raw.level;
+    if (typeof raw.level === 'string' && Object.hasOwn(FALL_MS, raw.level)) s.level = raw.level;
     s.secs = numOf(raw.secs, 30, 120, s.secs);
     s.maxPlayers = numOf(raw.maxPlayers, 1, 4, s.maxPlayers);
     s.waitSecs = numOf(raw.waitSecs, 5, 60, s.waitSecs);
@@ -195,7 +195,7 @@ export class Game {
         this.phase = 'over'; this.counted = counted; this.reason = reason; this.until = now + this.s.partySecs * 1000;
         if (this.bestDay !== day(now)) { this.best = []; this.bestDay = day(now); }
         if (!counted) return;          // everyone left: no winner, no ending, no best score
-        const scores = this.players.map((p) => p.score), top = Math.max(...scores);
+        const scores = this.players.map((p) => (p.left ? -1 : p.score)), top = Math.max(...scores);   // who left does not win
         this.winner = scores.indexOf(top) + 1;
         this.draw = this.players.length > 1 && scores.filter((x) => x === top).length > 1;
         const before = this.best[0]?.score ?? 0;

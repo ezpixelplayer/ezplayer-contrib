@@ -37,6 +37,7 @@ const authHeaders = { 'x-ezp-app-token': token };
 const jsonHeaders = { ...authHeaders, 'content-type': 'application/json' };
 const appUrl = (path) => `${base}/api/ezp/apps/${encodeURIComponent(instance)}${path}`;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const within = (ms) => AbortSignal.timeout(ms);   // no request to the player may hang the race
 
 // ---- The game's constants ----
 
@@ -96,7 +97,7 @@ function cleanRace(raw) {
         for (const k of LEVELS) s.levels[k] = num(raw.levels[k], 0.3, 3, s.levels[k]);
     }
     if (typeof raw.catchup === 'boolean') s.catchup = raw.catchup;
-    if (PRESETS[raw.difficulty]) {
+    if (typeof raw.difficulty === 'string' && Object.hasOwn(PRESETS, raw.difficulty)) {
         s.difficulty = raw.difficulty;
         Object.assign(s, PRESETS[raw.difficulty]);
     } else if (raw.difficulty === 'custom') {
@@ -252,7 +253,8 @@ class Race {
         if (winner !== null) {
             this.players[winner].done = true;
             const p = this.players[winner];
-            ending.fire(this.s, 'win', { winner: p.name, colour: colourName(p.color), score: '' });
+            // the ending says "{winner} reached the star!": only when they did (time up with someone highest: no ending)
+            if (p.pos >= 1) ending.fire(this.s, 'win', { winner: p.name, colour: colourName(p.color), score: '' });
         }
         console.log(`Race over: ${message}`);
     }
@@ -475,7 +477,7 @@ function renderStar(out, race, now) {
 
 async function findTarget(name) {
     const url = `${base}/api/ezp/overlays/targets?model=${encodeURIComponent(name)}&detail=submodels`;
-    const res = await fetch(url);
+    const res = await fetch(url, { signal: within(5000) });
     if (!res.ok) throw new Error(`targets: HTTP ${res.status}`);
     const { targets = [] } = await res.json();
     return targets.find((t) => (t.target ?? t.model) === name) ?? null;
@@ -505,7 +507,7 @@ function trackShape(t) {
 
 /** Reads the settings and resolves the targets; returns { settings, track, star } or { error }. */
 async function loadConfig() {
-    const res = await fetch(appUrl('/data/private/settings'), { headers: authHeaders });
+    const res = await fetch(appUrl('/data/private/settings'), { headers: authHeaders, signal: within(5000) });
     if (res.status === 404) return { error: 'Not set up yet: open the app settings and pick a track.' };
     if (!res.ok) throw new Error(`settings: HTTP ${res.status}`);
     const settings = cleanSettings(await res.json().catch(() => null));
@@ -528,6 +530,7 @@ async function openLease(body) {
         method: 'POST',
         headers: jsonHeaders,
         body: JSON.stringify({ ...body, mode: 'exclusive', blend: 'replace', ttlMs: 10_000 }),
+        signal: within(5000),
     });
     const opened = await res.json().catch(() => ({}));
     if (!opened.ok || !opened.lease) throw new Error(opened.error ?? `HTTP ${res.status}`);
@@ -536,19 +539,21 @@ async function openLease(body) {
 
 async function closeLease(lease) {
     if (!lease) return;
-    await fetch(`${base}/api/ezp/overlays/${lease.id}?token=${lease.token}`, { method: 'DELETE' }).catch(() => undefined);
+    await fetch(`${base}/api/ezp/overlays/${lease.id}?token=${lease.token}`, { method: 'DELETE', signal: within(3000) }).catch(() => undefined);
 }
 
+/** -> true when the player took the frame */
 function putFrame(lease) {
     return fetch(`${base}/api/ezp/overlays/${lease.id}/frame?token=${lease.token}&seq=${lease.seq++}`, {
         method: 'PUT',
         headers: { 'content-type': 'application/octet-stream' },
         body: lease.payload,
-    }).catch(() => undefined);
+        signal: within(3000),
+    }).then((r) => r.ok, () => false);
 }
 
 async function publishStatus(status) {
-    await fetch(appUrl('/status'), { method: 'PUT', headers: jsonHeaders, body: JSON.stringify(status) }).catch(
+    await fetch(appUrl('/status'), { method: 'PUT', headers: jsonHeaders, body: JSON.stringify(status), signal: within(3000) }).catch(
         () => undefined,
     );
 }
@@ -596,7 +601,7 @@ async function main() {
         trackLease = await openLease({ ...body, name: 'race-to-the-star' });
         // The lease says how many pixels it really takes; the track is laid out on that.
         track = new Track(
-            { kind: shape.kind, width: trackLease.width, height: trackLease.height, pixels: trackLease.frameBytes / 3 },
+            { kind: shape.kind, width: trackLease.width, height: trackLease.height, pixels: trackLease.frameBytes / 3, strands: shape.strands },
             settings.style,
         );
         console.log(`Track lease ${trackLease.id} on ${shape.target} (${shape.kind}, ${track.shape.pixels} pixels)`);
@@ -669,9 +674,11 @@ async function main() {
     let lastStatusPhase = '';
     let lastPhase = '';
 
+    let frameFails = 0, leaseFailedAt = 0;   // frames refused in a row; when opening the leases again last failed
     while (!quit) {
+      const frameMs = 1000 / (config?.settings.fps ?? 4);
+      try {   // one bad step must not stop the app
         const now = Date.now();
-        const frameMs = 1000 / (config?.settings.fps ?? 4);
 
         // Settings are re-read between races so the owner can change the track without a restart.
         if (race.phase === 'idle' && now - lastConfigCheck > 5000) {
@@ -705,9 +712,15 @@ async function main() {
         // The track is taken only while someone is in the race, so an empty waiting room
         // leaves the lights to the show and to other apps.
         const wanted = race.phase !== 'idle' && race.players.length > 0;
-        if (wanted && !trackLease) {
+        if (wanted && !trackLease && race.lostLease) {   // the lease was lost during a race: opened again, at most every 3 s
+            if (now - leaseFailedAt > 3000) {
+                try { await openLeases(); race.lostLease = false; frameFails = 0; console.log('Leases opened again'); }
+                catch (e) { leaseFailedAt = Date.now(); console.log(`Could not open the leases again: ${e.message}`); }
+            }
+        } else if (wanted && !trackLease) {
             try {
                 await openLeases();
+                frameFails = 0;
             } catch (e) {
                 race.reset();
                 notice = `Could not start: ${e.message}`;
@@ -728,7 +741,13 @@ async function main() {
                     renderStar(starLease.payload, race, now);
                     puts.push(putFrame(starLease));
                 }
-                await Promise.all(puts);
+                const ok = await Promise.all(puts);
+                if (ok[0]) frameFails = 0;
+                else if (++frameFails >= 3) {   // the track's lease is gone (the player restarted): both opened again
+                    console.log('Frames refused: opening the leases again');
+                    await releaseLeases();
+                    race.lostLease = true; leaseFailedAt = Date.now();
+                }
             }
         }
 
@@ -774,6 +793,7 @@ async function main() {
             lastStatusAt = now;
             await publishStatus(status);
         }
+      } catch (e) { console.log(`race loop: ${e.message}`); }
         await sleep(frameMs);
     }
 

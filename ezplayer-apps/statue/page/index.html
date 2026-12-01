@@ -125,7 +125,10 @@
   }
   const playingPhone = () => status.phase === 'playing' && status.mode === 'phone' && me() && !me().out;
   // every 300 ms: the strongest movement since the last time, sent during the stop light after its grace time
+  // a page reloaded during a game: the motion sensor again (at once where no permission is asked, else at the next tap)
+  document.addEventListener('click', () => { if (playingPhone() && !motion.on) motionAsk(); });
   setInterval(() => {
+    if (playingPhone() && !motion.on) motionAsk();
     motion.level = Math.min(100, Math.round(motion.peak * 10)); motion.peak = 0;
     const s = status;
     if (playingPhone() && s.light === 'stop' && nowMs() >= s.lightAt + s.graceMs) send({ type: 'move', level: motion.level, cue: s.cue });

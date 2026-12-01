@@ -18,7 +18,7 @@ function cleanGame(raw) {
     s.fps = num(raw.fps, 5, 30, s.fps);
     s.brightness = num(raw.brightness, 10, 100, s.brightness);
     s.size = num(raw.size, 6, 32, s.size);
-    if (SPEEDS[raw.speed]) s.speed = raw.speed;
+    if (typeof raw.speed === 'string' && Object.hasOwn(SPEEDS, raw.speed)) s.speed = raw.speed;
     s.maxMinutes = num(raw.maxMinutes, 1, 20, s.maxMinutes);
     s.partySecs = num(raw.partySecs, 3, 30, s.partySecs);
     return s;

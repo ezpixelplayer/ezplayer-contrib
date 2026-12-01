@@ -341,7 +341,7 @@
         td(String(r.uses), 'n'), td(String(r.nights), 'n'), td(r.best ? `${r.best.score}${r.best.name ? ' · ' + r.best.name : ''} (${nightLabel(r.best.night)})` : '–')))))));
   }
   function downloadCsv() {
-    const q = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const q = (v) => { let t = String(v ?? ''); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return `"${t.replace(/"/g, '""')}"`; };   // a name starting with = + - @ is not a spreadsheet formula
     const lines = [['night', 'app id', 'app', 'games', 'players', 'uses', 'won by people', 'won by the computer', 'top score', 'top player'].map(q).join(',')];
     for (const [k, nt] of Object.entries(stats?.nights || {}).sort()) for (const [id, a] of Object.entries(nt.apps))
       lines.push([k, id, appName(id), a.games, a.players, a.uses, a.wins, a.cpuWins, a.top?.score ?? '', a.top?.name ?? ''].map(q).join(','));

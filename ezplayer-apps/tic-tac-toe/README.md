@@ -96,3 +96,4 @@ Every part works on its own: only the sound, only the words, only the machine, o
   refused the second, so it vanished a moment later). Now the phone passes the turn on as soon as a square is tapped
   and locks the board until the app answers, and keeps the move shown if a status from before it arrives late. Each
   move also carries how many marks the phone saw, so a late or repeated move is refused.
+- **Version 8:** 🔍 from a deep test of every app: the matrix comes back after the player restarts (the lease is opened again) and a stalled request no longer freezes the game; leaving a game no longer fires the other side's win ending; the brightness setting also dims the ending's banner; the word filter catches a symbol inside a word (f.ck, sh-t), v for u and words cut in 3 to 5 pieces, and no longer blocks normal words that contain a blocked one (the name Dick, Scunthorpe, shitake, pussycat).

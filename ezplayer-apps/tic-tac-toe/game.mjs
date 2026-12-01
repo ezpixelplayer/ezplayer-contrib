@@ -205,7 +205,8 @@ export class Game {
         const p = this.player(client);
         if (!p) return;
         if (this.phase === 'waiting') this.reset();
-        else if (this.phase === 'playing') this.finish(p.mark === 'X' ? 'O' : 'X', null, `${p.name} left the game.`, now);
+        // not counted: no winner and no ending (the one who stays is not declared the winner, as in the other games)
+        else if (this.phase === 'playing') this.finish(null, null, `${p.name} left the game.`, now);
     }
 
     /** what happened, for the ending (a sound, the words, a machine): null for a draw */
@@ -258,6 +259,7 @@ export class Game {
             return p?.id === 'cpu' ? 'The computer is thinking...' : `${p?.name}'s turn (${this.turn}).`;
         }
         if (this.winner === 'draw') return this.reason || 'A draw!';
+        if (!this.winner) return this.reason || 'The game is over.';   // someone left: no winner
         const w = this.players.find((x) => x.mark === this.winner);
         return `${w?.name ?? this.winner} wins!${this.reason ? ' ' + this.reason : ''}`;
     }

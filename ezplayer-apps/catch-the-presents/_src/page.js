@@ -60,7 +60,7 @@
     if (s.phase === 'waiting' && m) t = 'Waiting for a friend: ask them to open this page and tap Join.';
     if (playing && ctl !== 'finger') t = ctlHint(s) + ' Catch the presents!';
     else if (playing) t = 'Slide your finger to move your sleigh' + (two ? ' (' + (i === 0 ? 'the first colour' : 'the second colour') + ')' : '') + ' and catch the presents!';
-    if (s.phase === 'over' && m) t = (ps.length === 1 || s.winner === i + 1 ? '🎉 ' : s.winner === 3 ? '🤝 ' : '😅 ') + s.message;
+    if (s.phase === 'over' && m) t = (!s.winner ? '' : ps.length === 1 || s.winner === i + 1 ? '🎉 ' : s.winner === 3 ? '🤝 ' : '😅 ') + s.message;
     say(t);
   };
   tickGame = () => status.phase === 'waiting' && status.waitEndsAt ? 'The game is open for ' + secsLeft(status.waitEndsAt) + ' s' : '';
