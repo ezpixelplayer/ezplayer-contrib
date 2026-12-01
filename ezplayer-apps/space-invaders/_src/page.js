@@ -40,5 +40,5 @@
     say(t);
   };
   tickGame = () => status.phase === 'playing' && status.endsAt && secsLeft(status.endsAt) <= 30 ? secsLeft(status.endsAt) + ' s left' : '';
-  el('go').addEventListener('click', () => { el('go').disabled = true; lastSent = -1; tiltCentre(); send({ type: 'new', name: myName(), control: ctl }); say('Starting…'); setTimeout(render, 1500); });
+  el('go').addEventListener('click', () => { el('go').disabled = true; lastSent = -1; if (ctl === 'tilt') tiltAsk(); tiltCentre(); send({ type: 'new', name: myName(), control: ctl }); say('Starting…'); setTimeout(render, 1500); });
   el('quit').addEventListener('click', () => send({ type: 'quit' }));

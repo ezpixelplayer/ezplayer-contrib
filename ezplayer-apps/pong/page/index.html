@@ -93,6 +93,7 @@
   function ctlDraw(box, s) {
     const l = ctlList(s);
     if (!l.includes(ctl)) ctl = 'finger';
+    if (ctl === 'tilt' && !tilt.on) tiltAsk();   // Tilt chosen before (kept on the phone): listen to the sensor now
     box.classList.toggle('hidden', l.length < 2);
     seg(box, l.map((k) => [k, CTL_NAMES[k]]), ctl, (v) => { ctl = v; try { localStorage.setItem('ezCtl', v); } catch (e) { /* */ } if (v === 'tilt') tiltAsk(); });
   }
@@ -193,8 +194,8 @@
     say(t);
   };
   tickGame = () => status.phase === 'waiting' && status.waitEndsAt ? 'The game is open for ' + secsLeft(status.waitEndsAt) + ' s' : '';
-  el('go').addEventListener('click', () => { el('go').disabled = true; lastSent = -1; tiltCentre(); send({ type: 'new', mode: choice.mode, name: myName(), control: ctl }); say('Starting…'); setTimeout(render, 1500); });
-  el('join').addEventListener('click', () => { lastSent = -1; tiltCentre(); send({ type: 'join', name: myName(), control: ctl }); say('Joining…'); });
+  el('go').addEventListener('click', () => { el('go').disabled = true; lastSent = -1; if (ctl === 'tilt') tiltAsk(); tiltCentre(); send({ type: 'new', mode: choice.mode, name: myName(), control: ctl }); say('Starting…'); setTimeout(render, 1500); });
+  el('join').addEventListener('click', () => { lastSent = -1; if (ctl === 'tilt') tiltAsk(); tiltCentre(); send({ type: 'join', name: myName(), control: ctl }); say('Joining…'); });
   el('quit').addEventListener('click', () => send({ type: 'quit' }));
 
   function render() {
