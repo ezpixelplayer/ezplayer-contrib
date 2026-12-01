@@ -478,6 +478,7 @@ export class App {
             this.clearId = o.clear; this.by.clear(); this.starBy.clear(); this.treeBy.clear();   // every wait ends: the visitors may start again at once
             this.starLastBy = null; this.treeLastBy = null;   // (the phones drop their star and tree countdowns)
             this.partyUntil = o.party ? now + PARTY_MS : now - 1;
+            this.partyEmpty = !!o.party;   // the owner's party: the status does not say the tree is full
             if (o.party) this.showUntil = this.partyUntil;
         }
     }
@@ -574,7 +575,7 @@ export class App {
         this.lastSet = add.map((_, k) => first + k); this.lastOk = ok; this.lastAt = now; this.lastBy = client; this.hung++;
         this.usesBy['decoration'] = (this.usesBy['decoration'] ?? 0) + ok.length;
         this.showUntil = now + this.s.show * 1000;
-        if (this.full && this.s.restart) { this.partyUntil = now + PARTY_MS; this.showUntil = this.partyUntil; }
+        if (this.full && this.s.restart) { this.partyUntil = now + PARTY_MS; this.showUntil = this.partyUntil; this.partyEmpty = false; }
         return bad.length ? `${ok.length} hung; ${bad.length} not: ${reasons}.` : '';
     }
 
@@ -615,7 +616,7 @@ export class App {
 
     step(now) {
         // a full tree with no party (restored after a restart during its party, or fewer allowed than are hung): the party now
-        if (!this.partyUntil && this.s.restart && this.lay && this.full && this.decos.length) { this.partyUntil = now + PARTY_MS; this.showUntil = this.partyUntil; }
+        if (!this.partyUntil && this.s.restart && this.lay && this.full && this.decos.length) { this.partyUntil = now + PARTY_MS; this.showUntil = this.partyUntil; this.partyEmpty = false; }
         if (this.partyUntil && now > this.partyUntil) {
             this.partyUntil = 0; this.lastSet = []; this.lastOk = []; this.decos = []; this.starCol = ''; this.starFx = null; this.treeCol = '';
             this.remap();
@@ -729,7 +730,7 @@ export class App {
 
     message() {
         if (!this.lay) return 'The tree is not ready yet.';
-        return Date.now() < this.partyUntil ? '🎉 The tree is full! Party on the lights!' : `${this.decos.length} of ${this.s.maxOn} decorations hung.`;
+        return Date.now() < this.partyUntil ? (this.partyEmpty ? '🎉 Party on the lights, then the tree starts again empty.' : '🎉 The tree is full! Party on the lights!') : `${this.decos.length} of ${this.s.maxOn} decorations hung.`;
     }
 
     status() {
