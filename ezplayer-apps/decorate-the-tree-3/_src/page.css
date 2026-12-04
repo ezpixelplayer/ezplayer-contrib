@@ -1,0 +1,46 @@
+  .stagePanel { padding: 10px; gap: 6px; }
+  .banner { text-align: center; font-weight: 700; min-height: 22px; color: var(--dim); }
+  .banner.edit { color: var(--accent); }
+  .banner.alert { color: #ffb347; }
+  .treebox svg { width: min(100%, 360px, calc(40dvh * 100 / 120)); max-width: 360px; display: block; margin: 0 auto; background: radial-gradient(ellipse at 50% 30%, #12301f, #07150c 75%); border-radius: 16px; touch-action: manipulation; user-select: none; -webkit-user-select: none; cursor: crosshair; }
+  .treebox svg.dragging { touch-action: none; }
+  .mine { cursor: grab; touch-action: none; }
+  .others { pointer-events: none; }
+  .xbtn { cursor: pointer; touch-action: none; }
+  .ring { fill: none; stroke: #fff; stroke-width: .5; stroke-dasharray: 1.2 .8; pointer-events: none; }
+  .ghost { animation: blink .7s steps(2, start) infinite; pointer-events: none; }
+  @keyframes blink { to { visibility: hidden; } }
+  .tw { animation: tw 1.6s ease-in-out infinite; }
+  @keyframes tw { 50% { opacity: .55; } }
+  .dock { gap: 9px; }
+  .dock.editing { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+  .sw { display: flex; flex-wrap: nowrap; gap: 6px; justify-content: space-between; }
+  .sw button { flex: 1 1 0; min-width: 26px; max-width: 42px; aspect-ratio: 1; height: auto; border-radius: 50%; border: 3px solid transparent; padding: 0; cursor: pointer; }
+  .sw button[aria-pressed="true"] { border-color: #fff; box-shadow: 0 0 0 2px var(--bg) inset; }
+  .trayRow { display: flex; gap: 8px; align-items: center; }
+  .tile { flex: none; width: 62px; height: 62px; border-radius: 14px; border: 2px dashed var(--accent); background: radial-gradient(#1d3a2a, #0a1a12); touch-action: none; cursor: grab; }
+  .tile.off { opacity: .4; border-color: var(--line); cursor: default; }
+  .tile svg { width: 100%; height: 100%; display: block; pointer-events: none; }
+  .shapes { flex: 1; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+  .shapes::-webkit-scrollbar { display: none; }
+  .shapes button { flex: none; width: 56px; height: 60px; border-radius: 12px; border: 2px solid var(--line); background: var(--raise); color: var(--dim); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font: 600 10px/1.1 system-ui, sans-serif; padding: 0; cursor: pointer; }
+  .shapes button b { font-size: 22px; font-weight: 400; line-height: 1; }
+  .shapes button[aria-pressed="true"] { border-color: var(--accent); color: var(--text); }
+  .seg button { min-height: 40px; font-size: 14px; }
+  .kinds { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+  .kinds button { border-radius: 999px; border: 2px solid var(--line); background: var(--raise); color: var(--text); padding: 6px 9px; font: 700 13px/1.2 system-ui, sans-serif; cursor: pointer; }
+  .kinds button[aria-pressed="true"] { border-color: var(--accent); background: #3a2f12; }
+  .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  .pill { flex: 1; min-height: 44px; border-radius: 12px; border: 2px solid var(--line); background: var(--raise); color: var(--text); font: 700 14px/1.1 system-ui, sans-serif; cursor: pointer; white-space: nowrap; }
+  .pill.go { border-color: var(--accent); color: var(--accent); }
+  .pill.bad { border-color: #d62839; color: #ff8a8a; }
+  .pill[aria-pressed="true"] { border-color: var(--accent); background: #3a2f12; }
+  .pop { display: flex; flex-direction: column; gap: 8px; background: var(--raise); border: 1px solid var(--accent); border-radius: 14px; padding: 10px; }
+  .popTitle { font-weight: 800; color: var(--accent); }
+  .turn { display: flex; align-items: center; justify-content: center; gap: 14px; }
+  .turn button { width: 52px; height: 40px; border-radius: 12px; border: 2px solid var(--line); background: var(--raise); color: var(--text); font: 700 20px/1 system-ui, sans-serif; cursor: pointer; }
+  .turn span { min-width: 110px; text-align: center; font-weight: 700; }
+  .drag { position: fixed; left: 0; top: 0; width: 64px; height: 64px; margin: -32px 0 0 -32px; pointer-events: none; z-index: 50; filter: drop-shadow(0 0 6px #fff8); }
+  .drag.off { opacity: .45; filter: grayscale(.6); }
+  body.dragging { overscroll-behavior: none; }
+  body.off .dock { opacity: .45; pointer-events: none; }

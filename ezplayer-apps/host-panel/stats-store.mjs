@@ -55,8 +55,9 @@ const cleanName = (s) => String(s ?? '').replace(/[\u0000-\u001f]/g, '').trim().
  */
 export function addEvent(stats, d, opts = {}, receivedAt = Date.now()) {
     if (!d || d.type !== 'stat' || !appOk(d.app) || (d.kind !== 'game' && d.kind !== 'use')) return false;
-    // the time is the panel's own (an app's clock could be off; events arrive within seconds)
-    const at = receivedAt, night = nightOf(at, opts.nightEnds ?? 6), hour = new Date(at).getHours();
+    // the time is the panel's own, unless the report waited in the app while the panel was stopped: then when it happened
+    // (the app's "at", taken only within the last 12 hours and not in the future, as the clocks are the same computer's)
+    const sent = Number(d.at), at = Number.isFinite(sent) && sent <= receivedAt + 60_000 && sent >= receivedAt - 12 * 3600_000 ? Math.min(sent, receivedAt) : receivedAt, night = nightOf(at, opts.nightEnds ?? 6), hour = new Date(at).getHours();
     if (!stats.nights[night]) {   // a new night: only the latest nights are kept (a season is far shorter than this)
         const keys = Object.keys(stats.nights).sort();
         for (const k of keys.slice(0, Math.max(0, keys.length - MAX_NIGHTS + 1))) delete stats.nights[k];

@@ -42,7 +42,9 @@ function cleanGame(raw) {
     s.fps = num(raw.fps, 5, 30, s.fps);
     s.brightness = num(raw.brightness, 10, 100, s.brightness);
     if (WHENS.includes(raw.when)) s.when = raw.when;
-    if (typeof raw.date === 'string' && (raw.date === '' || DATE_RE.test(raw.date.trim()))) s.date = raw.date.trim();
+    // a real day only (31 February or month 13 would roll over to another day)
+    const realDay = (d) => { const [y, m, dd] = d.split('-').map(Number), t = new Date(y, m - 1, dd); return t.getFullYear() === y && t.getMonth() === m - 1 && t.getDate() === dd; };
+    if (typeof raw.date === 'string' && (raw.date === '' || (DATE_RE.test(raw.date.trim()) && realDay(raw.date.trim())))) s.date = raw.date.trim();
     if (typeof raw.time === 'string' && (raw.time === '' || TIME_RE.test(raw.time.trim()))) s.time = raw.time.trim();
     s.relMins = num(raw.relMins, 1, 720, s.relMins);
     s.showMins = num(raw.showMins, 1, 1440, s.showMins);

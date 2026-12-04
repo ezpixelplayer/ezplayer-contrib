@@ -18,7 +18,7 @@ import { textBitmap } from './fonts.mjs';
 /** the letters' columns: [{ bits (row r lit when bits & 1 << r), li (which letter, for its colour; -1 for a space) }], h rows;
  *  o = { font, style } */
 export function layoutText(text, rows, o = {}) {
-    const tb = textBitmap(plain(text) || '?', rows, { ...o, house: true }), sc = tb.sc, cols = [];
+    const tb = textBitmap(plain(text) || '?', Math.min(rows, 30), { ...o, house: true }), sc = tb.sc, cols = [];   // (a column holds 32 rows: room for an underline or an outline)
     for (const c of tb.cols) {
         let bits = 0;
         if (sc === 1) bits = c.bits;

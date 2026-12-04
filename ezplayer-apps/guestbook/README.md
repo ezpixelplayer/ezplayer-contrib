@@ -51,3 +51,4 @@ player; the lease is only open while something is on the lights), `main.mjs`.
 - **Version 1:** the first version.
 - **Version 5:** a custom model drawn as a grid (a garage door, a panel) can now be picked as the matrix: it counts when its pixels fill at least half of its render buffer, and its frames go through that buffer so the picture follows the layout (the idea of PR #41).
 - **Version 6:** 🔍 from a deep test of every app: notes signed before the saved book was read are kept (they were lost); a ready note with two spaces in a row can be sent; the word filter catches a symbol inside a word (f.ck, sh-t), v for u and words cut in 3 to 5 pieces, and no longer blocks normal words that contain a blocked one (the name Dick, Scunthorpe, shitake, pussycat).
+- **Version 7:** a game or use while the host panel is stopped is no longer lost: the app keeps up to 50 reports and sends them as soon as a host panel runs (as long as this app keeps running).
