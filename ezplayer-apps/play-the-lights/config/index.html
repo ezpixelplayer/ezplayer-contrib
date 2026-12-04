@@ -27,19 +27,22 @@
   .picker { max-height: 220px; overflow: auto; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; padding: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
   .picker button { margin: 0; padding: 6px 10px; font-size: 13px; font-weight: 500; color: var(--text); background: #2a2140; border: 1px solid var(--line); border-radius: 999px; }
   .picker button.g { border-color: var(--accent); }
+  details.more { margin-top: 16px; border-top: 1px solid var(--line); }
+  details.more > summary { font-weight: 700; cursor: pointer; padding: 12px 0; color: var(--accent); }
+  .off { display: none !important; }
 </style>
 </head>
 <body>
 <h1>🎹 Play the lights settings</h1>
-<p class="hint">Every model of the props below becomes a key on the visitors&#x27; phones, like a keyboard. One visitor plays at a time, for a turn; the others wait in line. A tapped key flashes its model, a held key keeps it lit, then it fades back to the show.</p>
+<p class="hint">Every model of the props below becomes a key on the visitors' phones, like a keyboard. One visitor plays at a time, for a turn; the others wait in line. A tapped key flashes its model, a held key keeps it lit, then it fades back to the show.</p>
 <div id="matrixBlock">
 <h2>The matrix</h2>
-<label for="target">Matrix (any model at least 1 x 1 pixels)</label>
+<label for="target">The matrix</label>
 <select id="target"><option value="">Loading models...</option></select>
 <p class="hint" id="targetsNote"></p>
 </div>
 <div class="row">
-  <div><label for="fps">Frames per second (5 to 30)</label><input id="fps" type="number" min="5" max="30" step="1" value="25"></div>
+  <div class="off"><label for="fps">Frames per second (5 to 30)</label><input id="fps" type="number" min="5" max="30" step="1" value="25"></div>
   <div><label for="brightness">Brightness (%)</label><input id="brightness" type="number" min="10" max="100" step="5" value="100"></div>
 </div>
 <div id="fields"></div>
@@ -51,7 +54,7 @@
 <script>
   const el = (id) => document.getElementById(id);
   const MIN = { w: 1, h: 1 };
-  const FIELDS = [{"section": "The keys"}, {"id": "props", "type": "textarea", "label": "Props to play, one a line: icon name | models or groups, separated by commas", "default": "", "hint": "Each model is one key (up to 48). Make a prop from a group (all the snowflakes) and each snowflake is its own key."}, {"id": "picker", "type": "models", "for": "props", "lines": true, "label": "The show's models and groups"}, {"id": "order", "type": "select", "label": "Order of the keys", "options": [["layout", "Left to right, as in the layout"], ["list", "As listed above"]], "default": "layout"}, {"id": "fx", "type": "select", "label": "How a key lights its model", "options": [["solid", "Colours (plain)"], ["wave", "Colour wave"], ["rise", "Rising"], ["sparkle", "Sparkle"], ["chase", "Chase"], ["flap", "Flap"], ["spin", "Spin"], ["fire", "Fire"], ["ripple", "Ripples"], ["comet", "Comet"]], "default": "solid", "end": true}, {"id": "rainbow", "type": "check", "text": "Keys start with different colours, like a rainbow keyboard (visitors can also pick one colour)", "default": true}, {"section": "Turns"}, {"id": "turnSecs", "type": "number", "label": "Seconds of a turn", "min": 10, "max": 300, "default": 30}, {"id": "idleSecs", "type": "number", "label": "The turn passes on after (seconds) without a tap", "min": 5, "max": 120, "default": 10}, {"id": "queueMax", "type": "number", "label": "Most in line", "min": 1, "max": 50, "default": 20, "end": true}, {"section": "Keys"}, {"id": "pulse", "type": "number", "label": "A tap lights for (seconds)", "min": 0.1, "max": 3, "step": 0.1, "default": 0.5}, {"id": "attack", "type": "number", "label": "Attack: time to full light (seconds)", "min": 0, "max": 2, "step": 0.1, "default": 0}, {"id": "release", "type": "number", "label": "Release: fade out after letting go (seconds)", "min": 0, "max": 4, "step": 0.1, "default": 0.8}];
+  const FIELDS = [{"section": "The keys"}, {"id": "props", "type": "textarea", "label": "Props to play, one a line: icon name | models or groups, separated by commas", "default": "", "hint": "Each model is one key (up to 48). Make a prop from a group (all the snowflakes) and each snowflake is its own key."}, {"id": "picker", "type": "models", "for": "props", "lines": true, "label": "The show's models and groups"}, {"id": "order", "type": "select", "label": "Order of the keys", "options": [["layout", "Left to right, as in the layout"], ["list", "As listed above"]], "default": "layout"}, {"id": "fx", "type": "select", "label": "How a key lights its model", "options": [["solid", "Colours (plain)"], ["wave", "Colour wave"], ["rise", "Rising"], ["sparkle", "Sparkle"], ["chase", "Chase"], ["flap", "Flap"], ["spin", "Spin"], ["fire", "Fire"], ["ripple", "Ripples"], ["comet", "Comet"]], "default": "solid", "end": true}, {"section": "Turns"}, {"id": "turnSecs", "type": "number", "label": "Seconds of a turn", "min": 10, "max": 300, "default": 30}, {"id": "idleSecs", "type": "number", "label": "The turn passes on after (seconds) without a tap", "min": 5, "max": 120, "default": 10}, {"id": "queueMax", "type": "number", "label": "Most in line", "min": 1, "max": 50, "default": 20, "end": true}, {"section": "Keys"}, {"id": "pulse", "type": "number", "label": "A tap lights for (seconds)", "min": 0.1, "max": 3, "step": 0.1, "default": 0.5}, {"id": "attack", "type": "number", "label": "Attack: time to full light (seconds)", "min": 0, "max": 2, "step": 0.1, "default": 0}, {"id": "release", "type": "number", "label": "Release: fade out after letting go (seconds)", "min": 0, "max": 4, "step": 0.1, "default": 0.8}];
   const TARGET = "none";   // 'required', 'optional' (a matrix is not needed) or 'none' (no matrix at all)
   if (TARGET === 'none') el('matrixBlock').querySelectorAll('h2, label, select, .hint').forEach((x) => x.style.display = 'none');
   let app;
@@ -109,11 +112,27 @@
       q.addEventListener('input', show); show();
     }
   }
+  // the settings shown at first ("basic" in the app's _src/config.json); every other one folds away under ⚙️ More settings
+  const BASIC = ["props","picker","fx","turnSecs","idleSecs","queueMax"];
   function build() {
-    const box = el('fields');
-    let row = null;
+    const root = el('fields');
+    let box = root, row = null, more = null, sec = '', secIn = new Set(), last = root;
+    const folds = new Map();
+    const fold = (name) => {   // a closed box of its own (e.g. 🎉 When someone wins or loses), after the basic settings
+      if (!folds.has(name)) { const d = document.createElement('details'); d.className = 'more'; const sm = document.createElement('summary'); sm.textContent = name; d.append(sm); last.after(d); last = d; folds.set(name, d); }
+      return folds.get(name);
+    };
+    if (BASIC) {
+      more = document.createElement('details'); more.className = 'more';
+      const sm = document.createElement('summary'); sm.textContent = '⚙️ More settings'; more.append(sm);
+      root.after(more);
+      more.append(el('fps').closest('.row'));   // brightness (the frames per second are the app's own): rarely changed
+    }
     for (const f of FIELDS) {
-      if (f.section) { const h = document.createElement('h2'); h.textContent = f.section; box.append(h); row = null; continue; }
+      if (f.section) { sec = f.section; secIn = new Set(); row = null; if (!BASIC && !f.fold) { const h = document.createElement('h2'); h.textContent = f.section; box.append(h); } continue; }
+      const c = f.fold ? fold(f.fold) : BASIC ? (BASIC.includes(f.id) ? root : more) : root;
+      if (c !== box) { box = c; row = null; }
+      if (BASIC && !f.fold && sec && !secIn.has(c)) { const h = document.createElement('h2'); h.textContent = sec; c.append(h); secIn.add(c); row = null; }
       if (f.type === 'checks' || f.type === 'check') {
         const wrap = document.createElement('div');
         if (f.label) { const l = document.createElement('label'); l.textContent = f.label; wrap.append(l); }
@@ -123,7 +142,8 @@
           i.dataset.f = f.id; i.value = v; l.append(i, ' ' + t); c.append(l);
         }
         wrap.append(c); box.append(wrap); row = null;
-        if (f.hint) { const p = document.createElement('p'); p.className = 'hint'; p.textContent = f.hint; box.append(p); }
+        if (f.hint) { const p = document.createElement('p'); p.className = 'hint'; p.textContent = f.hint; wrap.append(p); }
+        if (f.when) WHEN.push([wrap, f.when]);
         continue;
       }
       if (f.type === 'models') {
@@ -138,7 +158,8 @@
           wrap.append(nb, h);
         }
         box.append(wrap); row = null;
-        if (f.hint) { const p = document.createElement('p'); p.className = 'hint'; p.textContent = f.hint; box.append(p); }
+        if (f.hint) { const p = document.createElement('p'); p.className = 'hint'; p.textContent = f.hint; wrap.append(p); }
+        if (f.when) WHEN.push([wrap, f.when]);
         continue;
       }
       if (!row) { row = document.createElement('div'); row.className = 'row'; box.append(row); }
@@ -151,7 +172,23 @@
       i.id = 'f_' + f.id; i.dataset.f = f.id;
       cell.append(l, i); row.append(cell);
       if (f.hint) { const p = document.createElement('p'); p.className = 'hint'; p.textContent = f.hint; cell.append(p); }
+      if (f.when) WHEN.push([cell, f.when]);
       if (f.end) row = null;
+    }
+    document.addEventListener('input', showWhen); document.addEventListener('change', showWhen);
+  }
+  // "when": { "other field": true (ticked / not empty) | false | ["value", ...] }: the field shows only then (all must hold);
+  // a list of such objects: when any of them holds
+  const WHEN = [];
+  function valueOf(id) {
+    const c = document.querySelectorAll(`[data-f="${id}"]`);
+    if (c.length && c[0].type === 'checkbox') return c.length === 1 && c[0].value === id ? c[0].checked : [...c].filter((x) => x.checked).map((x) => x.value);
+    return c.length ? c[0].value : undefined;
+  }
+  function showWhen() {
+    for (const [node, cond] of WHEN) {
+      const on = (Array.isArray(cond) ? cond : [cond]).some((c) => Object.entries(c).every(([id, want]) => { const v = valueOf(id); return Array.isArray(want) ? want.includes(v) : want ? !!(Array.isArray(v) ? v.length : v && String(v).trim()) : !(Array.isArray(v) ? v.length : v && String(v).trim()); }));
+      node.classList.toggle('off', !on);
     }
   }
   function fill(s) {
@@ -214,6 +251,7 @@
     let settings = null;
     try { settings = await app.get('private', 'settings'); } catch (e) { /* not readable here; the form keeps its defaults */ }
     fill(settings || {});
+    showWhen();
     if (TARGET !== 'none') { try { await loadTargets(settings?.target); } catch (e) { el('note').textContent = `Could not list models: ${e.message}`; } }
     fillPickers();
     el('save').disabled = false;

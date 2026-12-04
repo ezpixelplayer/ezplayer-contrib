@@ -142,3 +142,4 @@ mouths from the sound), `audio.mjs` (EZPlayer's audio buses, the computer's spea
 ## Changes
 
 - **Version 1:** the first version.
+- **Version 2:** ready for the theme packs (New Year, Wedding, Halloween…): the season's jokes and categories, the characters' names and colours and the last laugh come from `theme.mjs`; the Christmas app is unchanged. And simpler settings: the settings page shows the few that matter first (the rest under ⚙️ More settings), the "🎉 When someone wins or loses" block folds away and shows each detail only when it applies, and the settings that only narrowed what visitors already choose on the phone are gone (the phone offers everything; a value saved before is ignored); the frames per second are the app's own.

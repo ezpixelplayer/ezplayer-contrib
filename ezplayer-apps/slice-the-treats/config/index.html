@@ -27,19 +27,22 @@
   .picker { max-height: 220px; overflow: auto; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; padding: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
   .picker button { margin: 0; padding: 6px 10px; font-size: 13px; font-weight: 500; color: var(--text); background: #2a2140; border: 1px solid var(--line); border-radius: 999px; }
   .picker button.g { border-color: var(--accent); }
+  details.more { margin-top: 16px; border-top: 1px solid var(--line); }
+  details.more > summary { font-weight: 700; cursor: pointer; padding: 12px 0; color: var(--accent); }
+  .off { display: none !important; }
 </style>
 </head>
 <body>
 <h1>🍬 Slice the treats settings</h1>
-<p class="hint">A Christmas slicing game: baubles, candy canes, gingerbread men and presents are thrown up from the bottom of a matrix of the show, and visitors slice them by swiping on their phone (the phone&#x27;s pad stands for the matrix). A treat is 1 point, a golden star 5, and slicing several with one swipe gives a bonus. Lumps of coal fly too: slicing one costs a life. Alone, or two phones slicing the same treats. Pick the matrix, then Save.</p>
+<p class="hint">A Christmas slicing game: baubles, candy canes, gingerbread men and presents are thrown up from the bottom of a matrix of the show, and visitors slice them by swiping on their phone (the phone's pad stands for the matrix). A treat is 1 point, a golden star 5, and slicing several with one swipe gives a bonus. Lumps of coal fly too: slicing one costs a life. Alone, or two phones slicing the same treats. Pick the matrix, then Save.</p>
 <div id="matrixBlock">
 <h2>The matrix</h2>
-<label for="target">Matrix (any model at least 8 x 8 pixels)</label>
+<label for="target">The matrix</label>
 <select id="target"><option value="">Loading models...</option></select>
 <p class="hint" id="targetsNote"></p>
 </div>
 <div class="row">
-  <div><label for="fps">Frames per second (5 to 30)</label><input id="fps" type="number" min="5" max="30" step="1" value="30"></div>
+  <div class="off"><label for="fps">Frames per second (5 to 30)</label><input id="fps" type="number" min="5" max="30" step="1" value="30"></div>
   <div><label for="brightness">Brightness (%)</label><input id="brightness" type="number" min="10" max="100" step="5" value="100"></div>
 </div>
 <div id="fields"></div>
@@ -51,7 +54,7 @@
 <script>
   const el = (id) => document.getElementById(id);
   const MIN = { w: 8, h: 8 };
-  const FIELDS = [{"id": "color1", "type": "color", "label": "Player 1's slice", "default": "ff3c3c"}, {"id": "color2", "type": "color", "label": "Player 2's slice", "default": "3c8cff", "end": true}, {"section": "The game"}, {"id": "secs", "type": "number", "label": "Seconds a game lasts", "min": 20, "max": 300, "step": 5, "default": 60}, {"id": "level", "type": "select", "label": "Difficulty (how fast and how many treats fly)", "options": [["easy", "Easy"], ["normal", "Normal"], ["hard", "Hard"]], "default": "normal"}, {"id": "lives", "type": "number", "label": "Lives", "min": 1, "max": 9, "default": 5, "end": true}, {"id": "coal", "type": "check", "text": "Lumps of coal fly too (slicing one costs a life)", "default": true}, {"id": "stars", "type": "check", "text": "Golden stars now and then (5 points)", "default": true}, {"id": "missLoses", "type": "check", "text": "A treat that falls back down unsliced costs a life (harder)", "default": false}, {"id": "friend", "type": "check", "text": "Two players: a friend can join with a second phone", "default": true}, {"id": "waitSecs", "type": "number", "label": "Seconds to wait for a friend", "min": 15, "max": 300, "step": 5, "default": 60}, {"id": "partySecs", "type": "number", "label": "Seconds of result at the end", "min": 3, "max": 30, "default": 6}, {"section": "🎉 When someone wins or loses"}, {"id": "endWin", "type": "check", "text": "🏆 When someone wins", "default": true}, {"id": "endLose", "type": "check", "text": "😢 When someone loses (or the computer wins)", "default": true}, {"id": "endSound", "type": "select", "label": "🔊 Sound", "options": [["off", "Off"], ["built", "Built in: a fanfare for a win, a \"wah wah\" for a loss"], ["files", "My own WAV files"]], "default": "off"}, {"id": "endVolume", "type": "number", "label": "Volume (5 to 100)", "min": 5, "max": 100, "default": 80}, {"id": "endBus", "type": "select", "label": "Where it plays", "options": [["immediate", "The show's speakers (EZPlayer)"], ["main", "Mixed with the show's music (EZPlayer)"], ["local", "This computer's speaker"], ["pi", "A Raspberry Pi on the network (ShowPlay speaker)"]], "default": "immediate", "end": true}, {"id": "endPi", "type": "text", "label": "Raspberry Pi: its IP address (add :port if not 8765)", "default": "", "placeholder": "192.168.1.70"}, {"id": "endPiKey", "type": "text", "label": "Raspberry Pi: its key (only if you set one)", "default": "", "end": true}, {"id": "endWinWav", "type": "text", "label": "My own sound for a win (a WAV file on this computer)", "default": "", "placeholder": "C:\\Sounds\\win.wav"}, {"id": "endLoseWav", "type": "text", "label": "My own sound for a loss", "default": "", "placeholder": "C:\\Sounds\\lose.wav", "end": true}, {"id": "endVoice", "type": "check", "text": "🗣️ Say the words out loud (the computer's own voice, after the sound)", "default": false}, {"id": "endVoiceLang", "type": "text", "label": "Voice language (en, pt, es…; the computer must have that voice)", "default": "en", "placeholder": "en"}, {"id": "endBanner", "type": "check", "text": "🔤 Write the words across the lights", "default": false}, {"id": "endWinText", "type": "text", "label": "Words for a win: {winner}, {colour}, {score}", "default": "{winner} wins!"}, {"id": "endRecordText", "type": "text", "label": "Words for a new best score of the day", "default": "New record: {score}!"}, {"id": "endLoseText", "type": "text", "label": "Words for a loss", "default": "Game over! {score} points", "end": true}, {"id": "endMachine", "type": "check", "text": "🫧 A machine for a few seconds (bubbles, fog, snow, lights…)", "default": false}, {"id": "endHow", "type": "select", "label": "How the app reaches the machine", "options": [["url", "Web address (smart plug, relay, Shelly, Tasmota)"], ["ezp", "DMX through EZPlayer (a model in the layout)"], ["ddp", "DMX by DDP (WLED or a board with a DMX output)"], ["artnet", "DMX by Art-Net (a DMX node)"], ["e131", "DMX by E1.31 / sACN (a DMX node)"]], "default": "url", "end": true}, {"id": "endOnUrl", "type": "text", "label": "Web address: for on", "default": "", "placeholder": "http://192.168.1.50/relay/0?turn=on"}, {"id": "endOffUrl", "type": "text", "label": "Web address: for off", "default": "", "placeholder": "http://192.168.1.50/relay/0?turn=off"}, {"id": "endLoseUrl", "type": "check", "text": "Web address: also when someone loses", "default": false, "end": true}, {"id": "endHost", "type": "text", "label": "DMX by DDP / Art-Net / E1.31: the board's IP address", "default": "", "placeholder": "192.168.1.60"}, {"id": "endUniverse", "type": "number", "label": "Art-Net / E1.31: universe", "min": 0, "max": 63999, "default": 1, "end": true}, {"id": "endPicker", "type": "models", "for": "endModel", "single": true, "label": "DMX through EZPlayer: the show's models (tap the machine's model)"}, {"id": "endModel", "type": "text", "label": "DMX through EZPlayer: the model", "default": "", "placeholder": "BubbleMachine", "end": true}, {"id": "endWinCh", "type": "text", "label": "DMX for a win: channel=value (e.g. 1=255, 2=180, 3=220, 5=255, 9=255)", "default": "1=255"}, {"id": "endWinSecs", "type": "number", "label": "Seconds for a win", "min": 1, "max": 60, "default": 5}, {"id": "endLoseCh", "type": "text", "label": "DMX for a loss (empty: the machine stays off; e.g. only a red light 5=255, 6=255)", "default": ""}, {"id": "endLoseSecs", "type": "number", "label": "Seconds for a loss", "min": 1, "max": 60, "default": 3}, {"id": "endGap", "type": "number", "label": "The machine rests between two (seconds)", "min": 0, "max": 600, "default": 20, "end": true, "hint": "Every other DMX channel is 0, and all go back to 0 at the end. The fun README explains each way of reaching a machine, and DMX channels."}];
+  const FIELDS = [{"id": "color1", "type": "color", "label": "Player 1's slice", "default": "ff3c3c"}, {"id": "color2", "type": "color", "label": "Player 2's slice", "default": "3c8cff", "end": true}, {"section": "The game"}, {"id": "secs", "type": "number", "label": "Seconds a game lasts", "min": 20, "max": 300, "step": 5, "default": 60}, {"id": "level", "type": "select", "label": "Difficulty (how fast and how many treats fly)", "options": [["easy", "Easy"], ["normal", "Normal"], ["hard", "Hard"]], "default": "normal"}, {"id": "lives", "type": "number", "label": "Lives", "min": 1, "max": 9, "default": 5, "end": true}, {"id": "coal", "type": "check", "text": "Lumps of coal fly too (slicing one costs a life)", "default": true}, {"id": "stars", "type": "check", "text": "Golden stars now and then (5 points)", "default": true}, {"id": "missLoses", "type": "check", "text": "A treat that falls back down unsliced costs a life (harder)", "default": false}, {"id": "waitSecs", "type": "number", "label": "Seconds to wait for a friend", "min": 15, "max": 300, "step": 5, "default": 60}, {"id": "partySecs", "type": "number", "label": "Seconds of result at the end", "min": 3, "max": 30, "default": 6}, {"section": "🎉 When someone wins or loses", "fold": "🎉 When someone wins or loses"}, {"id": "endWin", "type": "check", "text": "🏆 When someone wins", "default": true, "fold": "🎉 When someone wins or loses"}, {"id": "endLose", "type": "check", "text": "😢 When someone loses (or the computer wins)", "default": true, "fold": "🎉 When someone wins or loses"}, {"id": "endSound", "type": "select", "label": "🔊 Sound", "options": [["off", "Off"], ["built", "Built in: a fanfare for a win, a \"wah wah\" for a loss"], ["files", "My own WAV files"]], "default": "off", "fold": "🎉 When someone wins or loses"}, {"id": "endVolume", "type": "number", "label": "Volume (5 to 100)", "min": 5, "max": 100, "default": 80, "fold": "🎉 When someone wins or loses", "when": {"endSound": ["built", "files"]}}, {"id": "endBus", "type": "select", "label": "Where it plays", "options": [["immediate", "The show's speakers (EZPlayer)"], ["main", "Mixed with the show's music (EZPlayer)"], ["local", "This computer's speaker"], ["pi", "A Raspberry Pi on the network (ShowPlay speaker)"]], "default": "immediate", "end": true, "fold": "🎉 When someone wins or loses", "when": {"endSound": ["built", "files"]}}, {"id": "endPi", "type": "text", "label": "Raspberry Pi: its IP address (add :port if not 8765)", "default": "", "placeholder": "192.168.1.70", "fold": "🎉 When someone wins or loses", "when": {"endSound": ["built", "files"], "endBus": ["pi"]}}, {"id": "endPiKey", "type": "text", "label": "Raspberry Pi: its key (only if you set one)", "default": "", "end": true, "fold": "🎉 When someone wins or loses", "when": {"endSound": ["built", "files"], "endBus": ["pi"]}}, {"id": "endWinWav", "type": "text", "label": "My own sound for a win (a WAV file on this computer)", "default": "", "placeholder": "C:\\Sounds\\win.wav", "fold": "🎉 When someone wins or loses", "when": {"endSound": ["files"]}}, {"id": "endLoseWav", "type": "text", "label": "My own sound for a loss", "default": "", "placeholder": "C:\\Sounds\\lose.wav", "end": true, "fold": "🎉 When someone wins or loses", "when": {"endSound": ["files"]}}, {"id": "endVoice", "type": "check", "text": "🗣️ Say the words out loud (the computer's own voice, after the sound)", "default": false, "fold": "🎉 When someone wins or loses"}, {"id": "endVoiceLang", "type": "text", "label": "Voice language (en, pt, es…; the computer must have that voice)", "default": "en", "placeholder": "en", "fold": "🎉 When someone wins or loses", "when": {"endVoice": true}}, {"id": "endBanner", "type": "check", "text": "🔤 Write the words across the lights", "default": false, "fold": "🎉 When someone wins or loses"}, {"id": "endWinText", "type": "text", "label": "Words for a win: {winner}, {colour}, {score}", "default": "{winner} wins!", "fold": "🎉 When someone wins or loses", "when": [{"endVoice": true}, {"endBanner": true}]}, {"id": "endRecordText", "type": "text", "label": "Words for a new best score of the day", "default": "New record: {score}!", "fold": "🎉 When someone wins or loses", "when": [{"endVoice": true}, {"endBanner": true}]}, {"id": "endLoseText", "type": "text", "label": "Words for a loss", "default": "Game over! {score} points", "end": true, "fold": "🎉 When someone wins or loses", "when": [{"endVoice": true}, {"endBanner": true}]}, {"id": "endMachine", "type": "check", "text": "🫧 A machine for a few seconds (bubbles, fog, snow, lights…)", "default": false, "fold": "🎉 When someone wins or loses"}, {"id": "endHow", "type": "select", "label": "How the app reaches the machine", "options": [["url", "Web address (smart plug, relay, Shelly, Tasmota)"], ["ezp", "DMX through EZPlayer (a model in the layout)"], ["ddp", "DMX by DDP (WLED or a board with a DMX output)"], ["artnet", "DMX by Art-Net (a DMX node)"], ["e131", "DMX by E1.31 / sACN (a DMX node)"]], "default": "url", "end": true, "fold": "🎉 When someone wins or loses", "when": {"endMachine": true}}, {"id": "endOnUrl", "type": "text", "label": "Web address: for on", "default": "", "placeholder": "http://192.168.1.50/relay/0?turn=on", "fold": "🎉 When someone wins or loses", "when": {"endMachine": true, "endHow": ["url"]}}, {"id": "endOffUrl", "type": "text", "label": "Web address: for off", "default": "", "placeholder": "http://192.168.1.50/relay/0?turn=off", "fold": "🎉 When someone wins or loses", "when": {"endMachine": true, "endHow": ["url"]}}, {"id": "endLoseUrl", "type": "check", "text": "Web address: also when someone loses", "default": false, "end": true, "fold": "🎉 When someone wins or loses", "when": {"endMachine": true, "endHow": ["url"]}}, {"id": "endHost", "type": "text", "label": "DMX by DDP / Art-Net / E1.31: the board's IP address", "default": "", "placeholder": "192.168.1.60", "fold": "🎉 When someone wins or loses", "when": {"endMachine": true, "endHow": ["ddp", "artnet", "e131"]}}, {"id": "endUniverse", "type": "number", "label": "Art-Net / E1.31: universe", "min": 0, "max": 63999, "default": 1, "end": true, "fold": "🎉 When someone wins or loses", "when": {"endMachine": true, "endHow": ["artnet", "e131"]}}, {"id": "endPicker", "type": "models", "for": "endModel", "single": true, "label": "DMX through EZPlayer: the show's models (tap the machine's model)", "fold": "🎉 When someone wins or loses", "when": {"endMachine": true, "endHow": ["ezp"]}}, {"id": "endModel", "type": "text", "label": "DMX through EZPlayer: the model", "default": "", "placeholder": "BubbleMachine", "end": true, "fold": "🎉 When someone wins or loses", "when": {"endMachine": true, "endHow": ["ezp"]}}, {"id": "endWinCh", "type": "text", "label": "DMX for a win: channel=value (e.g. 1=255, 2=180, 3=220, 5=255, 9=255)", "default": "1=255", "fold": "🎉 When someone wins or loses", "when": {"endMachine": true, "endHow": ["ezp", "ddp", "artnet", "e131"]}}, {"id": "endWinSecs", "type": "number", "label": "Seconds for a win", "min": 1, "max": 60, "default": 5, "fold": "🎉 When someone wins or loses", "when": {"endMachine": true}}, {"id": "endLoseCh", "type": "text", "label": "DMX for a loss (empty: the machine stays off; e.g. only a red light 5=255, 6=255)", "default": "", "fold": "🎉 When someone wins or loses", "when": {"endMachine": true, "endHow": ["ezp", "ddp", "artnet", "e131"]}}, {"id": "endLoseSecs", "type": "number", "label": "Seconds for a loss", "min": 1, "max": 60, "default": 3, "fold": "🎉 When someone wins or loses", "when": {"endMachine": true}}, {"id": "endGap", "type": "number", "label": "The machine rests between two (seconds)", "min": 0, "max": 600, "default": 20, "end": true, "hint": "Every other DMX channel is 0, and all go back to 0 at the end. The fun README explains each way of reaching a machine, and DMX channels.", "fold": "🎉 When someone wins or loses", "when": {"endMachine": true}}];
   const TARGET = "required";   // 'required', 'optional' (a matrix is not needed) or 'none' (no matrix at all)
   if (TARGET === 'none') el('matrixBlock').querySelectorAll('h2, label, select, .hint').forEach((x) => x.style.display = 'none');
   let app;
@@ -109,11 +112,27 @@
       q.addEventListener('input', show); show();
     }
   }
+  // the settings shown at first ("basic" in the app's _src/config.json); every other one folds away under ⚙️ More settings
+  const BASIC = ["secs","level","lives","coal"];
   function build() {
-    const box = el('fields');
-    let row = null;
+    const root = el('fields');
+    let box = root, row = null, more = null, sec = '', secIn = new Set(), last = root;
+    const folds = new Map();
+    const fold = (name) => {   // a closed box of its own (e.g. 🎉 When someone wins or loses), after the basic settings
+      if (!folds.has(name)) { const d = document.createElement('details'); d.className = 'more'; const sm = document.createElement('summary'); sm.textContent = name; d.append(sm); last.after(d); last = d; folds.set(name, d); }
+      return folds.get(name);
+    };
+    if (BASIC) {
+      more = document.createElement('details'); more.className = 'more';
+      const sm = document.createElement('summary'); sm.textContent = '⚙️ More settings'; more.append(sm);
+      root.after(more);
+      more.append(el('fps').closest('.row'));   // brightness (the frames per second are the app's own): rarely changed
+    }
     for (const f of FIELDS) {
-      if (f.section) { const h = document.createElement('h2'); h.textContent = f.section; box.append(h); row = null; continue; }
+      if (f.section) { sec = f.section; secIn = new Set(); row = null; if (!BASIC && !f.fold) { const h = document.createElement('h2'); h.textContent = f.section; box.append(h); } continue; }
+      const c = f.fold ? fold(f.fold) : BASIC ? (BASIC.includes(f.id) ? root : more) : root;
+      if (c !== box) { box = c; row = null; }
+      if (BASIC && !f.fold && sec && !secIn.has(c)) { const h = document.createElement('h2'); h.textContent = sec; c.append(h); secIn.add(c); row = null; }
       if (f.type === 'checks' || f.type === 'check') {
         const wrap = document.createElement('div');
         if (f.label) { const l = document.createElement('label'); l.textContent = f.label; wrap.append(l); }
@@ -123,7 +142,8 @@
           i.dataset.f = f.id; i.value = v; l.append(i, ' ' + t); c.append(l);
         }
         wrap.append(c); box.append(wrap); row = null;
-        if (f.hint) { const p = document.createElement('p'); p.className = 'hint'; p.textContent = f.hint; box.append(p); }
+        if (f.hint) { const p = document.createElement('p'); p.className = 'hint'; p.textContent = f.hint; wrap.append(p); }
+        if (f.when) WHEN.push([wrap, f.when]);
         continue;
       }
       if (f.type === 'models') {
@@ -138,7 +158,8 @@
           wrap.append(nb, h);
         }
         box.append(wrap); row = null;
-        if (f.hint) { const p = document.createElement('p'); p.className = 'hint'; p.textContent = f.hint; box.append(p); }
+        if (f.hint) { const p = document.createElement('p'); p.className = 'hint'; p.textContent = f.hint; wrap.append(p); }
+        if (f.when) WHEN.push([wrap, f.when]);
         continue;
       }
       if (!row) { row = document.createElement('div'); row.className = 'row'; box.append(row); }
@@ -151,7 +172,23 @@
       i.id = 'f_' + f.id; i.dataset.f = f.id;
       cell.append(l, i); row.append(cell);
       if (f.hint) { const p = document.createElement('p'); p.className = 'hint'; p.textContent = f.hint; cell.append(p); }
+      if (f.when) WHEN.push([cell, f.when]);
       if (f.end) row = null;
+    }
+    document.addEventListener('input', showWhen); document.addEventListener('change', showWhen);
+  }
+  // "when": { "other field": true (ticked / not empty) | false | ["value", ...] }: the field shows only then (all must hold);
+  // a list of such objects: when any of them holds
+  const WHEN = [];
+  function valueOf(id) {
+    const c = document.querySelectorAll(`[data-f="${id}"]`);
+    if (c.length && c[0].type === 'checkbox') return c.length === 1 && c[0].value === id ? c[0].checked : [...c].filter((x) => x.checked).map((x) => x.value);
+    return c.length ? c[0].value : undefined;
+  }
+  function showWhen() {
+    for (const [node, cond] of WHEN) {
+      const on = (Array.isArray(cond) ? cond : [cond]).some((c) => Object.entries(c).every(([id, want]) => { const v = valueOf(id); return Array.isArray(want) ? want.includes(v) : want ? !!(Array.isArray(v) ? v.length : v && String(v).trim()) : !(Array.isArray(v) ? v.length : v && String(v).trim()); }));
+      node.classList.toggle('off', !on);
     }
   }
   function fill(s) {
@@ -214,6 +251,7 @@
     let settings = null;
     try { settings = await app.get('private', 'settings'); } catch (e) { /* not readable here; the form keeps its defaults */ }
     fill(settings || {});
+    showWhen();
     if (TARGET !== 'none') { try { await loadTargets(settings?.target); } catch (e) { el('note').textContent = `Could not list models: ${e.message}`; } }
     fillPickers();
     el('save').disabled = false;

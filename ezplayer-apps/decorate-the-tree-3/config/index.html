@@ -29,6 +29,7 @@
   .picker button.g { border-color: var(--accent); }
   details.more { margin-top: 16px; border-top: 1px solid var(--line); }
   details.more > summary { font-weight: 700; cursor: pointer; padding: 12px 0; color: var(--accent); }
+  .off { display: none !important; }
   .frontRow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
   .frontRow button { margin: 0; padding: 10px 14px; }
   .frontBtn { display: block; margin-top: 8px; }
@@ -46,7 +47,7 @@
 <p class="hint" id="targetsNote"></p>
 </div>
 <div class="row">
-  <div><label for="fps">Frames per second (5 to 30)</label><input id="fps" type="number" min="5" max="30" step="1" value="20"></div>
+  <div class="off"><label for="fps">Frames per second (5 to 30)</label><input id="fps" type="number" min="5" max="30" step="1" value="20"></div>
   <div><label for="brightness">Brightness (%)</label><input id="brightness" type="number" min="10" max="100" step="5" value="100"></div>
 </div>
 <div id="fields"></div>
@@ -58,7 +59,7 @@
 <script>
   const el = (id) => document.getElementById(id);
   const MIN = { w: 4, h: 4 };
-  const FIELDS = [{"id": "shape", "type": "select", "label": "On a matrix", "options": [["tree", "Draw a tree (triangle, trunk and star) and decorate it"], ["fill", "Decorate the whole matrix"]], "default": "tree", "end": true}, {"id": "star", "type": "text", "label": "The star on top (optional): a model or a group (several separated by commas)", "default": "", "placeholder": "e.g. Mega Tree Star, or All Stars", "end": true}, {"id": "picker", "type": "models", "for": "star", "single": true, "label": "The show's models and groups (👥) (tap one to put it in the star's box)"}, {"id": "starColor", "type": "color", "label": "The star's colour", "default": "ffbe28"}, {"id": "starEvery", "type": "number", "label": "Each phone waits (seconds) between star or tree colours", "min": 0, "max": 600, "default": 30, "end": true}, {"id": "starFx", "type": "select", "label": "The star's effect", "options": [["twinkle", "Twinkle"], ["steady", "Steady"], ["blink", "Blink"], ["pulse", "Pulse"], ["spin", "Spin"], ["sparkle", "Sparkle"], ["rainbow", "Rainbow"]], "default": "twinkle", "end": true}, {"id": "starFxs", "type": "checks", "label": "The star's effects visitors can choose", "options": [["twinkle", "Twinkle"], ["steady", "Steady"], ["blink", "Blink"], ["pulse", "Pulse"], ["spin", "Spin"], ["sparkle", "Sparkle"], ["rainbow", "Rainbow"]], "default": ["twinkle", "steady", "blink", "pulse", "spin", "sparkle", "rainbow"]}, {"id": "starPick", "type": "check", "text": "Visitors may change the star's colour and effect (tap the star on the phone)", "default": true}, {"section": "Decorations"}, {"id": "maxOn", "type": "number", "label": "Decorations on the tree (then, or when there is no room left: the party)", "min": 8, "max": 80, "default": 30}, {"id": "spacing", "type": "number", "label": "Space between decorations (%; 100 = they just do not overlap)", "min": 50, "max": 150, "default": 100, "end": true}, {"id": "kinds", "type": "checks", "label": "Decorations visitors can hang", "options": [["bauble", "Bauble"], ["cane", "Candy cane"], ["star", "Star"], ["bell", "Bell"], ["present", "Present"], ["flake", "Snowflake"], ["heart", "Heart"]], "default": ["bauble", "cane", "star", "bell", "present", "flake", "heart"]}, {"id": "perPhone", "type": "number", "label": "Decorations one phone can have on the tree at the same time (they can change, move or take off their own)", "min": 1, "max": 20, "default": 3}, {"id": "maxFx", "type": "number", "label": "Effects a visitor can pick for one decoration or the star (they take turns on the lights)", "min": 1, "max": 6, "default": 3, "end": true}, {"id": "fx", "type": "checks", "label": "Effects visitors can choose for their decoration", "options": [["glow", "Glow"], ["steady", "Steady"], ["blink", "Blink"], ["twinkle", "Twinkle"], ["pulse", "Pulse"], ["rainbow", "Rainbow"]], "default": ["glow", "steady", "blink", "twinkle", "pulse", "rainbow"]}, {"id": "size", "type": "number", "label": "Size of the decorations (%; bigger on a coarse tree)", "min": 50, "max": 200, "default": 100, "hint": "A decoration that covers fewer than about 12 pixels is lit as one solid patch of its colour (no white shine), so it keeps its colour on a coarse mega tree. Bigger decorations: fewer fit on the tree.", "end": true}, {"id": "sizePick", "type": "check", "text": "Visitors can choose the size (Small, Medium, Large: 0.7, 1 and 1.5 times the size above; off: all Medium)", "default": true}, {"id": "sizes", "type": "checks", "label": "Sizes visitors can choose", "options": [["s", "Small"], ["m", "Medium"], ["l", "Large"]], "default": ["s", "m", "l"]}, {"id": "ghosts", "type": "number", "label": "Visitors placing at the same time (each one blinks on the tree while dragging)", "min": 1, "max": 10, "default": 3}, {"id": "every", "type": "number", "label": "Each phone waits (seconds) between new decorations (changing, moving or taking off its own: no wait)", "min": 0, "max": 600, "default": 30}, {"id": "show", "type": "number", "label": "Show the tree for (seconds) after each new or changed decoration", "min": 10, "max": 300, "default": 30, "end": true}, {"id": "always", "type": "check", "text": "Show the decorated tree all the time (off: the show's sequence plays between decorations)", "default": false}, {"id": "restart", "type": "check", "text": "When the tree is full: a party on the lights, then it starts again empty", "default": true}, {"id": "bg", "type": "select", "label": "The tree between the decorations", "options": [["green", "Lit in the tree's colour (dim)"], ["off", "Off (the most contrast)"]], "default": "green", "hint": "Off gives the decorations the most contrast."}, {"id": "treeColor", "type": "color", "label": "The tree's colour", "default": "1e9e3c", "end": true}, {"id": "treePick", "type": "check", "text": "Visitors may change the tree's colour (tap the tree on the phone; they wait like for the star)", "default": true}, {"section": "🎨 Colours for the LEDs"}, {"id": "colourTest", "type": "ctest", "label": "🎨 Colour test"}, {"id": "gamma", "type": "number", "label": "Gamma (2.2 for most pixels; 1.0 = off, when the controller already corrects)", "min": 1, "max": 3, "step": 0.1, "default": 2.2}, {"id": "dim", "type": "number", "label": "The tree's dim level (% of light)", "min": 0, "max": 40, "step": 0.5, "default": 6, "end": true}, {"id": "balR", "type": "number", "label": "Red (%)", "min": 0, "max": 100, "default": 100}, {"id": "balG", "type": "number", "label": "Green (%)", "min": 0, "max": 100, "default": 100}, {"id": "balB", "type": "number", "label": "Blue (%)", "min": 0, "max": 100, "default": 100, "end": true}, {"section": "A round mega tree (360°)"}, {"id": "view", "type": "select", "label": "What the phones show of a round tree", "options": [["front", "Only the front (180°): the half the visitors see"], ["all", "All the way round (360°): visitors turn the tree with ◀ ▶"]], "default": "front", "end": true}, {"id": "frontDeg", "type": "front", "label": "The front of the tree (where the visitors stand)", "default": 0}, {"id": "lookGuide", "type": "check", "text": "360°: while a visitor turns the tree on the phone, a thin gold stripe shows for 2 s where the middle of their drawing is", "default": false}];
+  const FIELDS = [{"id": "shape", "type": "select", "label": "On a matrix", "options": [["tree", "Draw a tree (triangle, trunk and star) and decorate it"], ["fill", "Decorate the whole matrix"]], "default": "tree", "end": true}, {"id": "star", "type": "text", "label": "The star on top (optional): a model or a group (several separated by commas)", "default": "", "placeholder": "e.g. Mega Tree Star, or All Stars", "end": true}, {"id": "picker", "type": "models", "for": "star", "single": true, "label": "The show's models and groups (👥) (tap one to put it in the star's box)"}, {"id": "starEvery", "type": "number", "label": "Each phone waits (seconds) between star or tree colours", "min": 0, "max": 600, "default": 30, "end": true}, {"id": "starPick", "type": "check", "text": "Visitors may change the star's colour and effect (tap the star on the phone)", "default": true}, {"section": "Decorations"}, {"id": "maxOn", "type": "number", "label": "Decorations on the tree (then, or when there is no room left: the party)", "min": 8, "max": 80, "default": 30}, {"id": "spacing", "type": "number", "label": "Space between decorations (%; 100 = they just do not overlap)", "min": 50, "max": 150, "default": 100, "end": true}, {"id": "perPhone", "type": "number", "label": "Decorations one phone can have on the tree at the same time (they can change, move or take off their own)", "min": 1, "max": 20, "default": 3}, {"id": "size", "type": "number", "label": "Size of the decorations (%; bigger on a coarse tree)", "min": 50, "max": 200, "default": 100, "hint": "A decoration that covers fewer than about 12 pixels is lit as one solid patch of its colour (no white shine), so it keeps its colour on a coarse mega tree. Bigger decorations: fewer fit on the tree.", "end": true}, {"id": "ghosts", "type": "number", "label": "Visitors placing at the same time (each one blinks on the tree while dragging)", "min": 1, "max": 10, "default": 3}, {"id": "every", "type": "number", "label": "Each phone waits (seconds) between new decorations (changing, moving or taking off its own: no wait)", "min": 0, "max": 600, "default": 30}, {"id": "show", "type": "number", "label": "Show the tree for (seconds) after each new or changed decoration", "min": 10, "max": 300, "default": 30, "end": true}, {"id": "always", "type": "check", "text": "Show the decorated tree all the time (off: the show's sequence plays between decorations)", "default": false}, {"id": "restart", "type": "check", "text": "When the tree is full: a party on the lights, then it starts again empty", "default": true}, {"id": "bg", "type": "select", "label": "The tree between the decorations", "options": [["green", "Lit in the tree's colour (dim)"], ["off", "Off (the most contrast)"]], "default": "green", "hint": "Off gives the decorations the most contrast."}, {"id": "treePick", "type": "check", "text": "Visitors may change the tree's colour (tap the tree on the phone; they wait like for the star)", "default": true}, {"section": "🎨 Colours for the LEDs"}, {"id": "colourTest", "type": "ctest", "label": "🎨 Colour test"}, {"id": "gamma", "type": "number", "label": "Gamma (2.2 for most pixels; 1.0 = off, when the controller already corrects)", "min": 1, "max": 3, "step": 0.1, "default": 2.2}, {"id": "dim", "type": "number", "label": "The tree's dim level (% of light)", "min": 0, "max": 40, "step": 0.5, "default": 6, "end": true}, {"id": "balR", "type": "number", "label": "Red (%)", "min": 0, "max": 100, "default": 100}, {"id": "balG", "type": "number", "label": "Green (%)", "min": 0, "max": 100, "default": 100}, {"id": "balB", "type": "number", "label": "Blue (%)", "min": 0, "max": 100, "default": 100, "end": true}, {"section": "A round mega tree (360°)"}, {"id": "view", "type": "select", "label": "What the phones show of a round tree", "options": [["front", "Only the front (180°): the half the visitors see"], ["all", "All the way round (360°): visitors turn the tree with ◀ ▶"]], "default": "front", "end": true}, {"id": "frontDeg", "type": "front", "label": "The front of the tree (where the visitors stand)", "default": 0}, {"id": "lookGuide", "type": "check", "text": "360°: while a visitor turns the tree on the phone, a thin gold stripe shows for 2 s where the middle of their drawing is", "default": false}];
   const TARGET = "required";   // 'required', 'optional' (a matrix is not needed) or 'none' (no matrix at all)
   if (TARGET === 'none') el('matrixBlock').querySelectorAll('h2, label, select, .hint').forEach((x) => x.style.display = 'none');
   let app;
@@ -154,20 +155,23 @@
   const BASIC = ["shape","star","picker","maxOn","perPhone","every","always","colourTest","view","frontDeg"];
   function build() {
     const root = el('fields');
-    let box = root, row = null, more = null, sec = '', secIn = new Set();
+    let box = root, row = null, more = null, sec = '', secIn = new Set(), last = root;
+    const folds = new Map();
+    const fold = (name) => {   // a closed box of its own (e.g. 🎉 When someone wins or loses), after the basic settings
+      if (!folds.has(name)) { const d = document.createElement('details'); d.className = 'more'; const sm = document.createElement('summary'); sm.textContent = name; d.append(sm); last.after(d); last = d; folds.set(name, d); }
+      return folds.get(name);
+    };
     if (BASIC) {
       more = document.createElement('details'); more.className = 'more';
       const sm = document.createElement('summary'); sm.textContent = '⚙️ More settings'; more.append(sm);
       root.after(more);
-      more.append(el('fps').closest('.row'));   // frames per second and brightness: rarely changed
+      more.append(el('fps').closest('.row'));   // brightness (the frames per second are the app's own): rarely changed
     }
     for (const f of FIELDS) {
-      if (f.section) { sec = f.section; secIn = new Set(); row = null; if (!BASIC) { const h = document.createElement('h2'); h.textContent = f.section; box.append(h); } continue; }
-      if (BASIC) {
-        const c = BASIC.includes(f.id) ? root : more;
-        if (c !== box) { box = c; row = null; }
-        if (sec && !secIn.has(c)) { const h = document.createElement('h2'); h.textContent = sec; c.append(h); secIn.add(c); row = null; }
-      }
+      if (f.section) { sec = f.section; secIn = new Set(); row = null; if (!BASIC && !f.fold) { const h = document.createElement('h2'); h.textContent = f.section; box.append(h); } continue; }
+      const c = f.fold ? fold(f.fold) : BASIC ? (BASIC.includes(f.id) ? root : more) : root;
+      if (c !== box) { box = c; row = null; }
+      if (BASIC && !f.fold && sec && !secIn.has(c)) { const h = document.createElement('h2'); h.textContent = sec; c.append(h); secIn.add(c); row = null; }
       if (f.type === 'checks' || f.type === 'check') {
         const wrap = document.createElement('div');
         if (f.label) { const l = document.createElement('label'); l.textContent = f.label; wrap.append(l); }
@@ -177,7 +181,8 @@
           i.dataset.f = f.id; i.value = v; l.append(i, ' ' + t); c.append(l);
         }
         wrap.append(c); box.append(wrap); row = null;
-        if (f.hint) { const p = document.createElement('p'); p.className = 'hint'; p.textContent = f.hint; box.append(p); }
+        if (f.hint) { const p = document.createElement('p'); p.className = 'hint'; p.textContent = f.hint; wrap.append(p); }
+        if (f.when) WHEN.push([wrap, f.when]);
         continue;
       }
       if (f.type === 'front') {
@@ -232,7 +237,8 @@
           wrap.append(nb, h);
         }
         box.append(wrap); row = null;
-        if (f.hint) { const p = document.createElement('p'); p.className = 'hint'; p.textContent = f.hint; box.append(p); }
+        if (f.hint) { const p = document.createElement('p'); p.className = 'hint'; p.textContent = f.hint; wrap.append(p); }
+        if (f.when) WHEN.push([wrap, f.when]);
         continue;
       }
       if (!row) { row = document.createElement('div'); row.className = 'row'; box.append(row); }
@@ -245,7 +251,23 @@
       i.id = 'f_' + f.id; i.dataset.f = f.id;
       cell.append(l, i); row.append(cell);
       if (f.hint) { const p = document.createElement('p'); p.className = 'hint'; p.textContent = f.hint; cell.append(p); }
+      if (f.when) WHEN.push([cell, f.when]);
       if (f.end) row = null;
+    }
+    document.addEventListener('input', showWhen); document.addEventListener('change', showWhen);
+  }
+  // "when": { "other field": true (ticked / not empty) | false | ["value", ...] }: the field shows only then (all must hold);
+  // a list of such objects: when any of them holds
+  const WHEN = [];
+  function valueOf(id) {
+    const c = document.querySelectorAll(`[data-f="${id}"]`);
+    if (c.length && c[0].type === 'checkbox') return c.length === 1 && c[0].value === id ? c[0].checked : [...c].filter((x) => x.checked).map((x) => x.value);
+    return c.length ? c[0].value : undefined;
+  }
+  function showWhen() {
+    for (const [node, cond] of WHEN) {
+      const on = (Array.isArray(cond) ? cond : [cond]).some((c) => Object.entries(c).every(([id, want]) => { const v = valueOf(id); return Array.isArray(want) ? want.includes(v) : want ? !!(Array.isArray(v) ? v.length : v && String(v).trim()) : !(Array.isArray(v) ? v.length : v && String(v).trim()); }));
+      node.classList.toggle('off', !on);
     }
   }
   function fill(s) {
@@ -319,6 +341,7 @@
     let settings = null;
     try { settings = await app.get('private', 'settings'); } catch (e) { /* not readable here; the form keeps its defaults */ }
     fill(settings || {});
+    showWhen();
     if (TARGET !== 'none') { try { await loadTargets(settings?.target); } catch (e) { el('note').textContent = `Could not list models: ${e.message}`; } }
     fillPickers();
     el('save').disabled = false;

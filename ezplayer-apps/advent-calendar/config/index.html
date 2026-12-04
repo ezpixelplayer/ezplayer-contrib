@@ -27,19 +27,22 @@
   .picker { max-height: 220px; overflow: auto; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; padding: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
   .picker button { margin: 0; padding: 6px 10px; font-size: 13px; font-weight: 500; color: var(--text); background: #2a2140; border: 1px solid var(--line); border-radius: 999px; }
   .picker button.g { border-color: var(--accent); }
+  details.more { margin-top: 16px; border-top: 1px solid var(--line); }
+  details.more > summary { font-weight: 700; cursor: pointer; padding: 12px 0; color: var(--accent); }
+  .off { display: none !important; }
 </style>
 </head>
 <body>
 <h1>📅 Advent calendar settings</h1>
-<p class="hint">24 doors on the visitors&#x27; page: one more opens every day from the first day. Each door holds an effect or a message; tapping an open door shows it on the matrix, in turn. Doors not open yet stay a surprise. Pick the matrix, then Save.</p>
+<p class="hint">24 doors on the visitors' page: one more opens every day from the first day. Each door holds an effect or a message; tapping an open door shows it on the matrix, in turn. Doors not open yet stay a surprise. Pick the matrix, then Save.</p>
 <div id="matrixBlock">
 <h2>The matrix</h2>
-<label for="target">Matrix (any model at least 8 x 5 pixels)</label>
+<label for="target">The matrix</label>
 <select id="target"><option value="">Loading models...</option></select>
 <p class="hint" id="targetsNote"></p>
 </div>
 <div class="row">
-  <div><label for="fps">Frames per second (5 to 30)</label><input id="fps" type="number" min="5" max="30" step="1" value="25"></div>
+  <div class="off"><label for="fps">Frames per second (5 to 30)</label><input id="fps" type="number" min="5" max="30" step="1" value="25"></div>
   <div><label for="brightness">Brightness (%)</label><input id="brightness" type="number" min="10" max="100" step="5" value="100"></div>
 </div>
 <div id="fields"></div>
@@ -109,11 +112,27 @@
       q.addEventListener('input', show); show();
     }
   }
+  // the settings shown at first ("basic" in the app's _src/config.json); every other one folds away under ⚙️ More settings
+  const BASIC = ["month","first","days","doors","waitSecs"];
   function build() {
-    const box = el('fields');
-    let row = null;
+    const root = el('fields');
+    let box = root, row = null, more = null, sec = '', secIn = new Set(), last = root;
+    const folds = new Map();
+    const fold = (name) => {   // a closed box of its own (e.g. 🎉 When someone wins or loses), after the basic settings
+      if (!folds.has(name)) { const d = document.createElement('details'); d.className = 'more'; const sm = document.createElement('summary'); sm.textContent = name; d.append(sm); last.after(d); last = d; folds.set(name, d); }
+      return folds.get(name);
+    };
+    if (BASIC) {
+      more = document.createElement('details'); more.className = 'more';
+      const sm = document.createElement('summary'); sm.textContent = '⚙️ More settings'; more.append(sm);
+      root.after(more);
+      more.append(el('fps').closest('.row'));   // brightness (the frames per second are the app's own): rarely changed
+    }
     for (const f of FIELDS) {
-      if (f.section) { const h = document.createElement('h2'); h.textContent = f.section; box.append(h); row = null; continue; }
+      if (f.section) { sec = f.section; secIn = new Set(); row = null; if (!BASIC && !f.fold) { const h = document.createElement('h2'); h.textContent = f.section; box.append(h); } continue; }
+      const c = f.fold ? fold(f.fold) : BASIC ? (BASIC.includes(f.id) ? root : more) : root;
+      if (c !== box) { box = c; row = null; }
+      if (BASIC && !f.fold && sec && !secIn.has(c)) { const h = document.createElement('h2'); h.textContent = sec; c.append(h); secIn.add(c); row = null; }
       if (f.type === 'checks' || f.type === 'check') {
         const wrap = document.createElement('div');
         if (f.label) { const l = document.createElement('label'); l.textContent = f.label; wrap.append(l); }
@@ -123,7 +142,8 @@
           i.dataset.f = f.id; i.value = v; l.append(i, ' ' + t); c.append(l);
         }
         wrap.append(c); box.append(wrap); row = null;
-        if (f.hint) { const p = document.createElement('p'); p.className = 'hint'; p.textContent = f.hint; box.append(p); }
+        if (f.hint) { const p = document.createElement('p'); p.className = 'hint'; p.textContent = f.hint; wrap.append(p); }
+        if (f.when) WHEN.push([wrap, f.when]);
         continue;
       }
       if (f.type === 'models') {
@@ -138,7 +158,8 @@
           wrap.append(nb, h);
         }
         box.append(wrap); row = null;
-        if (f.hint) { const p = document.createElement('p'); p.className = 'hint'; p.textContent = f.hint; box.append(p); }
+        if (f.hint) { const p = document.createElement('p'); p.className = 'hint'; p.textContent = f.hint; wrap.append(p); }
+        if (f.when) WHEN.push([wrap, f.when]);
         continue;
       }
       if (!row) { row = document.createElement('div'); row.className = 'row'; box.append(row); }
@@ -151,7 +172,23 @@
       i.id = 'f_' + f.id; i.dataset.f = f.id;
       cell.append(l, i); row.append(cell);
       if (f.hint) { const p = document.createElement('p'); p.className = 'hint'; p.textContent = f.hint; cell.append(p); }
+      if (f.when) WHEN.push([cell, f.when]);
       if (f.end) row = null;
+    }
+    document.addEventListener('input', showWhen); document.addEventListener('change', showWhen);
+  }
+  // "when": { "other field": true (ticked / not empty) | false | ["value", ...] }: the field shows only then (all must hold);
+  // a list of such objects: when any of them holds
+  const WHEN = [];
+  function valueOf(id) {
+    const c = document.querySelectorAll(`[data-f="${id}"]`);
+    if (c.length && c[0].type === 'checkbox') return c.length === 1 && c[0].value === id ? c[0].checked : [...c].filter((x) => x.checked).map((x) => x.value);
+    return c.length ? c[0].value : undefined;
+  }
+  function showWhen() {
+    for (const [node, cond] of WHEN) {
+      const on = (Array.isArray(cond) ? cond : [cond]).some((c) => Object.entries(c).every(([id, want]) => { const v = valueOf(id); return Array.isArray(want) ? want.includes(v) : want ? !!(Array.isArray(v) ? v.length : v && String(v).trim()) : !(Array.isArray(v) ? v.length : v && String(v).trim()); }));
+      node.classList.toggle('off', !on);
     }
   }
   function fill(s) {
@@ -214,6 +251,7 @@
     let settings = null;
     try { settings = await app.get('private', 'settings'); } catch (e) { /* not readable here; the form keeps its defaults */ }
     fill(settings || {});
+    showWhen();
     if (TARGET !== 'none') { try { await loadTargets(settings?.target); } catch (e) { el('note').textContent = `Could not list models: ${e.message}`; } }
     fillPickers();
     el('save').disabled = false;

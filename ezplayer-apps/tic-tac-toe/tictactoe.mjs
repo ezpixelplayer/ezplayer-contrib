@@ -15,6 +15,7 @@
  * Settings come from the instance's private data key "settings".
  */
 
+import { retire } from './retired.mjs';
 import { Game, cleanSettings, render } from './game.mjs';
 import { Ending } from './ending.mjs';
 import { statsReporter } from './stats.mjs';
@@ -49,7 +50,7 @@ async function loadConfig() {
     const res = await fetch(appUrl('/data/private/settings'), { headers: authHeaders, signal: within(5000) });
     if (res.status === 404) return { error: 'Not set up yet: open the app settings and pick a matrix.' };
     if (!res.ok) throw new Error(`settings: HTTP ${res.status}`);
-    const settings = cleanSettings(await res.json().catch(() => null));
+    const settings = cleanSettings(retire(await res.json().catch(() => null)));
     if (!settings.target) return { error: 'Not set up yet: no matrix chosen in the app settings.' };
     const t = await findTarget(settings.target);
     if (!t) return { error: `"${settings.target}" is not in the show any more; check the app settings.` };

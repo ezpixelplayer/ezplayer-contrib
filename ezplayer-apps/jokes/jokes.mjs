@@ -15,8 +15,9 @@ export const CATS = THEME.cats ?? [['christmas', '🎄 Christmas'], ['animals', 
 export const OWN = ['own', '⭐ Our jokes'];
 export const MAX_LINE = 120;
 
-// q: a question and its answer; kk: a knock-knock joke [name, punchline]; lines: a scene written out
-const BUILT_IN = THEME.jokes ?? [
+// q: a question and its answer; kk: a knock-knock joke [name, punchline]; lines: a scene written out; xm: about Christmas
+// (left out of the theme packs, which bring their own season's jokes in THEME.jokes)
+const ALL = [
     // ---- Christmas
     { c: 'christmas', q: 'What do you call an elf who sings?', a: 'A wrapper!' },
     { c: 'christmas', q: 'Why was the snowman looking through the carrots?', a: 'He was picking his nose!' },
@@ -60,7 +61,7 @@ const BUILT_IN = THEME.jokes ?? [
     { c: 'animals', q: 'What do you call a snail on a ship?', a: 'A snailor!' },
     { c: 'animals', q: 'What do you call an owl who does magic tricks?', a: 'Hoo-dini!' },
     { c: 'animals', kk: ['Cow says', 'No silly, a cow says moooo!'] },
-    { c: 'animals', kk: ['Owl', 'Owl be home for Christmas!'] },
+    { c: 'animals', kk: ['Owl', 'Owl be home for Christmas!'], xm: 1 },
     // ---- food
     { c: 'food', q: 'Why did the cookie go to the doctor?', a: 'Because it felt crummy!' },
     { c: 'food', q: 'Why did the banana go to the doctor?', a: 'It was not peeling well!' },
@@ -71,10 +72,12 @@ const BUILT_IN = THEME.jokes ?? [
     { c: 'food', q: 'Why did the grape stop in the middle of the road?', a: 'It ran out of juice!' },
     { c: 'food', q: 'How do you fix a broken pizza?', a: 'With tomato paste!' },
     { c: 'food', q: 'What did the baby corn say to the mummy corn?', a: 'Where is pop corn?' },
-    { c: 'food', q: 'Why did the gingerbread man go to the doctor?', a: 'He was feeling crumby!' },
+    { c: 'food', q: 'Why did the gingerbread man go to the doctor?', a: 'He was feeling crumby!', xm: 1 },
     { c: 'food', kk: ['Lettuce', 'Lettuce in, it is cold out here!'] },
-    { c: 'food', kk: ['Orange', 'Orange you glad it is Christmas?'] },
-    { c: 'food', kk: ['Butter', 'Butter wrap up warm, it is snowing!'] },
+    { c: 'food', kk: ['Orange', 'Orange you glad it is Christmas?'], xm: 1 },
+    { c: 'food', kk: ['Orange', 'Orange you glad to see me?'], pk: 1 },
+    { c: 'food', kk: ['Butter', 'Butter wrap up warm, it is snowing!'], xm: 1 },
+    { c: 'food', kk: ['Butter', 'Butter let me in, I have cake!'], pk: 1 },
     // ---- silly
     { c: 'silly', q: 'Why can\'t a bicycle stand up by itself?', a: 'It is two tired!' },
     { c: 'silly', q: 'What has ears but cannot hear?', a: 'A cornfield!' },
@@ -92,6 +95,9 @@ const BUILT_IN = THEME.jokes ?? [
     { c: 'silly', kk: ['Lights', 'Lights on, nobody home!'] },
     { c: 'silly', lines: [['A', 'Knock knock!'], ['B', 'Who\'s there?'], ['A', 'Interrupting cow.'], ['B', 'Interrupting c...'], ['A', 'MOOOO!']] },
 ];
+// the Christmas app: all but the pack-only ones (pk); a pack: its own jokes and the general ones not about Christmas
+const BUILT_IN = THEME.jokes ? [...THEME.jokes, ...ALL.filter((j) => j.c !== 'christmas' && !j.xm)] : ALL.filter((j) => !j.pk);
+const XMAS_WORDS = /christmas|xmas|santa|reindeer|rudolph|sleigh|elves|elf|snowm[ae]n|mistletoe|north pole/i;
 
 const GUESS = ['I don\'t know. What?', 'Hmm... I give up!', 'No idea! Tell me!', 'Ooh, what?', 'I don\'t know!'];
 const pickOne = (l) => l[Math.floor(Math.random() * l.length)];
@@ -163,6 +169,7 @@ export function fromOnline(body, cat) {
         const q = tidy(j.setup), a = tidy(j.delivery);
         if (q.length < 4 || a.length < 2 || j.setup.length > MAX_LINE || j.delivery.length > MAX_LINE) continue;   // too long for the lights
         if (isBad(q) || isBad(a)) continue;
+        if (THEME.jokes && (XMAS_WORDS.test(q) || XMAS_WORDS.test(a))) continue;   // a theme pack: no Christmas jokes
         out.push({ c: cat, q, a, online: true });
     }
     return out;

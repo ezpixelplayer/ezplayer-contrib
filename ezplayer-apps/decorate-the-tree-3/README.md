@@ -154,6 +154,7 @@ The statistics count decorations hung, star and tree colours.
 ## Changes
 
 - **Version 1:** first version: EZPlayer's built-in Decorate the Tree (commit 5584e32: tap to hang, tap to change, drag
+- **Version 2:** simpler settings: the settings page shows the few that matter first (the rest under ⚙️ More settings), the "🎉 When someone wins or loses" block folds away and shows each detail only when it applies, and the settings that only narrowed what visitors already choose on the phone are gone (the phone offers everything; a value saved before is ignored); the frames per second are the app's own.
   to move, ✕ to take off, its seven shapes and its phone page) on the engine of Decorate the tree 2.0 version 7 (real
   pixel positions, round trees and the front, colours for LEDs, waits kept by the app, star and tree colours, party, 🧹,
   statistics, theme packs); each visitor changes only their own decorations; no client ids in the status.

@@ -1,4 +1,9 @@
-{"title": "Messages on the lights", "icon": "💬", "min": [8, 5], "fps": 25, "target": "none", "afterBuild": "messages/_src/places.mjs",
+{"title": "Messages on the lights",
+ "icon": "💬",
+ "min": [8, 5],
+ "fps": 25,
+ "target": "none",
+ "afterBuild": "messages/_src/places.mjs",
  "intro": "Visitors send a message (their own words or one of yours), an animated picture or an effect of the season, or their own drawing, and each is shown in turn. Add the places where they show: one or more matrices and the house, where messages scroll along the icicles following the roofline, over falling snow. Every place has its own line and all of them show at the same time. Messages go through a word filter. Add the places, then Save.",
  "fields": [
   {"section": "Places"},
@@ -17,4 +22,5 @@
   {"id": "drawSecs", "type": "number", "label": "Seconds for a drawing", "min": 5, "max": 120, "default": 15, "end": true},
   {"id": "waitSecs", "type": "number", "label": "Each phone waits (seconds)", "min": 0, "max": 600, "default": 20},
   {"id": "queueMax", "type": "number", "label": "Most requests waiting (in each place)", "min": 1, "max": 50, "default": 10}
- ]}
+ ],
+ "basic": ["places", "free", "presets", "textSecs", "waitSecs", "queueMax"]}
