@@ -1,5 +1,7 @@
 # 🗓️ Agenda
 
+*Made by Gregório Ribeiro (coristina).*
+
 **One page to give every app its times.** Agenda's settings page lists the player's default times and every app
 instance, and sets each one's times with the player's **own schedules** (the same ones as on the Apps card). So the
 times keep working even when Agenda itself is off. On top of that, Agenda adds **dates**: an app only from 1 Dec to

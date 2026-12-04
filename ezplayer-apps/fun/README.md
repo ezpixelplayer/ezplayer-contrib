@@ -1,5 +1,7 @@
 # Fun
 
+*Made by Gregório Ribeiro (coristina).*
+
 Eight extras for visitors on one page, each switched on in the settings; the phones see only the ones that are on.
 
 | Extra | What it does |

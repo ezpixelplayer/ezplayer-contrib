@@ -1,5 +1,7 @@
 # Play the lights
 
+*Made by Gregório Ribeiro (coristina).*
+
 Every model of the chosen props becomes a key on the phone, like a keyboard. One visitor plays at a time, for a turn of
 30 seconds; the others wait in line. A tapped key flashes its model, a held key keeps it lit, several fingers play
 several keys, and a finger slid across the keys plays them in turn. Let go and the model fades back to the show.

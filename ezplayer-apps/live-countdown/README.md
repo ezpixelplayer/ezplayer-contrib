@@ -1,5 +1,7 @@
 # ⏱️ Live countdown
 
+*Made by Gregório Ribeiro (coristina).*
+
 A big countdown on a matrix of the show to a moment: midnight, Christmas, the couple's entrance, cutting the cake, the
 show's finale. From a few minutes before, the matrix shows the time left; the last ten seconds are one huge number
 that pulses; at zero there is a celebration (fireworks and a message scrolling), a fanfare, and if you like the words

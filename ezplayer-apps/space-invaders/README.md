@@ -1,5 +1,7 @@
 # Space Invaders
 
+*Made by Gregório Ribeiro (coristina).*
+
 Space Invaders for one player on a matrix of the show: sliding a finger on the phone moves the ship, which fires by
 itself (or with a fire button). Waves get faster, a mystery ship crosses the top now and then, three lives and an
 extra one for each wave cleared.

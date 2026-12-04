@@ -1,5 +1,7 @@
 # Tic-tac-toe
 
+*Made by Gregório Ribeiro (coristina).*
+
 Tic-tac-toe on a matrix of the show, played from phones: against the computer (easy, normal or hard) or against a
 friend whose phone joins from the same page. Anyone else who opens the page watches the game. A port of the
 tic-tac-toe game in ShowPlay to the EZPlayer app runtime: the player starts `tictactoe.mjs`, phones open the app's

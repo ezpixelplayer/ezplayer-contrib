@@ -1,5 +1,7 @@
 # Race to the Star
 
+*Made by Gregório Ribeiro (coristina).*
+
 A race for one to eight visitors up a track of lights. Each player climbs with their own effort,
 measured on their phone (tapping, singing, shaking the phone, or running on the spot), and the first
 to reach the top lights the star in their color. A port of the race game in ShowPlay to the EZPlayer

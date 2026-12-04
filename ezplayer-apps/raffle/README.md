@@ -1,5 +1,7 @@
 # Raffle
 
+*Made by Gregório Ribeiro (coristina).*
+
 A prize draw on a matrix of the show. The names (or ticket numbers) spin fast across the matrix like a slot machine,
 slow down over a few seconds and stop on the winner, who is shown big with sparkles. Visitors can join the draw from
 their phone with their name, watch the spin live on the phone and see "You won!" on their own phone. Only the host

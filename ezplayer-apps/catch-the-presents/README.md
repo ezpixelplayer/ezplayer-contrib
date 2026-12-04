@@ -1,5 +1,7 @@
 # Catch the presents
 
+*Made by Gregório Ribeiro (coristina).*
+
 Presents fall down a matrix of the show and visitors catch them in a sleigh at the bottom, sliding a finger on their
 phone. A present is 1 point, a golden star 3, and a lump of coal takes 2 points off. Alone, or two phones with a sleigh
 each. The presents fall faster and more often as the game goes on. The best scores of the day are shown on the phones.

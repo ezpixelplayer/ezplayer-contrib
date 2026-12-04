@@ -1,5 +1,7 @@
 # Tug of war
 
+*Made by Gregório Ribeiro (coristina).*
+
 Two teams of phones **tap as fast as they can** and the rope on a matrix of the show moves to the side that pulls
 harder. A team wins when the knot reaches its line, or by being ahead when the time is up. Great for groups of
 children: classes, families, two sides of the street.

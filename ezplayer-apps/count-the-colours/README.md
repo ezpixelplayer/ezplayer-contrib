@@ -1,5 +1,7 @@
 # Count the colours
 
+*Made by Gregório Ribeiro (coristina).*
+
 A party game for up to eight phones: the matrix flashes colours quickly, then everyone answers on their phone how
 many times one of them flashed. A point for each right answer; after the last round, a podium.
 
