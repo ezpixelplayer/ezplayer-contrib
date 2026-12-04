@@ -1,0 +1,144 @@
+# Jokes
+
+*Made by Gregório Ribeiro (coristina).*
+
+Visitors tap **😂 Tell me a joke!** on their phone and the show tells one. A **narrator** introduces it ("A joke for
+Ana!"), then **two characters** talk (the set-up, the reply, the punchline) and everybody laughs ("Ba-dum-tss!").
+Each line **scrolls on a matrix** in the speaker's colour while the speaker's **mouth moves**. The phone shows the lines
+too, as the lights tell them (never the punchline before its time). Every line is also **said out loud** on the show's
+speakers, each character in its own voice.
+
+## Install
+
+In the player, open the Apps tile, **Install** and point it at this folder (the one holding `ezapp.json`), then add an
+instance. Open the instance's settings page on the home network, pick the **matrix** and Save. That is all it needs:
+everything else has a sensible default (under **⚙️ More settings**).
+
+## Two ways to tell the jokes
+
+**1. With the show's singing props.** In the settings, pick a model for **Character A**, **Character B** and the
+**Narrator** (tap one in the list under each box):
+
+- a **singing model** (a model with a face of the "node range" type with mouths in xLights: a singing tree, a pumpkin, a
+  bulb…) moves its **mouth** with the letters of its line, its outline and eyes on, blinking now and then; the ones not
+  speaking keep a closed mouth, a little dimmer;
+- **any other model or group** (an arch, a star, "All Canes") **glows** in the character's colour while it speaks,
+  brighter on the open vowels;
+- a **second matrix** picked for a character shows that character drawn big.
+
+The singing faces are read from `xlights_rgbeffects.xml` in the show folder (like the **sing** app).
+
+**2. Only a matrix.** Leave a box empty and that character is **drawn on the matrix**, looking like its **kind of
+voice**: 👩 a woman (long blond hair, lipstick, lashes), 👨 a man (short hair, moustache), 👧 a girl (bunches with bows
+in its colour, big eyes), 👦 a boy (a cap in its colour, freckles, big eyes), 🎅 Santa (red hat, white beard), 🧝 an elf (green hat with a bell, pointed ears) or 🤖 a robot
+(square head, antenna, LED eyes, a mouth grille that lights with the voice), each with shoulders in the character's
+colour. The mouth moves with the voice (or the letters, with the voice off), the eyes blink, and the ones not speaking
+are dimmer. With all three boxes empty, all three stand side by side above the text (a tall, narrow matrix: one above
+the other). A matrix lower than 20 pixels shows only the one speaking, on the left, with the text next to it; a very
+small one (16 x 8) only the text.
+
+**The text** stays still when it fits, broken into rows (a big matrix gets two rows of big letters); a line too long
+for that scrolls once, quicker when it is said out loud, so the text and the voice end together. A line lasts as long
+as its voice (or as long as it takes to read).
+
+Both can be mixed: e.g. two singing trees as A and B, the narrator drawn on the matrix.
+
+## The voices
+
+Each line is said out loud, all the lines of a joke made at once (a second or two) and played as one sound, so the voice
+keeps time with the lights; the scene starts when EZPlayer says the sound is heard. The mouths (singing models, drawn
+faces) and the glowing props then follow the **sound** instead of the letters.
+
+- **A voice for each character**: 👩 Woman, 👨 Man, 👧 Girl, 👦 Boy, 🎅 Deep (Santa), 🧝 Elf (very high), 🤖 Robot, each
+  **🇺🇸 American or 🇬🇧 British**. By default the narrator is a British woman, A an American man and B an American girl. A
+  character drawn on the matrix also **looks** like its voice.
+- **Natural voices (recommended): Piper**, a free, open-source neural voice (MIT licence) that runs on the player
+  computer, with **no internet**: https://github.com/rhasspy/piper. Set-up, once:
+  1. Download `piper_windows_amd64.zip` (about 22 MB) from the project's releases
+     (https://github.com/rhasspy/piper/releases, version 2023.11.14-2) and unzip it into `<your user folder>ShowPlay`, so
+     that `<your user folder>ShowPlaypiperpiper.exe` exists (macOS and Linux: the matching archive, `piper`).
+  2. Make a folder `voices` inside it and put the voices there, each as its `.onnx` and `.onnx.json` (about 63 MB each) from
+     https://huggingface.co/rhasspy/piper-voices (folder `en`):
+     - `en_US-lessac-medium` (an American woman) and `en_US-ryan-medium` (an American man);
+     - `en_GB-jenny_dioco-medium` (a British woman) and `en_GB-northern_english_male-medium` (a man from the north of England).
+     Every kind comes from the woman's or the man's voice of its accent: the woman, the girl (a little higher) and the elf
+     (much higher) from the woman's; the man, the boy (much higher), Santa (deeper and slower) and the robot from the
+     man's. Any of them is enough to start: a missing voice is taken from the other accent, then from the other voice. Each voice has its own
+     licence (see its MODEL_CARD).
+  3. That is all: the app finds the folder by itself (or set **Piper's folder** in the settings), with every joke, so new
+     voices are used at once. **Which voices** can be set to the computer's own voice instead.
+- **Without Piper**, the computer's own voice (Windows: System.Speech; macOS: say; Linux: espeak-ng, espeak or pico2wave).
+  Windows often has only one (Microsoft Zira, a woman): the man, the girl, the boy, Santa, the elf and the robot are made from it,
+  deeper or higher (it sounds robotic). A man's voice installed in Windows (one System.Speech can use) is used for the man,
+  Santa and the robot.
+- The girl, the boy, Santa, the elf and the robot are made deeper or higher than the voice they come from, and the voice is
+  asked to speak slower or quicker so the words keep their speed.
+- **Where the voice plays**: EZPlayer's show speakers at once (default), mixed with the show's music, this computer's own
+  speaker, or a Raspberry Pi running `pi-speaker/` (its IP address and key). If EZPlayer cannot play it, it plays on the
+  computer. **Volume** 5 to 100.
+- **Voice language**: `en` (the jokes are in English; Piper's voices here are English); another language uses the
+  computer's voice of that language if it has one.
+- **🗣️ Say the jokes out loud** can be switched off: then the jokes are silent, the mouths move with the letters.
+- No voice at all, or it fails: the joke is told anyway, silent.
+
+## The jokes
+
+- **Built-in** (about 70, family-friendly, in English): 🎄 Christmas, 🐾 Animals, 🍪 Food, 🤪 Silly — questions with an
+  answer and knock-knock jokes. A or B tells it (at random) and the other one guesses or asks "Who's there?". Every joke
+  of a category is told once before any comes back.
+- **Yours**: the box **Your own jokes**, one joke per block, an empty line between two jokes, each line starting with
+  `A:`, `B:` or `N:` (the narrator), up to 12 lines a joke:
+
+  ```
+  A: What do you call a reindeer with no eyes?
+  B: I don't know!
+  A: No-eye-deer!
+
+  N: A joke about our street!
+  A: ...
+  ```
+
+  They show up on the phones as ⭐ Our jokes. **Only yours** tells nothing else.
+- **From the internet** (optional, "Built-in, yours, and new ones from the internet"): **JokeAPI**
+  (https://v2.jokeapi.dev), free and with no account, in its **safe mode**, only the Christmas, Pun and Misc categories,
+  only two-part jokes, every flag (nsfw, religious, political, racist, sexist, explicit) left out, and each joke also
+  through the app's **word filter** (Portuguese and English, plus your **Extra blocked words**). A few are fetched ahead;
+  each is told once. **Offline** (or when JokeAPI does not answer) the built-in jokes are told instead, and it tries again
+  after 5 minutes. Nothing about the show or the visitors is sent: it is a plain request for jokes.
+
+## On the phone
+
+The visitor's **name** (optional; through the word filter) goes in the narrator's introduction. **What kind of joke?**
+picks a category (🎲 Any; can be switched off). Then **😂 Tell me a joke!** Each phone waits **60 s** before asking
+again (kept by the app, not the phone); at most **5** jokes wait in line, and the phone says when its joke is next or on
+the lights.
+
+## Configure
+
+- **The matrix** (required, at least 16 x 8).
+- **Character A, Character B, the Narrator**: a model or group each, or empty (drawn on the matrix).
+- **Where the jokes come from**: built-in and yours / only yours / also from the internet.
+- **Say the jokes out loud** and each character's **voice** and **accent**.
+- More settings: the categories, whether visitors pick one, your own jokes, extra blocked words, each character's
+  **name** (on the phones) and **colour**, how fast the text scrolls (slow / normal / fast), the narrator's introduction
+  and the laugh at the end (on/off), the wait per phone, the most jokes waiting, **a joke by itself every … minutes**
+  (0: only when asked), which voices (Piper or the computer's) and Piper's folder, where the voice plays and its volume, the Raspberry Pi, the voice language, frames per second and brightness.
+
+The leases on the matrix and the models are opened only while a joke is told (exclusive, with the app token), so the
+show has its lights back in between.
+
+## Statistics
+
+Each joke asked for is reported to the **host panel** (`stats.mjs`, "joke"), like the other apps.
+
+## How it is built
+
+Plain Node (22+), no dependencies: `app.mjs` (the queue, the scenes, the props), `jokes.mjs` (the built-in jokes, your
+jokes, JokeAPI), `draw.mjs` (mouth shapes, the drawn characters, where they stand, the text), `voice.mjs` (Piper and the computer's voices, one sound per joke,
+mouths from the sound), `audio.mjs` (EZPlayer's audio buses, the computer's speaker, the Raspberry Pi; as in live-countdown), `multi.mjs` + `models.mjs`
+(the shared part that lights many models at once, as in sing and props), `lights.mjs` (font and word filter), `stats.mjs`,
+`theme.mjs` (empty for Christmas). The pages are built from `_src` with `node _tools/build.mjs ezplayer-apps/jokes`.
+
+## Changes
+
+- **Version 1:** the first version.
