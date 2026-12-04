@@ -1,5 +1,7 @@
 # Decorate the tree 3.0
 
+*Made by Gregório Ribeiro (coristina).*
+
 EZPlayer's built-in **Decorate the Tree** game (commit `5584e32` of
 [ezpixelplayer/ezplayer](https://github.com/ezpixelplayer/ezplayer/commit/5584e32b4e9b1354dbbba7329dbc95a4de3ef374),
 AGPL 3.0 or later), made into an app that runs on the real tree of the show with the engine of **Decorate the tree 2.0**.

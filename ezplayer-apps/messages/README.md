@@ -1,5 +1,7 @@
 # Messages on the lights
 
+*Made by Gregório Ribeiro (coristina).*
+
 Visitors send a message (their own words or one you wrote), an effect of the season, or a drawing of their own, and
 each is shown in turn on a place of the show: one or more matrices, and the house (messages along its icicles), all at
 the same time, each with its own line. Between requests each place goes back to the show.

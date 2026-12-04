@@ -1,5 +1,7 @@
 # Slice the treats
 
+*Made by Gregório Ribeiro (coristina).*
+
 A Christmas slicing game: baubles, candy canes, gingerbread men and presents are thrown up from the bottom of a
 matrix of the show, and visitors slice them by swiping on their phone. The phone's pad stands for the matrix, so a
 swipe across a treat on the lights slices it. A treat is 1 point, a golden star 5, and slicing several with one swipe

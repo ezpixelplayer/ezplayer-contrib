@@ -1,5 +1,7 @@
 # Sing
 
+*Made by Gregório Ribeiro (coristina).*
+
 Visitors record a song on their phone (up to 10 seconds), pick who sings it and send it. The recording plays on the
 show's speakers through EZPlayer while the chosen one "sings" it:
 

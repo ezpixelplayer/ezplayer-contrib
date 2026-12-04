@@ -1,5 +1,7 @@
 # Body sensor (ESP32 + HLK-LD2450)
 
+*Made by Gregório Ribeiro (coristina).*
+
 A small box in front of the lights that sees up to **3 people** and tells the games where they are, so visitors play
 **by moving their body**, without a phone: walk left and right to move the sleigh, the ship or the paddle.
 

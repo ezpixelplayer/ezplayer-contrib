@@ -1,5 +1,7 @@
 # Snake
 
+*Made by Gregório Ribeiro (coristina).*
+
 Snake for one player on a matrix of the show: the phone's arrows (or a swipe, or the arrow keys) turn the snake,
 which speeds up as it eats.
 

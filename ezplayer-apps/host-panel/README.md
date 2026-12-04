@@ -1,5 +1,7 @@
 # Host panel
 
+*Made by Gregório Ribeiro (coristina).*
+
 One page for **whoever runs the show**: every app of the player on one screen, what it is doing, how many people
 play it right now, and buttons to switch it. Plus the **theme of the night**: one tap to switch on the apps of a theme
 (Christmas, Halloween, Wedding...) and switch off the ShowPlay apps of the other themes.

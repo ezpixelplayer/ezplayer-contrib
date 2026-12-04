@@ -1,5 +1,7 @@
 # Decorate the tree
 
+*Made by Gregório Ribeiro (coristina).*
+
 Visitors decorate a tree of the show: each phone picks a free spot, a decoration (bauble, candy cane, star, bell,
 present, snowflake or heart) and one of 8 colours. The spots are placed by
 where the tree's pixels really are in the layout, so on a 360° mega tree they go all the way round it and the baubles

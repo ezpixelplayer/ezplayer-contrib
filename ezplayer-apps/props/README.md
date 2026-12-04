@@ -1,5 +1,7 @@
 # Props of the show
 
+*Made by Gregório Ribeiro (coristina).*
+
 Visitors light up real models of the show, such as a pair of wings, the bats or a row of arches, from their phone.
 They pick a prop, one of 12 effects, a palette or their own colours, and a speed; a preview on the phone plays the
 effect on a pair of wings. The effect plays on top of the sequence, and when it ends the models go back to the show.

@@ -1,5 +1,7 @@
 # Guestbook
 
+*Made by Gregório Ribeiro (coristina).*
+
 Visitors leave their **name and a short note** from their phone. A new note scrolls across a matrix of the show at
 once, and every few minutes the book is **read**: its title, then the latest notes, one after another. In between,
 the show plays. The phones' page shows the latest notes too.

@@ -1,5 +1,7 @@
 # ShowPlay speaker (Raspberry Pi)
 
+*Made by Gregório Ribeiro (coristina).*
+
 A Raspberry Pi as a **network speaker** for the show: the ShowPlay bridge and the ShowPlay apps of EZPlayer send their
 sounds to it, and it plays them on its sound output. Handy to have the sound outside next to the lights, with the Pi
 on an amplifier or powered speakers, while the show computer stays indoors.

@@ -1,5 +1,7 @@
 # Advent calendar
 
+*Made by Gregório Ribeiro (coristina).*
+
 24 doors on the visitors' page; one more opens every day from the first day (1 December by default). Each door
 holds an effect or a message, and tapping an open door shows it on a matrix of the show, in turn. Doors not open yet
 stay a surprise: the phones only learn what the open ones hold.

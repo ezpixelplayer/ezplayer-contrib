@@ -1,5 +1,7 @@
 # Pong
 
+*Made by Gregório Ribeiro (coristina).*
+
 Pong on a matrix of the show: a visitor against the computer, or two phones against each other. Each phone's slider
 moves its paddle. On a wide matrix the paddles are on the left and right; on a tall one the field turns, with player 1
 at the bottom and player 2 at the top.

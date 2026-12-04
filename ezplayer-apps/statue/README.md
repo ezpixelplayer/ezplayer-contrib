@@ -1,5 +1,7 @@
 # Statues
 
+*Made by Gregório Ribeiro (coristina).*
+
 Musical statues with the lights. While the matrix is **green** everybody dances; when it turns **red** everybody
 freezes. Whoever moves during the red light is out. The last one standing wins, or everyone still in after the last
 round. Nobody knows when the light will change: the green and red lights last a random time each.

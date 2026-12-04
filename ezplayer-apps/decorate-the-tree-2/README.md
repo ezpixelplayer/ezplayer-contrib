@@ -1,5 +1,7 @@
 # Decorate the tree 2.0
 
+*Made by Gregório Ribeiro (coristina).*
+
 Visitors decorate a tree of the show **anywhere they like**. On the phone they pick a decoration (bauble, candy cane,
 star, bell, present, snowflake or heart), one of 8 colours, its effects and its size, then **drag it onto a drawing of
 the tree**. While the finger moves, the decoration **blinks on the real tree** where they hold it, so they see exactly

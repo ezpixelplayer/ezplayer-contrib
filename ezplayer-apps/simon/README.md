@@ -1,5 +1,7 @@
 # Simon
 
+*Made by Gregório Ribeiro (coristina).*
+
 Simon on a matrix of the show: the four corners light up in a sequence and the player repeats it on four pads on
 their phone. Each press reaches the game at once and lights its colour; a wrong one ends the game. Every round adds a
 colour and goes a little faster. One player; anyone can watch.

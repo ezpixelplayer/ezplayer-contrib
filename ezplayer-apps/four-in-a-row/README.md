@@ -1,5 +1,7 @@
 # Four in a Row
 
+*Made by Gregório Ribeiro (coristina).*
+
 Four in a Row on a matrix of the show, played from phones: against the computer (easy, normal or hard) or
 against a friend whose phone joins from the same page. Anyone else who opens the page watches the game.
 

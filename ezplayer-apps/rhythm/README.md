@@ -1,5 +1,7 @@
 # Rhythm on the lights
 
+*Made by Gregório Ribeiro (coristina).*
+
 A rhythm game on a matrix of the show. Notes fall down 4 coloured lanes (red, green, gold and blue at Christmas; a theme pack has its own) to the beat of a
 song, and visitors tap the matching pad on their phone when a note reaches the line near the bottom. Up to 4 phones
 play the same song at once. The app makes its own music (drums, a bass and a tune that plays exactly on the notes), so

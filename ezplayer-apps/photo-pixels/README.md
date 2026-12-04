@@ -1,5 +1,7 @@
 # Photo in pixels
 
+*Made by Gregório Ribeiro (coristina).*
+
 Visitors take a selfie (or pick a photo) on their phone and see it on a matrix of the show **in pixels**, in a frame
 of the season, after a "3, 2, 1, flash!". One photo after another; in between, the show plays.
 
