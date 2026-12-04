@@ -18,6 +18,7 @@
  * Settings come from the instance's private data key "settings".
  */
 
+import { retire } from './retired.mjs';
 import { Ending, cleanEnd, colourName } from './ending.mjs';
 import { statsReporter } from './stats.mjs';
 
@@ -510,7 +511,7 @@ async function loadConfig() {
     const res = await fetch(appUrl('/data/private/settings'), { headers: authHeaders, signal: within(5000) });
     if (res.status === 404) return { error: 'Not set up yet: open the app settings and pick a track.' };
     if (!res.ok) throw new Error(`settings: HTTP ${res.status}`);
-    const settings = cleanSettings(await res.json().catch(() => null));
+    const settings = cleanSettings(retire(await res.json().catch(() => null)));
     if (!settings.track) return { error: 'Not set up yet: no track chosen in the app settings.' };
     const t = await findTarget(settings.track);
     const track = t && trackShape(t);

@@ -113,5 +113,12 @@
    "max": 600,
    "default": 20
   }
+ ],
+ "basic": [
+  "month",
+  "first",
+  "days",
+  "doors",
+  "waitSecs"
  ]
 }

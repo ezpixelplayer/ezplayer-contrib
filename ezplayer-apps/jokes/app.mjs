@@ -17,6 +17,7 @@
 import { num, cleanName } from './multi-helpers.mjs';
 import { geomsFor, showXml, xmlAttr } from './models.mjs';
 import { plain, isBad, setBadExtra } from './lights.mjs';
+import { THEME } from './theme.mjs';
 import { CATS, OWN, Decks, builtIn, ownJokes, scene, onlineUrl, fromOnline, ONLINE_NAME } from './jokes.mjs';
 import { MOUTHS, speech, laughShape, openOf, drawCharacter, layout, Line } from './draw.mjs';
 import { speakAll, jokeClip, mouthTrack, VOICE_KEYS, ACCENT_KEYS, kindOf, FPS } from './voice.mjs';
@@ -28,9 +29,10 @@ const SPEEDS = { slow: 14, normal: 22, fast: 32 };
 const SOURCES = { builtin: 'The built-in jokes and yours', own: 'Only yours', online: 'Built-in, yours and from the internet' };
 const INTROS = ['Joke time!', 'Here comes a joke!', 'Get ready to laugh!', 'Listen to this one!', 'Are you ready? A joke!'];
 const INTROS_FOR = ['A joke for {name}!', '{name} asked for a joke!', 'This one is for {name}!'];
-const CLOSERS = ['Ba-dum-tss!', 'Ha ha ha!', 'Good one!', 'Oh no, that was terrible!', 'Ho ho ho!', 'I laughed so hard!'];
+const CLOSERS = ['Ba-dum-tss!', 'Ha ha ha!', 'Good one!', 'Oh no, that was terrible!', THEME.laugh ?? 'Ho ho ho!', 'I laughed so hard!'];
+const NAMES = THEME.names ?? ['Jingle', 'Jangle'], COLS = THEME.cols ?? ['ff3b3b', '39d353', 'ffd23f'];
 const DEFAULTS = { target: '', fps: 20, brightness: 100, propN: '', propA: '', propB: '', source: 'builtin', own: '', cats: CATS.map(([k]) => k), pickCat: true,
-    nameN: 'Narrator', nameA: 'Jingle', nameB: 'Jangle', colN: 'ffd23f', colA: 'ff3b3b', colB: '39d353', speed: 'normal', intro: true, laugh: true,
+    nameN: 'Narrator', nameA: NAMES[0], nameB: NAMES[1], colN: COLS[2], colA: COLS[0], colB: COLS[1], speed: 'normal', intro: true, laugh: true,
     waitSecs: 60, queueMax: 5, everyMins: 0, badWords: '',
     voice: true, voiceN: 'woman', voiceA: 'man', voiceB: 'girl', accentN: 'gb', accentA: 'us', accentB: 'us', voiceBus: 'immediate', piHost: '', piKey: '', volume: 100, voiceLang: 'en', voiceEngine: 'auto', piperDir: '' };
 const ENGINES = { auto: 1, system: 1 };

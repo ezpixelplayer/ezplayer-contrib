@@ -40,12 +40,6 @@
    "section": "Ways to play"
   },
   {
-   "id": "wayBody",
-   "type": "check",
-   "text": "🧍 The body sensor sees who moves (up to 3 people, no phone needed)",
-   "default": true
-  },
-  {
    "id": "wayPhone",
    "type": "check",
    "text": "📱 The phone in each player's hand feels who moves (up to 8 players; needs the page in https)",
@@ -181,7 +175,10 @@
    "min": 0.5,
    "max": 8,
    "step": 0.1,
-   "default": 3
+   "default": 3,
+   "when": {
+    "sensorUrl": true
+   }
   },
   {
    "id": "sensorNear",
@@ -190,7 +187,10 @@
    "min": 0,
    "max": 6,
    "step": 0.1,
-   "default": 0.5
+   "default": 0.5,
+   "when": {
+    "sensorUrl": true
+   }
   },
   {
    "id": "sensorFar",
@@ -200,28 +200,37 @@
    "max": 8,
    "step": 0.1,
    "default": 4,
-   "end": true
+   "end": true,
+   "when": {
+    "sensorUrl": true
+   }
   },
   {
    "id": "sensorMirror",
    "type": "check",
    "text": "The sensor faces the players (their left is its right)",
-   "default": true
+   "default": true,
+   "when": {
+    "sensorUrl": true
+   }
   },
   {
-   "section": "🎉 When someone wins or loses"
+   "section": "🎉 When someone wins or loses",
+   "fold": "🎉 When someone wins or loses"
   },
   {
    "id": "endWin",
    "type": "check",
    "text": "🏆 When someone wins",
-   "default": true
+   "default": true,
+   "fold": "🎉 When someone wins or loses"
   },
   {
    "id": "endLose",
    "type": "check",
    "text": "😢 When nobody is left (everyone moved)",
-   "default": true
+   "default": true,
+   "fold": "🎉 When someone wins or loses"
   },
   {
    "id": "endSound",
@@ -241,7 +250,8 @@
      "My own WAV files"
     ]
    ],
-   "default": "off"
+   "default": "off",
+   "fold": "🎉 When someone wins or loses"
   },
   {
    "id": "endVolume",
@@ -249,7 +259,14 @@
    "label": "Volume (5 to 100)",
    "min": 5,
    "max": 100,
-   "default": 80
+   "default": 80,
+   "fold": "🎉 When someone wins or loses",
+   "when": {
+    "endSound": [
+     "built",
+     "files"
+    ]
+   }
   },
   {
    "id": "endBus",
@@ -274,28 +291,61 @@
     ]
    ],
    "default": "immediate",
-   "end": true
+   "end": true,
+   "fold": "🎉 When someone wins or loses",
+   "when": {
+    "endSound": [
+     "built",
+     "files"
+    ]
+   }
   },
   {
    "id": "endPi",
    "type": "text",
    "label": "Raspberry Pi: its IP address (add :port if not 8765)",
    "default": "",
-   "placeholder": "192.168.1.70"
+   "placeholder": "192.168.1.70",
+   "fold": "🎉 When someone wins or loses",
+   "when": {
+    "endSound": [
+     "built",
+     "files"
+    ],
+    "endBus": [
+     "pi"
+    ]
+   }
   },
   {
    "id": "endPiKey",
    "type": "text",
    "label": "Raspberry Pi: its key (only if you set one)",
    "default": "",
-   "end": true
+   "end": true,
+   "fold": "🎉 When someone wins or loses",
+   "when": {
+    "endSound": [
+     "built",
+     "files"
+    ],
+    "endBus": [
+     "pi"
+    ]
+   }
   },
   {
    "id": "endWinWav",
    "type": "text",
    "label": "My own sound for a win (a WAV file on this computer)",
    "default": "",
-   "placeholder": "C:\\Sounds\\win.wav"
+   "placeholder": "C:\\Sounds\\win.wav",
+   "fold": "🎉 When someone wins or loses",
+   "when": {
+    "endSound": [
+     "files"
+    ]
+   }
   },
   {
    "id": "endLoseWav",
@@ -303,45 +353,76 @@
    "label": "My own sound for a loss",
    "default": "",
    "placeholder": "C:\\Sounds\\lose.wav",
-   "end": true
+   "end": true,
+   "fold": "🎉 When someone wins or loses",
+   "when": {
+    "endSound": [
+     "files"
+    ]
+   }
   },
   {
    "id": "endVoice",
    "type": "check",
    "text": "🗣️ Say the words out loud (the computer's own voice, after the sound)",
-   "default": false
+   "default": false,
+   "fold": "🎉 When someone wins or loses"
   },
   {
    "id": "endVoiceLang",
    "type": "text",
    "label": "Voice language (en, pt, es…; the computer must have that voice)",
    "default": "en",
-   "placeholder": "en"
+   "placeholder": "en",
+   "fold": "🎉 When someone wins or loses",
+   "when": {
+    "endVoice": true
+   }
   },
   {
    "id": "endBanner",
    "type": "check",
    "text": "🔤 Write the words across the lights",
-   "default": false
+   "default": false,
+   "fold": "🎉 When someone wins or loses"
   },
   {
    "id": "endWinText",
    "type": "text",
    "label": "Words for a win: {winner}, {colour}, {score}",
-   "default": "{winner} wins!"
+   "default": "{winner} wins!",
+   "fold": "🎉 When someone wins or loses",
+   "when": [
+    {
+     "endVoice": true
+    },
+    {
+     "endBanner": true
+    }
+   ]
   },
   {
    "id": "endLoseText",
    "type": "text",
    "label": "Words for a loss",
    "default": "Everyone moved!",
-   "end": true
+   "end": true,
+   "fold": "🎉 When someone wins or loses",
+   "when": [
+    {
+     "endVoice": true
+    },
+    {
+     "endBanner": true
+    }
+   ]
   },
   {
    "id": "endMachine",
    "type": "check",
    "text": "🫧 A machine for a few seconds (bubbles, fog, snow, lights…)",
-   "default": false
+   "default": false,
+   "fold": "🎉 When someone wins or loses"
   },
   {
    "id": "endHow",
@@ -370,35 +451,69 @@
     ]
    ],
    "default": "url",
-   "end": true
+   "end": true,
+   "fold": "🎉 When someone wins or loses",
+   "when": {
+    "endMachine": true
+   }
   },
   {
    "id": "endOnUrl",
    "type": "text",
    "label": "Web address: for on",
    "default": "",
-   "placeholder": "http://192.168.1.50/relay/0?turn=on"
+   "placeholder": "http://192.168.1.50/relay/0?turn=on",
+   "fold": "🎉 When someone wins or loses",
+   "when": {
+    "endMachine": true,
+    "endHow": [
+     "url"
+    ]
+   }
   },
   {
    "id": "endOffUrl",
    "type": "text",
    "label": "Web address: for off",
    "default": "",
-   "placeholder": "http://192.168.1.50/relay/0?turn=off"
+   "placeholder": "http://192.168.1.50/relay/0?turn=off",
+   "fold": "🎉 When someone wins or loses",
+   "when": {
+    "endMachine": true,
+    "endHow": [
+     "url"
+    ]
+   }
   },
   {
    "id": "endLoseUrl",
    "type": "check",
    "text": "Web address: also when someone loses",
    "default": false,
-   "end": true
+   "end": true,
+   "fold": "🎉 When someone wins or loses",
+   "when": {
+    "endMachine": true,
+    "endHow": [
+     "url"
+    ]
+   }
   },
   {
    "id": "endHost",
    "type": "text",
    "label": "DMX by DDP / Art-Net / E1.31: the board's IP address",
    "default": "",
-   "placeholder": "192.168.1.60"
+   "placeholder": "192.168.1.60",
+   "fold": "🎉 When someone wins or loses",
+   "when": {
+    "endMachine": true,
+    "endHow": [
+     "ddp",
+     "artnet",
+     "e131"
+    ]
+   }
   },
   {
    "id": "endUniverse",
@@ -407,14 +522,29 @@
    "min": 0,
    "max": 63999,
    "default": 1,
-   "end": true
+   "end": true,
+   "fold": "🎉 When someone wins or loses",
+   "when": {
+    "endMachine": true,
+    "endHow": [
+     "artnet",
+     "e131"
+    ]
+   }
   },
   {
    "id": "endPicker",
    "type": "models",
    "for": "endModel",
    "single": true,
-   "label": "DMX through EZPlayer: the show's models (tap the machine's model)"
+   "label": "DMX through EZPlayer: the show's models (tap the machine's model)",
+   "fold": "🎉 When someone wins or loses",
+   "when": {
+    "endMachine": true,
+    "endHow": [
+     "ezp"
+    ]
+   }
   },
   {
    "id": "endModel",
@@ -422,13 +552,30 @@
    "label": "DMX through EZPlayer: the model",
    "default": "",
    "placeholder": "BubbleMachine",
-   "end": true
+   "end": true,
+   "fold": "🎉 When someone wins or loses",
+   "when": {
+    "endMachine": true,
+    "endHow": [
+     "ezp"
+    ]
+   }
   },
   {
    "id": "endWinCh",
    "type": "text",
    "label": "DMX for a win: channel=value (e.g. 1=255, 2=180, 3=220, 5=255, 9=255)",
-   "default": "1=255"
+   "default": "1=255",
+   "fold": "🎉 When someone wins or loses",
+   "when": {
+    "endMachine": true,
+    "endHow": [
+     "ezp",
+     "ddp",
+     "artnet",
+     "e131"
+    ]
+   }
   },
   {
    "id": "endWinSecs",
@@ -436,13 +583,27 @@
    "label": "Seconds for a win",
    "min": 1,
    "max": 60,
-   "default": 5
+   "default": 5,
+   "fold": "🎉 When someone wins or loses",
+   "when": {
+    "endMachine": true
+   }
   },
   {
    "id": "endLoseCh",
    "type": "text",
    "label": "DMX for a loss (empty: the machine stays off; e.g. only a red light 5=255, 6=255)",
-   "default": ""
+   "default": "",
+   "fold": "🎉 When someone wins or loses",
+   "when": {
+    "endMachine": true,
+    "endHow": [
+     "ezp",
+     "ddp",
+     "artnet",
+     "e131"
+    ]
+   }
   },
   {
    "id": "endLoseSecs",
@@ -450,7 +611,11 @@
    "label": "Seconds for a loss",
    "min": 1,
    "max": 60,
-   "default": 3
+   "default": 3,
+   "fold": "🎉 When someone wins or loses",
+   "when": {
+    "endMachine": true
+   }
   },
   {
    "id": "endGap",
@@ -460,7 +625,19 @@
    "max": 600,
    "default": 20,
    "end": true,
-   "hint": "Every other DMX channel is 0, and all go back to 0 at the end. The fun README explains each way of reaching a machine, and DMX channels."
+   "hint": "Every other DMX channel is 0, and all go back to 0 at the end. The fun README explains each way of reaching a machine, and DMX channels.",
+   "fold": "🎉 When someone wins or loses",
+   "when": {
+    "endMachine": true
+   }
   }
+ ],
+ "basic": [
+  "goColor",
+  "stopColor",
+  "rounds",
+  "sens",
+  "wayPhone",
+  "sensorUrl"
  ]
 }

@@ -194,7 +194,13 @@
    "label": "Volume (5 to 100)",
    "min": 5,
    "max": 100,
-   "default": 80
+   "default": 80,
+   "when": {
+    "endSound": [
+     "built",
+     "files"
+    ]
+   }
   },
   {
    "id": "endBus",
@@ -219,21 +225,45 @@
     ]
    ],
    "default": "immediate",
-   "end": true
+   "end": true,
+   "when": {
+    "endSound": [
+     "built",
+     "files"
+    ]
+   }
   },
   {
    "id": "endPi",
    "type": "text",
    "label": "Raspberry Pi: its IP address (add :port if not 8765)",
    "default": "",
-   "placeholder": "192.168.1.70"
+   "placeholder": "192.168.1.70",
+   "when": {
+    "endSound": [
+     "built",
+     "files"
+    ],
+    "endBus": [
+     "pi"
+    ]
+   }
   },
   {
    "id": "endPiKey",
    "type": "text",
    "label": "Raspberry Pi: its key (only if you set one)",
    "default": "",
-   "end": true
+   "end": true,
+   "when": {
+    "endSound": [
+     "built",
+     "files"
+    ],
+    "endBus": [
+     "pi"
+    ]
+   }
   },
   {
    "id": "endWinWav",
@@ -241,7 +271,12 @@
    "label": "My own sound for a winner (a WAV file on this computer)",
    "default": "",
    "placeholder": "C:\\Sounds\\win.wav",
-   "end": true
+   "end": true,
+   "when": {
+    "endSound": [
+     "files"
+    ]
+   }
   },
   {
    "id": "endVoice",
@@ -254,7 +289,10 @@
    "type": "text",
    "label": "Voice language (en, pt, es…; the computer must have that voice)",
    "default": "en",
-   "placeholder": "en"
+   "placeholder": "en",
+   "when": {
+    "endVoice": true
+   }
   },
   {
    "id": "endBanner",
@@ -267,7 +305,15 @@
    "type": "text",
    "label": "Words for a winner: {winner}, {colour}, {score} (\"2/3\": the second of three winners)",
    "default": "{winner} wins!",
-   "end": true
+   "end": true,
+   "when": [
+    {
+     "endVoice": true
+    },
+    {
+     "endBanner": true
+    }
+   ]
   },
   {
    "id": "endMachine",
@@ -302,14 +348,23 @@
     ]
    ],
    "default": "url",
-   "end": true
+   "end": true,
+   "when": {
+    "endMachine": true
+   }
   },
   {
    "id": "endOnUrl",
    "type": "text",
    "label": "Web address: for on",
    "default": "",
-   "placeholder": "http://192.168.1.50/relay/0?turn=on"
+   "placeholder": "http://192.168.1.50/relay/0?turn=on",
+   "when": {
+    "endMachine": true,
+    "endHow": [
+     "url"
+    ]
+   }
   },
   {
    "id": "endOffUrl",
@@ -317,14 +372,28 @@
    "label": "Web address: for off",
    "default": "",
    "placeholder": "http://192.168.1.50/relay/0?turn=off",
-   "end": true
+   "end": true,
+   "when": {
+    "endMachine": true,
+    "endHow": [
+     "url"
+    ]
+   }
   },
   {
    "id": "endHost",
    "type": "text",
    "label": "DMX by DDP / Art-Net / E1.31: the board's IP address",
    "default": "",
-   "placeholder": "192.168.1.60"
+   "placeholder": "192.168.1.60",
+   "when": {
+    "endMachine": true,
+    "endHow": [
+     "ddp",
+     "artnet",
+     "e131"
+    ]
+   }
   },
   {
    "id": "endUniverse",
@@ -333,14 +402,27 @@
    "min": 0,
    "max": 63999,
    "default": 1,
-   "end": true
+   "end": true,
+   "when": {
+    "endMachine": true,
+    "endHow": [
+     "artnet",
+     "e131"
+    ]
+   }
   },
   {
    "id": "endPicker",
    "type": "models",
    "for": "endModel",
    "single": true,
-   "label": "DMX through EZPlayer: the show's models (tap the machine's model)"
+   "label": "DMX through EZPlayer: the show's models (tap the machine's model)",
+   "when": {
+    "endMachine": true,
+    "endHow": [
+     "ezp"
+    ]
+   }
   },
   {
    "id": "endModel",
@@ -348,13 +430,28 @@
    "label": "DMX through EZPlayer: the model",
    "default": "",
    "placeholder": "ConfettiCannon",
-   "end": true
+   "end": true,
+   "when": {
+    "endMachine": true,
+    "endHow": [
+     "ezp"
+    ]
+   }
   },
   {
    "id": "endWinCh",
    "type": "text",
    "label": "DMX for a winner: channel=value (e.g. 1=255, 2=180, 3=220, 5=255, 9=255)",
-   "default": "1=255"
+   "default": "1=255",
+   "when": {
+    "endMachine": true,
+    "endHow": [
+     "ezp",
+     "ddp",
+     "artnet",
+     "e131"
+    ]
+   }
   },
   {
    "id": "endWinSecs",
@@ -362,7 +459,10 @@
    "label": "Seconds for a winner",
    "min": 1,
    "max": 60,
-   "default": 5
+   "default": 5,
+   "when": {
+    "endMachine": true
+   }
   },
   {
    "id": "endGap",
@@ -372,8 +472,20 @@
    "max": 600,
    "default": 20,
    "end": true,
-   "hint": "Every other DMX channel is 0, and all go back to 0 at the end. The fun README explains each way of reaching a machine, and DMX channels. With several winners in one draw, the machine runs for the first (then it rests)."
+   "hint": "Every other DMX channel is 0, and all go back to 0 at the end. The fun README explains each way of reaching a machine, and DMX channels. With several winners in one draw, the machine runs for the first (then it rests).",
+   "when": {
+    "endMachine": true
+   }
   }
  ],
- "afterBuild": "raffle/_src/host.mjs"
+ "afterBuild": "raffle/_src/host.mjs",
+ "basic": [
+  "entries",
+  "names",
+  "numFrom",
+  "numTo",
+  "perDraw",
+  "removeWinners",
+  "open"
+ ]
 }

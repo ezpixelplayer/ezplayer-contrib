@@ -1,4 +1,7 @@
-{"title": "Guestbook", "icon": "📝", "min": [8, 5], "fps": 25,
+{"title": "Guestbook",
+ "icon": "📝",
+ "min": [8, 5],
+ "fps": 25,
  "intro": "Visitors leave their name and a short note from their phone. A new note scrolls across the matrix at once, and every few minutes the book is read: its title, then the latest notes. In between the show plays. Names and notes go through a word filter, also the ones already in the book: a word added to the blocked list takes a note out. The book survives a restart. Pick the matrix, then Save.",
  "fields": [
   {"id": "title", "type": "text", "label": "The book's title, shown before reading it (empty: no title)", "default": "Our guestbook"},
@@ -13,4 +16,5 @@
   {"id": "waitSecs", "type": "number", "label": "Each phone waits before writing again (seconds)", "min": 0, "max": 3600, "default": 120},
   {"id": "keep", "type": "number", "label": "Most notes kept (the oldest go first)", "min": 10, "max": 1000, "default": 300},
   {"id": "book", "type": "number", "label": "Book number: change it to start a new, empty book (e.g. every season)", "min": 1, "max": 9999, "default": 1, "end": true}
- ]}
+ ],
+ "basic": ["title", "showNew", "everyMins", "free", "presets", "badWords", "book"]}

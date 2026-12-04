@@ -1,4 +1,4 @@
-# Decorate the tree 2.0
+# Decorate the tree 2.0
 
 *Made by Gregório Ribeiro (coristina).*
 
@@ -153,3 +153,4 @@ most 5 times a second while dragging, `hang` with `d`: a list of up to `maxDeco`
 - **Version 6:** 🔍 from a deep test of every app: a full tree restored after a restart during its party (or with fewer decorations allowed than are hung) now parties and starts again (it refused everyone for good); 🧹 Empty the tree also ends the star and tree-colour waits, and open phones drop their countdowns; a prop or group named like a built-in no longer breaks the setup.
 - **Version 7:** during the owner's 🧹 party the status no longer says "The tree is full!": it says "Party on the lights, then the tree starts again empty." (seen in a live test on a real Megatree).
 - **Version 8:** a game or use while the host panel is stopped is no longer lost: the app keeps up to 50 reports and sends them as soon as a host panel runs (as long as this app keeps running).
+- **Version 9:** simpler settings: the settings page shows the few that matter first (the rest under ⚙️ More settings), the "🎉 When someone wins or loses" block folds away and shows each detail only when it applies, and the settings that only narrowed what visitors already choose on the phone are gone (the phone offers everything; a value saved before is ignored); the frames per second are the app's own.

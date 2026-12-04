@@ -40,10 +40,11 @@
   <div><label for="colorGrid">Grid colour</label><input type="color" id="colorGrid" value="#ffffff"></div>
 </div>
 <div class="row">
-  <div><label for="fps">Frames per second (5 to 30)</label><input id="fps" type="number" min="5" max="30" step="1" value="15"></div>
+  <div style="display:none"><label for="fps">Frames per second (5 to 30)</label><input id="fps" type="number" min="5" max="30" step="1" value="15"></div>
   <div><label for="brightness">Brightness (%)</label><input id="brightness" type="number" min="10" max="100" step="5" value="100"></div>
 </div>
 
+<div style="display:none"><!-- visitors choose on the phone: always both ways and every level -->
 <h2>Players</h2>
 <div class="checks">
   <label><input type="checkbox" id="cpu" checked> Against the computer</label>
@@ -54,6 +55,7 @@
   <label><input type="checkbox" class="level" value="easy" checked> Easy</label>
   <label><input type="checkbox" class="level" value="normal" checked> Normal</label>
   <label><input type="checkbox" class="level" value="hard" checked> Hard (never loses)</label>
+</div>
 </div>
 <div class="row3">
   <div><label for="turnSecs">Seconds for a move</label><input id="turnSecs" type="number" min="10" max="120" step="5" value="30"></div>
