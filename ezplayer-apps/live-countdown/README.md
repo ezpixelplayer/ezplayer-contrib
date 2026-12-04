@@ -75,3 +75,5 @@ Without that step the page shows a plain box in their place and only the show in
 - **Version 1:** first version.
 - **Version 3:** a custom model drawn as a grid (a garage door, a panel) can now be picked as the matrix: it counts when its pixels fill at least half of its render buffer, and its frames go through that buffer so the picture follows the layout (the idea of PR #41).
 - **Version 4:** 🔍 from a deep test of every app: the owner's changes (date, label, always) apply while it counts (they waited until the countdown was idle, for days); the word filter catches a symbol inside a word (f.ck, sh-t), v for u and words cut in 3 to 5 pieces, and no longer blocks normal words that contain a blocked one (the name Dick, Scunthorpe, shitake, pussycat).
+- **Version 5:** an impossible date (31 February, month 13) is not taken: it no longer rolls over to another day.
+- **Version 6:** a game or use while the host panel is stopped is no longer lost: the app keeps up to 50 reports and sends them as soon as a host panel runs (as long as this app keeps running).

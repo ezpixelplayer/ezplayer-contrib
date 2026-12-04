@@ -22,7 +22,7 @@ const clip = (s, n) => String(s ?? '').replace(/[\u0000-\u001f]/g, '').slice(0, 
 export function statsReporter() {
     let panels = [], foundAt = 0, finding = null;
     const find = async () => {
-        if (Date.now() - foundAt < 60_000) return panels;
+        if (Date.now() - foundAt < (panels.length ? 60_000 : 15_000)) return panels;   // no panel yet: looked for again sooner
         if (!finding) finding = (async () => {
             try {
                 const r = await fetch(`${BASE}/api/ezp/apps`, { signal: within(3000) });
@@ -34,16 +34,37 @@ export function statsReporter() {
         })();
         return finding;
     };
+    // reports no running panel took (none found, or refused): kept here and sent when a panel runs, so a game played while
+    // the panel was stopped still counts (as long as this app keeps running); the oldest go past 50
+    const waiting = [];
+    let flushing = false, timer = null;
+    const post = async (name, data) => {
+        const r = await fetch(`${BASE}/api/ezp/apps/${encodeURIComponent(name)}/events`, {
+            method: 'POST', headers: { 'content-type': 'application/json' }, signal: within(3000),
+            body: JSON.stringify({ client: `app:${INSTANCE}`.slice(0, 64), data }),
+        }).catch(() => null);
+        return !!r?.ok;
+    };
+    const flush = async () => {
+        if (flushing || !waiting.length) return;
+        flushing = true;
+        try {
+            const names = await find();
+            if (names.length) while (waiting.length) {
+                const data = waiting[0];
+                let took = false;
+                for (const name of names) if (await post(name, data)) took = true;
+                if (!took) { foundAt = 0; break; }   // refused (the panel stopped): look for panels again next time
+                waiting.shift();
+            }
+        } finally { flushing = false; }
+        if (waiting.length && !timer) { timer = setTimeout(() => { timer = null; void flush(); }, 20_000); timer.unref?.(); }
+    };
     const send = (data) => {
         if (!APP || isPanel(APP)) return;
-        void (async () => {
-            for (const name of await find()) {
-                await fetch(`${BASE}/api/ezp/apps/${encodeURIComponent(name)}/events`, {
-                    method: 'POST', headers: { 'content-type': 'application/json' }, signal: within(3000),
-                    body: JSON.stringify({ client: `app:${INSTANCE}`.slice(0, 64), data: { type: 'stat', app: APP, inst: INSTANCE, at: Date.now(), ...data } }),
-                }).catch(() => undefined);
-            }
-        })();
+        waiting.push({ type: 'stat', app: APP, inst: INSTANCE, at: Date.now(), ...data });
+        if (waiting.length > 50) waiting.splice(0, waiting.length - 50);
+        void flush();
     };
     return {
         /** a game played: players [{ name, score? }] (people only), winner (a name, or ''), cpuWon, score (the game's own best number) */

@@ -58,6 +58,8 @@
   #statsOpt { margin-top: 12px; font-size: 14px; color: var(--text); }
   #statsOpt .bar { margin-top: 8px; }
   pre { margin: 6px 0 0; background: #120d1d; border: 1px solid var(--line); border-radius: 8px; padding: 8px; font-size: 11px; max-height: 180px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+  #statsWarn { margin-top: 10px; padding: 10px 12px; border: 2px solid #ff9a3c; border-radius: 10px; background: #2a1a0a; color: #ffd0a0; font-size: 14px; }
+  #statsWarn button { margin-left: 8px; }
 </style>
 </head>
 <body>
@@ -81,6 +83,7 @@
     <select id="night" aria-label="Which night"></select>
     <button class="ghost" id="csv">⬇️ Download (CSV)</button>
   </div>
+  <div id="statsWarn" hidden></div>
   <div id="stats"><p class="hint">Loading the statistics…</p></div>
   <details id="statsOpt">
     <summary>Statistics settings</summary>
@@ -160,6 +163,7 @@
       }));
       if (Date.now() - saidAt > 10000) el('note').textContent = apps.lastError ? `Player: ${apps.lastError}` : '';
       draw();
+      drawWarn(list);
     } catch (e) {
       el('note').textContent = `Could not reach the player: ${e.message}`;
     }
@@ -224,6 +228,17 @@
   }
 
   // one or more commands, one after another; the card's buttons wait meanwhile
+  // the statistics are counted by this panel's process: while it is stopped, nothing is counted (the page still opens)
+  function drawWarn(list) {
+    const mine = list.filter((i) => /host-panel$/.test(i.appId)), box = el('statsWarn');
+    if (!mine.length || mine.some(isRunning)) { box.hidden = true; return; }
+    const i = mine[0], on = i.enabled;
+    const b = mk('button', { textContent: on ? '▶ Start it' : '▶ Switch it on' });
+    b.addEventListener('click', () => run(i.name, [on ? { op: 'start', name: i.name } : { op: 'setInstance', name: i.name, patch: { enabled: true } }]));
+    box.replaceChildren(mk('b', { textContent: '⚠️ This panel is stopped: games and uses are not being counted. ' }),
+      'Start it and keep it on during the show (the games already running send what they kept as soon as it runs).', b);
+    box.hidden = false;
+  }
   async function run(name, cmds) {
     busy.add(name); draw();
     try { for (const cmd of cmds) await command(cmd); say(''); }

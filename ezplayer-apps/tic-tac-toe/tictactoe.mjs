@@ -53,14 +53,17 @@ async function loadConfig() {
     if (!settings.target) return { error: 'Not set up yet: no matrix chosen in the app settings.' };
     const t = await findTarget(settings.target);
     if (!t) return { error: `"${settings.target}" is not in the show any more; check the app settings.` };
-    let w = t.width, h = t.height;
+    // a matrix model has a grid; a custom model drawn as a grid (a garage door, a panel) has only a render buffer, and its
+    // frames go through that buffer so the picture follows the layout (as the shared player.mjs, PR #41)
+    const format = t.width ? 'grid' : t.buffer ? 'buffer' : 'grid';
+    let w = t.width ?? t.buffer?.width, h = t.height ?? t.buffer?.height;
     if (!(w >= 6 && h >= 6)) return { error: `"${settings.target}" is not a matrix (it needs at least 6 x 6 pixels).` };
     if (w * h > MAX_GRID_PIXELS) {
         const k = Math.sqrt(MAX_GRID_PIXELS / (w * h));
         w = Math.round(w * k);
         h = Math.round(h * k);
     }
-    return { settings, target: { name: t.target ?? t.model, width: w, height: h } };
+    return { settings, target: { name: t.target ?? t.model, width: w, height: h, format } };
 }
 
 async function openLease(body) {
@@ -182,7 +185,7 @@ async function main() {
                 else if (!lease) {
                     try {
                         const t = config.target;
-                        lease = await openLease({ model: t.name, format: 'grid', width: t.width, height: t.height, name: 'tic-tac-toe' });
+                        lease = await openLease({ model: t.name, format: t.format ?? 'grid', width: t.width, height: t.height, name: 'tic-tac-toe' });
                         frameFails = 0;
                         console.log(`Lease ${lease.id} on ${t.name} (${lease.width} x ${lease.height})`);
                     } catch (e) {
@@ -199,7 +202,7 @@ async function main() {
         if (!lease && config && game.phase !== 'idle' && now - leaseFailedAt > 3000) {
             try {
                 const t = config.target;
-                lease = await openLease({ model: t.name, format: 'grid', width: t.width, height: t.height, name: 'tic-tac-toe' });
+                lease = await openLease({ model: t.name, format: t.format ?? 'grid', width: t.width, height: t.height, name: 'tic-tac-toe' });
                 frameFails = 0;
                 console.log(`Lease ${lease.id} on ${t.name} opened again`);
             } catch (e) { leaseFailedAt = Date.now(); console.log(`Could not open the lease again: ${e.message}`); }

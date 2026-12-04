@@ -88,3 +88,4 @@ colour; its theme of the night starts on its own pack.
 
 - **Version 1:** first version.
 - **Version 4:** 🔍 from a deep test of every app: the CSV no longer turns a name starting with = + - @ into a spreadsheet formula; a damaged statistics document is repaired on reading (a damaged entry stopped every later count), and old nights are pruned on every event.
+- **Version 5:** the panel page warns when the panel's own process is stopped (then nothing is counted), with a button to start it; the apps now keep the reports they could not send while the panel was stopped and send them when it runs, and those count at the time they happened.

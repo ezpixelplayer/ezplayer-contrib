@@ -1,0 +1,27 @@
+<div class="panel stagePanel">
+  <div class="banner" id="banner">Connecting...</div>
+  <div class="treebox"><svg id="svg" viewBox="0 0 100 120" role="img" aria-label="The tree and its decorations: tap it to hang yours"></svg></div>
+  <div class="turn hidden" id="turn"><button type="button" id="turnL" aria-label="Turn the tree to the left">◀</button><span id="turnLabel">Front</span><button type="button" id="turnR" aria-label="Turn the tree to the right">▶</button></div>
+</div>
+<div class="panel dock" id="dock">
+  <div class="pop hidden" id="pop">
+    <div class="popTitle" id="popTitle">Tree colour</div>
+    <div class="sw" id="popCols"></div>
+    <div class="kinds hidden" id="popFx"></div>
+    <button class="btn" id="popGo" type="button">Colour it!</button>
+  </div>
+  <div class="sw" id="cols"></div>
+  <div class="trayRow">
+    <div class="tile" id="tile" role="button" aria-label="Your decoration: tap the tree, or drag this onto it"><svg id="tileSvg" viewBox="-1.25 -1.25 2.5 2.5"></svg></div>
+    <div class="shapes" id="shapes"></div>
+  </div>
+  <div class="seg" id="sizes"></div>
+  <div class="kinds" id="fxs"></div>
+  <div class="actions">
+    <button type="button" class="pill" id="treeBtn">🎄 Tree colour</button>
+    <button type="button" class="pill" id="starBtn">⭐ Star</button>
+    <button type="button" class="pill bad hidden" id="rmBtn">✕ Take it off</button>
+    <button type="button" class="pill go hidden" id="doneBtn">✔ Done</button>
+  </div>
+</div>
+<svg id="drag" class="drag hidden" viewBox="-1.25 -1.25 2.5 2.5" aria-hidden="true"></svg>
