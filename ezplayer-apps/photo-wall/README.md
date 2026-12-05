@@ -73,3 +73,4 @@ its commands in "wall-cmd".
 
 - **Version 1:** the first version.
 - **Version 2:** the QR code printed from the settings page opens the address typed under "The QR code" (it always took this player's own visitors' page); in "round the edge" a photo size typed bigger than the matrix allows is made smaller, so the photos and the picture in the middle always show (it stayed black).
+- **Version 3:** 📽️ a projector or a screen: the new setting "How the matrix is seen" (Auto, LED lights, a projector or a screen). When EZPlayer's Virtual Matrix (EZPlayer 0.7 and later: Settings, Virtual Matrix) shows the matrix as a picture, on a projector or a TV over HDMI, a window for LED panel software or a browser, Auto sees it by itself; the app then draws with more pixels and with smooth letters instead of the square blocks that suit LEDs.

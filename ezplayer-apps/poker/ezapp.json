@@ -1,0 +1,22 @@
+{
+    "id": "poker",
+    "name": "Poker",
+    "version": "1",
+    "description": "Texas Hold'em with chips only (no money, nothing of value) on a matrix of the show: 2 to 8 players, two cards on each phone with fold, check, call and raise, the shared cards and the pot big on the lights; the computer takes the empty seats",
+    "icon": "♠️",
+    "runtime": "node",
+    "start": [
+        "main.mjs"
+    ],
+    "page": "page/",
+    "config": "config/",
+    "platforms": [
+        "win32",
+        "darwin",
+        "linux"
+    ],
+    "events": {
+        "perMinute": 600,
+        "perClientPerSecond": 3
+    }
+}

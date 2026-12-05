@@ -1,0 +1,18 @@
+  .rowx { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .hint { color: var(--dim); font-size: 13px; margin: 0; text-align: center; }
+  .chipRow { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .chip { width: 58px; height: 58px; border-radius: 50%; border: 4px dashed rgba(255,255,255,.85); font: 900 17px/1 system-ui, sans-serif; color: #fff; cursor: pointer; text-shadow: 0 1px 2px #000; }
+  .chip:disabled { opacity: .3; cursor: default; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .acts { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 8px; }
+  .acts button { min-height: 52px; border-radius: 12px; border: 0; font: 800 17px/1 system-ui, sans-serif; cursor: pointer; background: var(--raise); color: var(--text); border: 2px solid var(--line); }
+  .acts button.hit { background: #1f7a3a; } .acts button.stand { background: #a02828; } .acts button.double { background: #b07a00; }
+  .acts button:disabled { opacity: .3; cursor: default; }
+  .hand { border: 2px solid transparent; border-radius: 14px; padding: 8px 4px; display: flex; flex-direction: column; gap: 6px; align-items: center; }
+  .hand.cur { border-color: var(--accent); }
+  .hand .tot { font-weight: 800; } .hand .res { font-weight: 900; font-size: 18px; }
+  .res.win, .res.bj, .res.bonus { color: #5dff7a; } .res.lose, .res.bust { color: #ff6b6b; } .res.push, .res.sur { color: #ddd; }
+  #others { display: flex; flex-direction: column; gap: 4px; font-size: 14px; max-height: 260px; overflow: auto; }
+  #others div { display: flex; justify-content: space-between; gap: 8px; padding: 3px 6px; border-radius: 8px; background: var(--raise); }
+  #others div.me { outline: 2px solid var(--accent); }
+  #dealer .pcs, #hands .pcs { --cw: 52px; }

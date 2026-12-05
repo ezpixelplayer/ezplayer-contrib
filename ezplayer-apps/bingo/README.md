@@ -69,3 +69,4 @@ EZPlayer, with the settings page's buttons and the show input), `ending.mjs` and
 
 - **Version 1:** the first version.
 - **Version 2:** the cards are the same on every phone: they were shuffled with a random sort, which Safari (iPhones), Chrome and Node do each in their own way, so an iPhone could show a card that was not the one the app checked. Now a shuffle that takes the random numbers in a fixed order, the same everywhere (and in ShowPlay). Cards of a game started with version 1 change.
+- **Version 3:** 📽️ a projector or a screen: the new setting "How the matrix is seen" (Auto, LED lights, a projector or a screen). When EZPlayer's Virtual Matrix (EZPlayer 0.7 and later: Settings, Virtual Matrix) shows the matrix as a picture, on a projector or a TV over HDMI, a window for LED panel software or a browser, Auto sees it by itself; the app then draws with more pixels and with smooth letters instead of the square blocks that suit LEDs.

@@ -5,6 +5,7 @@
  "intro": "Visitors read a QR code (print it below) and take a photo on their phone; it joins a wall of everyone's photos sliding across the matrix, looping through all of them and growing as more come in. A new photo is shown big for a few seconds first. The photos are kept until the day you set (e.g. the end of Christmas) or until you delete them, and you can approve each one first. Pick the matrix, then Save.",
  "afterBuild": "photo-wall/_src/host.mjs",
  "fields": [
+  {"id": "display", "type": "select", "label": "📽️ How the matrix is seen", "options": [["auto", "Auto: a projector or screen when EZPlayer's Virtual Matrix shows it, else LED lights"], ["lights", "LED lights"], ["screen", "A projector or a screen (TV, monitor, LED panel software)"]], "default": "auto", "end": true, "hint": "To show it on a projector or a TV: in EZPlayer open Settings, Virtual Matrix, Add output, pick this matrix, Show: Full screen on the projector's display (HDMI), and Smooth for a wall. On a projector or a screen the app draws with more pixels and smooth letters instead of the square blocks that suit LEDs. Taken at the next game."},
   {"id": "approve", "type": "check", "text": "✅ Approve each photo before it goes on the wall (below, under The photos)", "default": false},
   {"id": "layout", "type": "select", "label": "🧩 Layout", "options": [["slide", "⬅️ A grid of photos sliding"], ["rows", "↔️ Rows going opposite ways"], ["spotlight", "🔦 A big photo (changing) and the others beside it"], ["frame", "🖼️ Photos going round the edge, the season's picture in the middle"]], "default": "slide"},
   {"id": "spotSecs", "type": "number", "label": "Seconds each big photo stays", "min": 2, "max": 60, "default": 5, "when": {"layout": ["spotlight"]}},
@@ -43,4 +44,4 @@
   {"section": "📸 The photos"},
   {"id": "photos", "type": "host", "label": "The photos on the wall"}
  ],
- "basic": ["approve", "layout", "tile", "wallFrame", "centre", "tileFrame", "dir", "speed", "keepUntil", "qrUrl", "photos"]}
+ "basic": ["approve", "layout", "tile", "wallFrame", "centre", "tileFrame", "dir", "speed", "keepUntil", "qrUrl", "photos", "display"]}

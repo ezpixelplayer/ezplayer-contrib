@@ -16,6 +16,8 @@
  * (the tests) nothing is started.
  */
 
+import { gridMax } from './screen.mjs';
+
 const MAX_GRID_PIXELS = 40000;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const within = (ms) => AbortSignal.timeout(ms);
@@ -51,8 +53,9 @@ export class MatrixLights {
             this.format = t.width ? 'grid' : t.buffer ? 'buffer' : 'grid';
             let w = t.width ?? t.buffer?.width, h = t.height ?? t.buffer?.height;
             if (!(w >= mw && h >= mh)) return this.setProblem('problem', `"${m}" is too small (it needs at least ${mw} x ${mh} pixels).`);
-            if (w * h > MAX_GRID_PIXELS) {
-                const k = Math.sqrt(MAX_GRID_PIXELS / (w * h));
+            const gmax = gridMax(m, MAX_GRID_PIXELS);   // more pixels on a projector or a screen (screen.mjs)
+            if (w * h > gmax) {
+                const k = Math.sqrt(gmax / (w * h));
                 w = Math.max(mw, Math.round(w * k)); h = Math.max(mh, Math.round(h * k));
             }
             this.gw = w; this.gh = h; this.hk.size(w, h);

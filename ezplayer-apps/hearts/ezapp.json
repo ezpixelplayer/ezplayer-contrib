@@ -1,0 +1,13 @@
+{
+    "id": "hearts",
+    "name": "Hearts",
+    "version": "1",
+    "description": "Hearts (Copas) on a matrix of the show: four players each for themselves, passing 3 cards, each hand on its own phone, the trick and whose turn it is on the lights; shooting the moon; the computer takes the empty seats",
+    "icon": "♥️",
+    "runtime": "node",
+    "start": ["main.mjs"],
+    "page": "page/",
+    "config": "config/",
+    "platforms": ["win32", "darwin", "linux"],
+    "events": { "perMinute": 600, "perClientPerSecond": 3 }
+}

@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0d0a16">
+<title>Memory</title>
+<style>
+  :root { color-scheme: dark; --bg: #0d0a16; --panel: #1a1428; --raise: #261d3a; --line: #3a2d52; --text: #fff; --dim: #bfb3d4; --accent: #ffc83c; --c1: #ff2a2a; --c2: #2a7bff; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--text); font: 16px/1.4 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+  body { display: flex; flex-direction: column; align-items: center; padding: 12px 14px 24px; gap: 12px; min-height: 100dvh; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+  h1 { margin: 4px 0 0; font-size: 24px; text-align: center; }
+  .panel { width: 100%; max-width: 420px; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+  label { color: var(--dim); font-size: 14px; }
+  input[type=text] { width: 100%; font: inherit; font-size: 18px; color: var(--text); background: var(--raise); border: 1px solid var(--line); border-radius: 12px; padding: 12px; user-select: text; -webkit-user-select: text; }
+  .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
+  .seg button, .grid button { min-height: 48px; border-radius: 12px; border: 2px solid var(--line); background: var(--raise); color: var(--text); font: 700 15px/1.2 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; cursor: pointer; }
+  .seg button[aria-pressed="true"] { border-color: var(--accent); background: #3a2f12; }
+  .btn { min-height: 54px; border-radius: 14px; border: 0; background: var(--accent); color: #1a1200; font: 800 18px/1 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; cursor: pointer; width: 100%; }
+  .btn.ghost { background: var(--raise); color: var(--text); border: 1px solid var(--line); min-height: 44px; font-size: 15px; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  #msg { text-align: center; font-weight: 700; font-size: 18px; min-height: 26px; max-width: 420px; }
+  #note { text-align: center; color: #ff9a9a; min-height: 20px; font-size: 15px; max-width: 420px; }
+  #timer { text-align: center; color: var(--dim); font-size: 14px; min-height: 18px; }
+  .players { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; }
+  .players span { flex: 1; text-align: center; padding: 6px; border-radius: 10px; border: 2px solid transparent; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .players span.turn { border-color: var(--accent); }
+  .big { text-align: center; font: 900 34px/1.1 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+  .hidden { display: none !important; }
+  .who { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+  .who span { padding: 5px 9px; border-radius: 10px; background: var(--raise); border: 2px solid transparent; font-weight: 700; font-size: 14px; }
+  .who span.turn { border-color: currentColor; box-shadow: 0 0 10px currentColor; }
+  .grid { display: grid; gap: 5px; width: 100%; }
+  .grid button { min-width: 0; aspect-ratio: 1; border-radius: 9px; border: 2px solid var(--line); background: repeating-linear-gradient(45deg, var(--back1, #8a0012) 0 5px, var(--back2, #fff) 5px 7px); font-size: clamp(16px, 6vw, 30px); padding: 0; cursor: pointer; color: #fff; }
+  .grid button.up { background: #2a2a3a; border-color: #fff; }
+  .grid button.done { background: #15151f; opacity: .75; }
+  .grid button.pair { animation: pop .5s 2; }
+  .grid.off button { cursor: default; }
+  @keyframes pop { 50% { transform: scale(1.12); } }
+
+</style>
+</head>
+<body>
+<h1>🧠 Memory</h1>
+<div class="panel" id="namePanel">
+  <label for="name">Your name</label>
+  <input type="text" id="name" maxlength="16" placeholder="Your name" autocomplete="off">
+</div>
+<div class="panel" id="setup">
+  <div id="teamBox" class="hidden"><label>Your team</label><div class="seg" id="teamSeg"></div></div>
+  <button class="btn" id="go" disabled>Open a game (friends join)</button>
+  <button class="btn ghost" id="solo" disabled>Play alone</button>
+  <button class="btn hidden" id="join">Join the game</button>
+</div>
+<div class="panel hidden" id="lobby">
+  <div class="who" id="lobbyWho"></div>
+  <button class="btn" id="start">Start now</button>
+</div>
+<div class="panel hidden" id="play">
+  <div class="who" id="scores"></div>
+  <div class="grid" id="grid"></div>
+</div>
+<button class="btn ghost hidden" id="quit" type="button">Leave the game</button>
+
+<div id="timer"></div>
+<div id="msg">Connecting...</div>
+<div id="note"></div>
+<script>
+  const el = (id) => document.getElementById(id);
+  let app = null, status = { phase: 'idle', players: [] }, skew = 0, lastNoteText = '', lastNoteAt = 0;
+  try { el('name').value = localStorage.getItem('spName') || ''; } catch (e) {}
+  el('name').addEventListener('input', () => { try { localStorage.setItem('spName', el('name').value); } catch (e) {} });
+  const myName = () => el('name').value.trim();
+  const me = () => (app && (status.players || []).find((p) => p.id === app.clientId)) || null;
+  const meIndex = () => (app ? (status.players || []).findIndex((p) => p.id === app.clientId) : -1);
+  const nowMs = () => Date.now() + skew;
+  const say = (t) => { el('msg').textContent = t; };
+  const send = (o) => (app ? app.send(o).catch((e) => { el('note').textContent = 'Could not send: ' + e.message; lastNoteAt = Date.now(); }) : Promise.resolve());
+  function seg(box, list, cur, set) {
+    box.replaceChildren(...list.map(([v, t]) => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-pressed', String(v === cur));
+      b.addEventListener('click', () => { set(v); render(); }); return b;
+    }));
+  }
+  const secsLeft = (at) => Math.max(0, Math.ceil((at - nowMs()) / 1000));
+  let draw = () => {}, tickGame = () => '', onStatus = () => {};
+  const COL = (k) => '#' + ((status.colours || [])[k % 8] || 'ffffff');
+  const choice = { team: -1 };
+  let pend = null;
+  const mySeat = () => (app ? (status.seats || []).findIndex((s) => s.id && s.id === app.clientId) : -1);
+  const myTurn = () => { const i = mySeat(); return !pend && i >= 0 && status.phase === 'playing' && status.turn === i && (status.up || []).length < 2 && status.matched === undefined; };
+  const colourOf = (seat) => { const s = (status.seats || [])[seat]; return s ? COL(status.teams ? s.team : seat) : '#fff'; };
+  el('grid').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b || !myTurn()) return;
+    const k = +b.dataset.k;
+    if ((status.faces || '')[k] !== '.') return;
+    pend = { n: status.n, at: Date.now() };
+    send({ type: 'pick', tile: k, game: status.game, n: status.n });
+    render();
+  });
+  el('go').addEventListener('click', () => { el('go').disabled = true; send({ type: 'new', name: myName(), team: choice.team }); say('Opening…'); setTimeout(render, 1500); });
+  el('solo').addEventListener('click', () => { el('solo').disabled = true; send({ type: 'new', name: myName(), solo: true }); say('Dealing…'); setTimeout(render, 1500); });
+  el('join').addEventListener('click', () => { send({ type: 'join', name: myName(), team: choice.team }); say('Joining…'); });
+  el('start').addEventListener('click', () => send({ type: 'start' }));
+  el('quit').addEventListener('click', () => { if (confirm('Leave the game?')) send({ type: 'quit' }); });
+  const settle = (s) => { if (!pend) return; const refused = app && s.notices && s.notices[app.clientId]; if (refused || s.n !== pend.n || s.phase !== 'playing' || Date.now() - pend.at > 4000) pend = null; };
+  let cheered = 0;
+  onStatus = (o, s) => {
+    settle(s);
+    if (o.turn !== s.turn && myTurn()) { try { navigator.vibrate && navigator.vibrate(80); } catch (e) {} }
+    const i = mySeat();
+    if (s.phase === 'finished' && i >= 0 && cheered !== s.game) {
+      const me = (s.seats || [])[i] || {}, won = (s.winners || []).includes(s.teams ? (s.teamNames || [])[me.team] : me.name);
+      if (won) { cheered = s.game; try { navigator.vibrate && navigator.vibrate([120, 80, 120, 80, 300]); } catch (e) {} }
+    }
+  };
+  const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  draw = () => {
+    if (status.back) { document.documentElement.style.setProperty('--back1', '#' + status.back[0]); document.documentElement.style.setProperty('--back2', '#' + status.back[1]); }
+    const s = status, i = mySeat(), ph = s.phase, seats = s.seats || [];
+    const busy = ph === 'lobby' || ph === 'playing';
+    const teams = ph === 'lobby' || ph === 'playing' ? (s.teams || s.setTeams || 0) : s.setTeams || 0;
+    el('teamBox').classList.toggle('hidden', !teams || (i >= 0 && ph === 'playing'));
+    if (teams) seg(el('teamSeg'), [[-1, '🎲 Any']].concat((s.teamNames && s.teamNames.length ? s.teamNames : ['Red', 'Blue', 'Green', 'Yellow'].slice(0, teams)).map((n, k) => [k, n])), choice.team, (v) => {
+      choice.team = v; if (i >= 0 && ph === 'lobby') send({ type: 'join', name: myName(), team: v });
+    });
+    el('setup').classList.toggle('hidden', i >= 0 && ph === 'playing');
+    el('go').classList.toggle('hidden', busy); el('solo').classList.toggle('hidden', busy || !!teams);
+    el('go').disabled = el('solo').disabled = !app || ph === 'unconfigured';
+    el('join').classList.toggle('hidden', !(busy && i < 0));
+    el('join').textContent = ph === 'playing' ? 'Join the game (you play from the next turn)' : 'Join the game';
+    // the lobby
+    el('lobby').classList.toggle('hidden', !(ph === 'lobby' && i >= 0));
+    el('lobbyWho').innerHTML = seats.map((p, k) => '<span style="color:' + (teams ? COL(p.team) : COL(k)) + '">' + esc(p.name) + (teams ? ' · ' + esc((s.teamNames || [])[p.team] || '') : '') + '</span>').join('');
+    el('start').classList.toggle('hidden', i !== 0);
+    // the game
+    const playing = ph === 'playing' || ph === 'finished';
+    el('play').classList.toggle('hidden', !playing);
+    if (playing) {
+      const sc = s.scores || [], curTeam = (seats[s.turn] || {}).team;
+      el('scores').innerHTML = s.teams ? sc.map((x) => '<span class="' + (ph === 'playing' && x.team === curTeam ? 'turn' : '') + '" style="color:' + COL(x.team) + '">' + esc(x.name) + ' · ' + x.score + '</span>').join('')
+        : seats.map((p, k) => '<span class="' + (ph === 'playing' && k === s.turn ? 'turn' : '') + '" style="color:' + COL(k) + '">' + (p.away ? '💤 ' : '') + esc(p.name) + ' · ' + p.score + '</span>').join('');
+      const faces = s.faces || '', owners = s.owners || '', up = s.up || [], pics = s.pics || [];
+      const g = el('grid');
+      g.style.gridTemplateColumns = 'repeat(' + (s.cols || 6) + ', minmax(0, 1fr))';
+      if (g.children.length !== faces.length) g.replaceChildren(...[...faces].map((_, k) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.k = k; return b; }));
+      const mine = myTurn();
+      g.classList.toggle('off', !mine);
+      [...g.children].forEach((b, k) => {
+        const f = faces[k], o = owners[k];
+        const open = f !== '.';
+        b.textContent = open ? pics[parseInt(f, 36)] || '?' : '';
+        b.className = (open ? (o !== '.' && !up.includes(k) ? 'done' : 'up') : '') + (up.includes(k) && s.matched ? ' pair' : '');
+        b.style.borderColor = o !== '.' ? colourOf(parseInt(o, 36)) : '';
+        b.setAttribute('aria-label', open ? 'Card ' + (k + 1) + ': ' + b.textContent : 'Card ' + (k + 1) + ', face down');
+      });
+    }
+    el('quit').classList.toggle('hidden', !(i >= 0 && busy));
+    // the words
+    let t = s.message || '';
+    if (ph === 'lobby' && i >= 0) t = i === 0 ? 'Friends can join from their phones. Start when you are ready.' : 'Waiting for ' + ((seats[0] || {}).name || 'the host') + ' to start…';
+    if (ph === 'playing' && i >= 0) {
+      const cur = seats[s.turn] || {};
+      t = s.matched === true ? (s.turn === i ? '🎉 A pair! Go again.' : '🎉 ' + cur.name + ' found a pair!') : s.matched === false ? 'Not a pair…' : myTurn() ? ((s.up || []).length ? 'Now the second card!' : 'Your turn! Tap a card on your phone.') : 'Watch the lights: ' + (cur.name || '…') + '\'s turn.';
+    }
+    if (ph === 'finished' && i >= 0) {
+      const me = seats[i] || {}, won = (s.winners || []).includes(s.teams ? (s.teamNames || [])[me.team] : me.name);
+      t = (won ? '🏆 ' : '🏁 ') + (s.message || '');
+    }
+    say(t);
+  };
+  tickGame = () => status.phase === 'playing' && myTurn() && status.turnEndsAt ? secsLeft(status.turnEndsAt) + ' s left for your turn'
+    : status.phase === 'lobby' && status.lobbyEndsAt ? 'The game starts in ' + secsLeft(status.lobbyEndsAt) + ' s' : status.phase === 'playing' ? (status.turns || 0) + ' turns' : '';
+
+  function render() {
+    draw();
+    el('timer').textContent = tickGame() || '';
+    const n = app && status.notices && status.notices[app.clientId];
+    if (n && n !== lastNoteText) { lastNoteText = n; lastNoteAt = Date.now(); el('note').textContent = n; }
+    if (!n) lastNoteText = '';
+    if (Date.now() - lastNoteAt > 5000) el('note').textContent = '';
+  }
+  function init() {
+    app = EZApp.connect();
+    app.onStatus((s, snap) => {
+      if (!s) return;
+      if (snap && typeof snap.at === 'number') skew = snap.at - Date.now();
+      const old = status; status = s; onStatus(old, s);
+      render();
+    });
+    app.ready.then(render).catch((e) => say('Could not reach the player: ' + e.message));
+    setInterval(() => { el('timer').textContent = tickGame() || ''; }, 250);
+    render();
+  }
+  // The player serves the SDK next to every app page, on the LAN and through the cloud.
+  const sdk = document.createElement('script');
+  sdk.src = '_sdk.js';
+  sdk.onload = init;
+  sdk.onerror = () => say('Could not load the app SDK.');
+  document.head.appendChild(sdk);
+</script>
+</body>
+</html>

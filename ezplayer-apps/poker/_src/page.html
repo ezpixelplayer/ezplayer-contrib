@@ -1,0 +1,35 @@
+<div class="panel" id="setup">
+  <label>Players at the table (the computer sits in the free seats)</label>
+  <div class="seg" id="seatsN"></div>
+  <div class="seg" id="modes"></div>
+  <button class="btn" id="go" disabled>🃏 New game</button>
+</div>
+<button class="btn hidden" id="join">🙋 Sit down at the table</button>
+<button class="btn hidden" id="start">▶️ Start now</button>
+<div class="panel hidden" id="seats"></div>
+<div class="panel hidden" id="tableP">
+  <label id="tableLabel">The shared cards</label>
+  <div class="felt"><div class="cards" id="tableCards"></div></div>
+  <div class="chipline" id="pot"></div>
+  <div class="news" id="news"></div>
+</div>
+<div class="panel hidden" id="shownP">
+  <label>The cards shown</label>
+  <div class="shown" id="shown"></div>
+</div>
+<div class="panel hidden" id="handP">
+  <label id="handLabel">Your cards</label>
+  <div class="cards" id="hand"></div>
+  <div class="chipline" id="mine"></div>
+  <div class="acts hidden" id="acts">
+    <button class="btn ghost" type="button" id="fold">Fold</button>
+    <button class="btn" type="button" id="call">Check</button>
+  </div>
+  <div class="raise hidden" id="raiseBox">
+    <div class="quick" id="quick"></div>
+    <input type="range" id="raiseTo" step="1">
+    <button class="btn" type="button" id="raise">Raise to 40</button>
+  </div>
+</div>
+<details class="panel"><summary>How to play (chips only, just for fun)</summary><div class="rules">Everyone gets <b>two cards</b> only they can see, on their phone. Five <b>shared cards</b> come on the lights: three (the flop), one (the turn), one more (the river). Make the best hand of five from your two and the five shared. Before each new card, players in turn <b>fold</b> (give up the hand), <b>check</b> (wait, when nobody has raised), <b>call</b> (put in as many chips as the others) or <b>raise</b> (put in more). Two players put in the <b>blinds</b> before the cards, to start the pot. The best hand at the end wins the chips in the pot, or the last player who did not fold. Hands from the best: royal flush, straight flush, four of a kind, full house, flush, straight, three of a kind, two pair, a pair, the highest card. The chips are only points: no money, nothing to win but the fun.</div></details>
+<button class="btn ghost hidden" id="quit">Leave the game</button>

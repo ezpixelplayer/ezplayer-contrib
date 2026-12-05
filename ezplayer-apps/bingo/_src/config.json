@@ -5,6 +5,7 @@
  "intro": "Bingo for hundreds of guests: open a game below, the guests read the QR code and join from their phone with their name, and each gets a card that marks itself. The numbers are drawn on the matrix (by themselves every few seconds, or each time you tap Draw a number) and said out loud. First a LINE wins, then BINGO; the winners go on the lights with a party. Pick the matrix, then Save.",
  "afterBuild": "bingo/_src/host.mjs",
  "fields": [
+  {"id": "display", "type": "select", "label": "📽️ How the matrix is seen", "options": [["auto", "Auto: a projector or screen when EZPlayer's Virtual Matrix shows it, else LED lights"], ["lights", "LED lights"], ["screen", "A projector or a screen (TV, monitor, LED panel software)"]], "default": "auto", "end": true, "hint": "To show it on a projector or a TV: in EZPlayer open Settings, Virtual Matrix, Add output, pick this matrix, Show: Full screen on the projector's display (HDMI), and Smooth for a wall. On a projector or a screen the app draws with more pixels and smooth letters instead of the square blocks that suit LEDs. Taken at the next game."},
   {"id":"title","type":"text","label":"The game's title, on the phones (empty: Christmas bingo)","default":""},
   {"id":"format","type":"select","label":"🎱 The game","options":[["b90","90 balls: cards of 3 x 9, 15 numbers (Portugal, the UK)"],["b75","75 balls: cards of 5 x 5, B-I-N-G-O, the centre free (the USA)"],["b30","Quick bingo, 30 balls: cards of 3 x 3, 9 numbers"],["custom","Custom: the balls and the card below"]],"default":"b90"},
   {"id":"customBalls","type":"number","label":"Custom: balls (numbers 1 to …)","min":4,"max":99,"default":50,"when":{"format":["custom"]}},
@@ -54,4 +55,4 @@
   {"section":"🎮 The game"},
   {"id":"game","type":"host","label":"The game"}
  ],
- "basic": ["format","drawMode","drawSecs","prizes","callVoice","voices","callText","qrUrl","game"]}
+ "basic": ["format","drawMode","drawSecs","prizes","callVoice","voices","callText","qrUrl","game", "display"]}

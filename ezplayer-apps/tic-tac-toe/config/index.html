@@ -42,6 +42,8 @@
 <div class="row">
   <div style="display:none"><label for="fps">Frames per second (5 to 30)</label><input id="fps" type="number" min="5" max="30" step="1" value="15"></div>
   <div><label for="brightness">Brightness (%)</label><input id="brightness" type="number" min="10" max="100" step="5" value="100"></div>
+  <div><label for="display">📽️ How the matrix is seen</label><select id="display"><option value="auto">Auto: a projector or screen when EZPlayer's Virtual Matrix shows it, else LED lights</option><option value="lights">LED lights</option><option value="screen">A projector or a screen (TV, monitor, LED panel software)</option></select>
+    <p class="hint">To show it on a projector or a TV: in EZPlayer open Settings, Virtual Matrix, Add output, pick this matrix, Show: Full screen on the projector's display (HDMI), and Smooth for a wall. On a projector or a screen the app draws with more pixels and smooth letters instead of the square blocks that suit LEDs. Taken at the next game.</p></div>
 </div>
 
 <div style="display:none"><!-- visitors choose on the phone: always both ways and every level -->
@@ -135,6 +137,7 @@
   }
 
   function fill(s) {
+    if (['auto', 'lights', 'screen'].includes(s.display)) el('display').value = s.display;
     for (const k of ['colorX', 'colorO', 'colorGrid']) if (typeof s[k] === 'string') el(k).value = '#' + s[k];
     for (const k of ['fps', 'brightness', 'turnSecs', 'waitSecs', 'partySecs']) if (typeof s[k] === 'number') el(k).value = s[k];
     // cpu, friend and levels are retired (visitors choose on the phone): their hidden boxes keep the defaults, all ticked
@@ -144,6 +147,7 @@
     const num = (id, lo, hi) => { const v = Math.round(Math.min(hi, Math.max(lo, Number(el(id).value) || lo))); el(id).value = v; return v; };
     return {
       target: el('target').value,
+      display: el('display').value,
       colorX: el('colorX').value.slice(1), colorO: el('colorO').value.slice(1), colorGrid: el('colorGrid').value.slice(1),
       fps: num('fps', 5, 30), brightness: num('brightness', 10, 100),
       cpu: el('cpu').checked, friend: el('friend').checked,
