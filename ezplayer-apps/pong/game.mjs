@@ -68,6 +68,7 @@ export class Game {
     half() { return Math.max(this.L().half, 1.5 / Math.max(3, this.acrossPx())); }   // at least 3 pixels in all
 
     handle(client, d, now) {
+        if (client === 'cpu') return 'Please reload the page.';   // 'cpu' marks the computer player; no phone may use it
         const me = this.players.findIndex((p) => p.id === client);
         if (d.type === 'new') {
             if (this.phase === 'waiting' || this.phase === 'playing') return 'A game is already on. Wait for it to end.';
@@ -115,6 +116,15 @@ export class Game {
         this.vel = [dir * sp * Math.cos(a), sp * Math.sin(a)];
         this.serveAt = now + this.L().serve;
         this.rallyAt = this.serveAt;
+    }
+
+    /** how bright the game still is on the lights, 0 to 1 (player.mjs gives the lights back to the show at 0, and the phones
+     * still show the result until the end): a player who left or nobody playing gives the lights back at once; a win shows its party and fades out in its last second. */
+    lights(now) {
+        if (this.phase !== 'over') return 1;
+        if (!this.winner) return 0;
+        const end = this.until;
+        return Math.max(0, Math.min(1, (end - now) / 1000));
     }
 
     finish(winner, reason, now) { this.phase = 'over'; this.winner = winner; this.reason = reason; this.until = now + this.s.partySecs * 1000; }

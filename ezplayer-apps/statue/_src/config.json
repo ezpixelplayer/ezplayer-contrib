@@ -40,6 +40,12 @@
    "section": "Ways to play"
   },
   {
+   "id": "wayBody",
+   "type": "check",
+   "text": "🧍 The body sensor sees who moves (up to 3 people, no phone needed)",
+   "default": true
+  },
+  {
    "id": "wayPhone",
    "type": "check",
    "text": "📱 The phone in each player's hand feels who moves (up to 8 players; needs the page in https)",

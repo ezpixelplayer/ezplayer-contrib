@@ -93,6 +93,15 @@ export class Game {
         return '';
     }
 
+    /** how bright the game still is on the lights, 0 to 1 (player.mjs gives the lights back to the show at 0, and the phones
+     * still show the result until the end): a game stopped gives the lights back at once; a loss shows the right colour 3 s and fades out; all the rounds won shows the party and fades out in its last second. */
+    lights(now) {
+        if (this.phase !== 'finished') return 1;
+        if (!this.won && /stopped/i.test(this.reason)) return 0;
+        const end = this.won ? this.until : Math.min(this.until, this.finishedAt + 4000);
+        return Math.max(0, Math.min(1, (end - now) / 1000));
+    }
+
     finish(reason, now, won = false) {
         this.phase = 'finished'; this.reason = reason; this.won = won; this.finishedAt = now;
         this.until = now + this.s.partySecs * 1000;

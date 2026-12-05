@@ -160,13 +160,15 @@
    "default": false
   },
   {
-   "section": "🎉 At zero"
+   "section": "🎉 At zero",
+   "fold": "🎉 At zero"
   },
   {
    "id": "endWin",
    "type": "check",
    "text": "🎉 Sound, words and machine at zero",
-   "default": true
+   "default": true,
+   "fold": "🎉 At zero"
   },
   {
    "id": "endSound",
@@ -186,7 +188,8 @@
      "My own WAV file"
     ]
    ],
-   "default": "built"
+   "default": "built",
+   "fold": "🎉 At zero"
   },
   {
    "id": "endVolume",
@@ -200,7 +203,8 @@
      "built",
      "files"
     ]
-   }
+   },
+   "fold": "🎉 At zero"
   },
   {
    "id": "endBus",
@@ -231,7 +235,8 @@
      "built",
      "files"
     ]
-   }
+   },
+   "fold": "🎉 At zero"
   },
   {
    "id": "endPi",
@@ -247,7 +252,8 @@
     "endBus": [
      "pi"
     ]
-   }
+   },
+   "fold": "🎉 At zero"
   },
   {
    "id": "endPiKey",
@@ -263,7 +269,8 @@
     "endBus": [
      "pi"
     ]
-   }
+   },
+   "fold": "🎉 At zero"
   },
   {
    "id": "endWinWav",
@@ -276,13 +283,15 @@
     "endSound": [
      "files"
     ]
-   }
+   },
+   "fold": "🎉 At zero"
   },
   {
    "id": "endVoice",
    "type": "check",
    "text": "🗣️ Say the words out loud (the computer's own voice, after the sound)",
-   "default": false
+   "default": false,
+   "fold": "🎉 At zero"
   },
   {
    "id": "endVoiceLang",
@@ -292,13 +301,15 @@
    "placeholder": "en",
    "when": {
     "endVoice": true
-   }
+   },
+   "fold": "🎉 At zero"
   },
   {
    "id": "endBanner",
    "type": "check",
    "text": "🔤 Also write the words across the lights once, over the celebration",
-   "default": false
+   "default": false,
+   "fold": "🎉 At zero"
   },
   {
    "id": "endWinText",
@@ -313,13 +324,15 @@
     {
      "endBanner": true
     }
-   ]
+   ],
+   "fold": "🎉 At zero"
   },
   {
    "id": "endMachine",
    "type": "check",
    "text": "🫧 A machine for a few seconds (confetti, fog, bubbles, lights…)",
-   "default": false
+   "default": false,
+   "fold": "🎉 At zero"
   },
   {
    "id": "endHow",
@@ -351,7 +364,8 @@
    "end": true,
    "when": {
     "endMachine": true
-   }
+   },
+   "fold": "🎉 At zero"
   },
   {
    "id": "endOnUrl",
@@ -364,7 +378,8 @@
     "endHow": [
      "url"
     ]
-   }
+   },
+   "fold": "🎉 At zero"
   },
   {
    "id": "endOffUrl",
@@ -378,7 +393,8 @@
     "endHow": [
      "url"
     ]
-   }
+   },
+   "fold": "🎉 At zero"
   },
   {
    "id": "endHost",
@@ -393,7 +409,8 @@
      "artnet",
      "e131"
     ]
-   }
+   },
+   "fold": "🎉 At zero"
   },
   {
    "id": "endUniverse",
@@ -409,7 +426,8 @@
      "artnet",
      "e131"
     ]
-   }
+   },
+   "fold": "🎉 At zero"
   },
   {
    "id": "endPicker",
@@ -422,7 +440,8 @@
     "endHow": [
      "ezp"
     ]
-   }
+   },
+   "fold": "🎉 At zero"
   },
   {
    "id": "endModel",
@@ -436,7 +455,8 @@
     "endHow": [
      "ezp"
     ]
-   }
+   },
+   "fold": "🎉 At zero"
   },
   {
    "id": "endWinCh",
@@ -451,7 +471,8 @@
      "artnet",
      "e131"
     ]
-   }
+   },
+   "fold": "🎉 At zero"
   },
   {
    "id": "endWinSecs",
@@ -462,7 +483,8 @@
    "default": 5,
    "when": {
     "endMachine": true
-   }
+   },
+   "fold": "🎉 At zero"
   },
   {
    "id": "endGap",
@@ -475,7 +497,8 @@
    "hint": "Every other DMX channel is 0, and all go back to 0 at the end. The fun README explains each way of reaching a machine, and DMX channels.",
    "when": {
     "endMachine": true
-   }
+   },
+   "fold": "🎉 At zero"
   }
  ],
  "afterBuild": "live-countdown/_src/timer_buttons.mjs",

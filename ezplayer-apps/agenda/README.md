@@ -69,3 +69,4 @@ e.g. `node agenda/_src/config.mjs ../ezplayer-apps-halloween/halloween-agenda`.
 
 - **Version 1:** first version.
 - **Version 2:** Agenda no longer fights the host panel: it switches an app only when its dates say so change (the day a range starts or ends, or a change of its dates), so an app switched on or off by hand inside its dates (the host panel, the theme of the night) stays as it was put until its next date change, also after a restart of Agenda (what it applied is kept in the private document `applied`); the status names such apps.
+- **Version 3:** 🔍 from a deep test of every app: settings page rebuilt (it was missing a part of the agenda code).

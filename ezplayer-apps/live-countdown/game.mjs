@@ -145,8 +145,8 @@ const F5 = { w: 5, h: 7, g: {
     6: '00110010001000011110100011000101110', 7: '11111000010001000100010000100001000', 8: '01110100011000101110100011000101110',
     9: '01110100011000101111000010001001100', d: '00001000010110110011100011001101101', h: '10000100001011011001100011000110001',
     ':': '0010100', ' ': '0000000' } };
-const glyphW = (f, ch) => f.g[ch].length / f.h;
-const textW = (f, str) => [...str].reduce((a, ch) => a + glyphW(f, ch), 0) + str.length - 1;   // a pixel between characters
+const glyphW = (f, ch) => (f.g[ch] ? f.g[ch].length / f.h : 0);   // a character the font lacks is skipped, never drawn
+const textW = (f, str) => { const cs = [...str].filter((ch) => f.g[ch]); return cs.reduce((a, ch) => a + glyphW(f, ch), 0) + Math.max(0, cs.length - 1); };   // a pixel between characters
 
 /** the biggest way to write str in an aw x ah box: { f, k, tw, th } or null when even the small font does not fit */
 export function fitClock(str, aw, ah) {
@@ -167,6 +167,7 @@ export function drawClock(out, w, str, x0, y0, aw, ah, col, bright = 1) {
     const y = y0 + Math.floor((ah - fit.th) / 2);
     for (const ch of str) {
         const gw = glyphW(f, ch), bits = f.g[ch];
+        if (!bits) continue;   // not in the font: skipped
         for (let r = 0; r < f.h; r++) for (let cx = 0; cx < gw; cx++) {
             if (bits[r * gw + cx] !== '1') continue;
             for (let dy = 0; dy < k; dy++) for (let dx = 0; dx < k; dx++) {
@@ -260,9 +261,9 @@ export class Game {
 
     saveState() { return { rel: this.rel }; }
     restore(st) {
-        const r = st?.rel;
-        if (r && Number.isFinite(r.at)) this.rel = { at: r.at };
-        else if (r && Number.isFinite(r.left) && r.left > 0) this.rel = { left: r.left };
+        const r = st?.rel, MAX = 400 * 86400_000;   // a saved time further than 400 days away is garbage: ignored
+        if (r && Number.isFinite(r.at) && Math.abs(r.at - Date.now()) <= MAX) this.rel = { at: r.at };
+        else if (r && Number.isFinite(r.left) && r.left > 0 && r.left <= MAX) this.rel = { left: r.left };
     }
 
     message() {

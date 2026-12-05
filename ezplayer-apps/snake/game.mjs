@@ -77,6 +77,15 @@ export class Game {
         return '';
     }
 
+    /** how bright the game still is on the lights, 0 to 1 (player.mjs gives the lights back to the show at 0, and the phones
+     * still show the result until the end): a game stopped (or nobody playing) gives the lights back at once; a crash or the end of the time blinks 3 s and fades out. */
+    lights(now) {
+        if (this.phase !== 'over') return 1;
+        if (/stopped|nobody was playing/i.test(this.reason)) return 0;
+        const end = Math.min(this.until, this.died + 4000);
+        return Math.max(0, Math.min(1, (end - now) / 1000));
+    }
+
     finish(reason, now) {
         this.phase = 'over'; this.reason = reason; this.died = now; this.until = now + this.s.partySecs * 1000;
         this.best = Math.max(this.best, this.score);
@@ -86,7 +95,7 @@ export class Game {
     outcome() {
         if (this.reason === 'You stopped the game.') return null;
         const vars = { winner: this.players[0]?.name ?? 'Player', colour: '', score: this.score };
-        if (this.score > 0 && this.score > (this.bestBefore ?? 0)) return { kind: 'record', vars };
+        if (this.bestBefore > 0 && this.score > this.bestBefore) return { kind: 'record', vars };
         return { kind: this.reason === 'The board is full!' || this.reason === 'Time is up!' ? 'win' : 'lose', vars };
     }
 

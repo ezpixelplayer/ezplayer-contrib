@@ -113,6 +113,15 @@ export class Game {
         return '';
     }
 
+    /** how bright the game still is on the lights, 0 to 1 (player.mjs gives the lights back to the show at 0, and the phones
+     * still show the result until the end): a game stopped gives the lights back at once; the end of the game sparkles 5 s and fades out (the phones keep the scores for the whole 12 s). */
+    lights(now) {
+        if (this.phase !== 'over') return 1;
+        if (this.reason) return 0;
+        const end = this.t0 + 6000;
+        return Math.max(0, Math.min(1, (end - now) / 1000));
+    }
+
     finish(reason, now) { this.phase = 'over'; this.reason = reason; this.t0 = now; this.until = now + END_MS; }
 
     /** what happened, for the ending: who scored most (ties together), or nobody scored */

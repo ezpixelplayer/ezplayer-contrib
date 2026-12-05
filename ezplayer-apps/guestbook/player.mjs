@@ -276,7 +276,7 @@ export function painter(out, w, h) {
     };
 }
 
-export const cleanName = (name, d) => String(name ?? '').replace(/[^\p{L}\p{N} '.-]/gu, '').trim().slice(0, 16) || d;
+export const cleanName = (name, d) => (typeof name === 'string' ? name : '').replace(/[^\p{L}\p{N} '.-]/gu, '').trim().slice(0, 16) || d;
 
 export function num(v, lo, hi, d) {
     return typeof v === 'number' && Number.isFinite(v) ? Math.round(Math.min(hi, Math.max(lo, v))) : d;

@@ -20,6 +20,7 @@
 
 import { retire } from './retired.mjs';
 import { Ending, cleanEnd, colourName } from './ending.mjs';
+import { machinesOff } from './machine.mjs';
 import { statsReporter } from './stats.mjs';
 
 const ending = new Ending();   // a sound, the words, a machine when someone reaches the star
@@ -798,6 +799,7 @@ async function main() {
         await sleep(frameMs);
     }
 
+    await machinesOff();   // a machine (bubbles, fog, lights) never stays on when the app stops
     await releaseLeases();
     await publishStatus({
         phase: 'idle',

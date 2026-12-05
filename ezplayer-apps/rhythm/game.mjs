@@ -190,8 +190,17 @@ export class Game {
 
     endsAt() { return this.t0 === null ? Infinity : this.t0 + this.song.lengthMs + 800; }
 
+    /** how bright the game still is on the lights, 0 to 1 (player.mjs gives the lights back to the show at 0, and the phones
+     * still show the result until the end): everyone who left gives the lights back at once; a song nobody scored in shows its shower 3 s and fades out; a real end shows the party and fades out in its last second. */
+    lights(now) {
+        if (this.phase !== 'over') return 1;
+        if (!this.counted && /left/i.test(this.reason)) return 0;
+        const end = this.counted ? this.until : Math.min(this.until, this.until - this.s.partySecs * 1000 + 4000);
+        return Math.max(0, Math.min(1, (end - now) / 1000));
+    }
+
     finish(now, counted, reason = '') {
-        if (counted && this.players.every((p) => p.score === 0)) { counted = false; reason = 'Nobody hit a note this time. Try again!'; }   // nobody played: no ending
+        if (counted && this.players.every((p) => p.left || p.score === 0)) { counted = false; reason = 'Nobody hit a note this time. Try again!'; }   // nobody still playing scored: no ending
         this.phase = 'over'; this.counted = counted; this.reason = reason; this.until = now + this.s.partySecs * 1000;
         if (this.bestDay !== day(now)) { this.best = []; this.bestDay = day(now); }
         if (!counted) return;          // everyone left: no winner, no ending, no best score

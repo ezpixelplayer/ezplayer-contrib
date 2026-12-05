@@ -30,6 +30,11 @@
   details.more { margin-top: 16px; border-top: 1px solid var(--line); }
   details.more > summary { font-weight: 700; cursor: pointer; padding: 12px 0; color: var(--accent); }
   .off { display: none !important; }
+  .frontRow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+  .frontRow button { margin: 0; padding: 10px 14px; }
+  .frontBtn { display: block; margin-top: 8px; }
+  #fr_val { min-width: 96px; text-align: center; font-weight: 700; }
+  #ct_note, #em_note { color: var(--accent); min-height: 18px; margin-top: 4px; }
 </style>
 </head>
 <body>
@@ -58,6 +63,40 @@
   const TARGET = "required";   // 'required', 'optional' (a matrix is not needed) or 'none' (no matrix at all)
   if (TARGET === 'none') el('matrixBlock').querySelectorAll('h2, label, select, .hint').forEach((x) => x.style.display = 'none');
   let app;
+  // the live parts (decorate-the-tree): the front of a round tree (a white stripe) and the colour test, in the private "calib" document
+  const front = { deg: 0, mirror: false, on: false }, ct = { on: false, timer: 0, end: 0 };
+  let liveN = Date.now() % 1000000;
+  const CT_KEYS = ['gamma', 'balR', 'balG', 'balB', 'dim'];
+  let clearReq = null;   // 🧹 Empty the tree: sent once with the next live document
+  function frontShow() {
+    const v = el('fr_val'); if (!v) return;
+    v.textContent = front.deg + '°' + (front.mirror ? ' · inverted' : '');
+    el('fr_show').textContent = front.on ? '⏹ Stop showing the front' : '💡 Show the front on the tree';
+  }
+  function ctShow() {
+    const b = el('ct_show'); if (!b) return;
+    b.textContent = ct.on ? '⏹ Stop the colour test' : '🎨 Show the colour test';
+  }
+  function liveSend() {
+    frontShow(); ctShow();
+    if (!app) return;
+    const o = { deg: front.deg, mirror: front.mirror, secs: front.on ? 120 : 0, test: ct.on ? 120 : 0, n: ++liveN };
+    for (const k of CT_KEYS) { const i = el('f_' + k); if (i) o[k] = Number(i.value); }
+    if (clearReq) { o.clear = clearReq.id; o.party = clearReq.party; clearReq = null; }   // 🧹 Empty the tree
+    app.put('private', 'calib', o).catch((e) => { el('note').textContent = 'Could not reach the app: ' + e.message; });
+  }
+  function frontSend() { liveSend(); }
+  function ctToggle() {
+    ct.on = !ct.on; clearTimeout(ct.end);
+    if (ct.on) ct.end = setTimeout(() => { ct.on = false; ctShow(); }, 120000);   // the app stops it by itself after 2 minutes
+    el('ct_note').textContent = ct.on ? 'Showing for 2 minutes. Change the values below: the tree follows at once. Save keeps them.' : '';
+    liveSend();
+  }
+  // while the test shows, every change of gamma, balance or dim goes to the tree at once
+  document.addEventListener('input', (e) => {
+    if (!ct.on || !e.target || !CT_KEYS.includes(e.target.dataset.f)) return;
+    clearTimeout(ct.timer); ct.timer = setTimeout(liveSend, 250);
+  });
   // a list of the show's models and groups: a click adds the name to the field it serves, at the cursor
   async function fillPickers() {
     const pk = FIELDS.filter((f) => f.type === 'models');
@@ -146,6 +185,46 @@
         if (f.when) WHEN.push([wrap, f.when]);
         continue;
       }
+      if (f.type === 'front') {
+        const wrap = document.createElement('div');
+        const l = document.createElement('label'); l.textContent = f.label;
+        const line = document.createElement('div'); line.className = 'frontRow';
+        const mkB = (t, id, fn) => { const b = document.createElement('button'); b.type = 'button'; b.id = id; b.textContent = t; b.addEventListener('click', fn); return b; };
+        const val = document.createElement('span'); val.id = 'fr_val';
+        const showB = mkB('', 'fr_show', () => { front.on = !front.on; frontSend(); }), invB = mkB('⇄ Invert left and right', 'fr_inv', () => { front.mirror = !front.mirror; front.on = true; frontSend(); });
+        showB.className = invB.className = 'frontBtn';
+        line.append(mkB('◀ 15°', 'fr_left', () => { front.deg = (front.deg + 345) % 360; front.on = true; frontSend(); }), val,
+          mkB('15° ▶', 'fr_right', () => { front.deg = (front.deg + 15) % 360; front.on = true; frontSend(); }));
+        const h = document.createElement('p'); h.className = 'hint';
+        h.textContent = 'Only for a round (360°) mega tree. Press Show: a white stripe lights the tree from top to bottom where the app takes the front to be. Turn it with ◀ ▶ until it faces the visitors (the street, the door). If ▶ moves it to the left as you look at the tree, press Invert. Then Save: on the phones, the middle of the tree is that stripe.';
+        wrap.append(l, showB, line, invB, h); box.append(wrap); row = null; frontShow();
+        continue;
+      }
+      if (f.type === 'ctest') {
+        const wrap = document.createElement('div');
+        const l = document.createElement('label'); l.textContent = f.label;
+        const b = document.createElement('button'); b.type = 'button'; b.id = 'ct_show'; b.className = 'frontBtn'; b.addEventListener('click', ctToggle);
+        const n = document.createElement('div'); n.id = 'ct_note';
+        const h = document.createElement('p'); h.className = 'hint';
+        h.textContent = 'The tree lights in bands, from the top: pure red, pure green, pure blue (sent as they are), the 8 decoration colours, white, a 50 % grey and the tree\'s dim colour; the star goes red, green, blue, 2 s each. If the red band is not red, the model\'s colour order (RGB/GRB/BRG…) is wrong in xLights or the controller — fix it there, not here (the same for the star). Then, standing where the visitors stand: raise the gamma if the colours look pale or washed out (gold looks yellow-white, the dim tree looks cyan), lower it if they look too dark and harsh; lower Green or Blue if white looks green or blue; set the dim level so the tree is just visible. LEDs are linear and the phones are not: without gamma, mixed colours wash out.';
+        wrap.append(l, b, n, h); box.append(wrap); row = null; ctShow();
+        const ew = document.createElement('div');
+        const el2 = document.createElement('label'); el2.textContent = '🧹 Empty the tree';
+        const eb = document.createElement('button'); eb.type = 'button'; eb.className = 'frontBtn'; eb.textContent = '🧹 Empty the tree now';
+        const pb = document.createElement('button'); pb.type = 'button'; pb.className = 'frontBtn'; pb.textContent = '🎉 A party on the lights, then empty it';
+        const en = document.createElement('div'); en.id = 'em_note';
+        const eh = document.createElement('p'); eh.className = 'hint';
+        eh.textContent = 'Takes every decoration off the tree and puts the star and the tree back to their own colours, as when the tree is full; the visitors may start again at once (their waits end too). Nothing else changes, no need to Save. The app must be running.';
+        const emptyNow = (party) => {
+          if (!confirm(party ? 'A party on the lights, then the tree starts again empty?' : 'Take every decoration off the tree now?')) return;
+          clearReq = { id: Date.now(), party: party };
+          en.textContent = !app ? 'Open this page on the home network to empty the tree.' : party ? '🎉 Party on the lights, then the tree is empty.' : '🧹 The tree is empty.';
+          liveSend();
+        };
+        eb.addEventListener('click', () => emptyNow(false)); pb.addEventListener('click', () => emptyNow(true));
+        ew.append(el2, eb, pb, en, eh); box.append(ew);
+        continue;
+      }
       if (f.type === 'models') {
         const wrap = document.createElement('div');
         const l = document.createElement('label'); l.textContent = f.label; l.htmlFor = 'pq_' + f.id;
@@ -191,23 +270,35 @@
       node.classList.toggle('off', !on);
     }
   }
+  // a saved value that fits its field (not null, a known option, no object in a text box…); otherwise the default is shown
+  function fitsSaved(f, saved) {
+    if (saved === null || saved === undefined) return false;
+    if (f.type === 'checks') return Array.isArray(saved);
+    if (f.type === 'check') return typeof saved === 'boolean';
+    if (f.type === 'number') return (typeof saved === 'number' || typeof saved === 'string') && saved !== '' && Number.isFinite(Number(saved));
+    if (f.type === 'color') return typeof saved === 'string' && /^#?[0-9a-fA-F]{6}$/.test(saved);
+    if (f.type === 'select') return typeof saved !== 'object' && f.options.some(([o]) => String(o) === String(saved));
+    return typeof saved === 'string' || (typeof saved === 'number' && Number.isFinite(saved));
+  }
   function fill(s) {
     if (typeof s.fps === 'number') el('fps').value = s.fps;
     if (typeof s.brightness === 'number') el('brightness').value = s.brightness;
     for (const f of FIELDS) {
-      if (f.section || f.type === 'models') continue;
-      const v = s[f.id] !== undefined ? s[f.id] : f.default;
+      if (f.section || f.type === 'models' || f.type === 'ctest') continue;
+      if (f.type === 'front') { front.deg = Number.isFinite(s.frontDeg) ? s.frontDeg : 0; front.mirror = !!s.mirror; frontShow(); continue; }
+      const v = s[f.id] !== undefined && fitsSaved(f, s[f.id]) ? s[f.id] : f.default;   // a value of the wrong type: the default
       if (f.type === 'checks') for (const c of document.querySelectorAll(`[data-f="${f.id}"]`)) c.checked = Array.isArray(v) && v.includes(c.value);
       else if (f.type === 'check') document.querySelector(`[data-f="${f.id}"]`).checked = !!v;
-      else if (f.type === 'color') el('f_' + f.id).value = '#' + v;
+      else if (f.type === 'color') el('f_' + f.id).value = '#' + String(v).replace('#', '');
       else el('f_' + f.id).value = v;
     }
   }
   function gather() {
-    const clamp = (i, lo, hi, st = 1) => { const x = Math.min(hi, Math.max(lo, Number(i.value) || lo)), v = Math.round(Math.round(x / st) * st * 1000) / 1000; i.value = v; return v; };
+    const clamp = (i, lo, hi, st = 1) => { const n = i.value.trim() === '' ? NaN : Number(i.value), x = Math.min(hi, Math.max(lo, Number.isFinite(n) ? n : lo)), v = Math.round(Math.round(x / st) * st * 1000) / 1000; i.value = v; return v; };
     const out = { target: el('target').value, fps: clamp(el('fps'), 5, 30), brightness: clamp(el('brightness'), 10, 100) };
     for (const f of FIELDS) {
-      if (f.section || f.type === 'models') continue;
+      if (f.section || f.type === 'models' || f.type === 'ctest') continue;
+      if (f.type === 'front') { out.frontDeg = front.deg; out.mirror = front.mirror; continue; }
       if (f.type === 'checks') out[f.id] = [...document.querySelectorAll(`[data-f="${f.id}"]:checked`)].map((c) => c.value);
       else if (f.type === 'check') out[f.id] = document.querySelector(`[data-f="${f.id}"]`).checked;
       else if (f.type === 'color') out[f.id] = el('f_' + f.id).value.slice(1);
@@ -239,9 +330,18 @@
     const sel = el('target');
     sel.replaceChildren(new Option(TARGET === 'optional' ? 'None' : 'Pick a matrix...', ''));
     for (const r of rows) sel.append(new Option(r.label, r.name));
-    if (current && !rows.some((r) => r.name === current)) sel.append(new Option(`${current} (not in this layout)`, current));
+    // the tree is decorated by where its pixels are, so any model will do: a tree drawn as a custom model (sparse buffer) too
+    const others = whole.filter((t) => !seen.has(t.model) && t.nodeCount >= 30 && seen.add(t.model))
+      .sort((a, b) => a.model.localeCompare(b.model, undefined, { sensitivity: 'base' }));
+    if (others.length) {
+      const g = document.createElement('optgroup');
+      g.label = 'Other models (decorated by where their pixels are)';
+      for (const t of others) g.append(new Option(`${t.model} (${t.nodeCount} pixels)`, t.model));
+      sel.append(g);
+    }
+    if (current && !seen.has(current)) sel.append(new Option(`${current} (not in this layout)`, current));
     sel.value = current || '';
-    if (!rows.length) el('targetsNote').textContent = `No matrix found: the show has no model at least ${MIN.w} x ${MIN.h} pixels.`;
+    if (!rows.length && !others.length) el('targetsNote').textContent = 'No model found in the show.';
   }
   async function init() {
     build();

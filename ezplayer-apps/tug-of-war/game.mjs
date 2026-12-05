@@ -82,8 +82,9 @@ export class Game {
         }
         if (d.type === 'join') {
             if (this.phase !== 'lobby') return 'The game has started; join the next one.';
-            if (me) { me.left = false; if (want) me.team = want; return ''; }   // back in after a Quit in the lobby
-            if (this.players.length >= this.s.maxPlayers) return 'The game is full.';
+            const active = this.players.filter((p) => !p.left).length;      // players who quit the lobby do not take a place
+            if (me) { if (me.left && active >= this.s.maxPlayers) return 'The game is full.'; me.left = false; if (want) me.team = want; return ''; }   // back in after a Quit in the lobby
+            if (active >= this.s.maxPlayers) return 'The game is full.';
             this.players.push({ id: client, name: cleanName(d.name, 'Player ' + (this.players.length + 1)), team: want || this.smaller(), taps: 0, left: false, last: 0 });
             return '';
         }
@@ -126,6 +127,15 @@ export class Game {
     }
 
     finish(winner, reason, now) { this.phase = 'over'; this.winner = winner; this.reason = reason; this.t0 = now; this.until = now + END_MS; }
+
+    /** how bright the game still is on the lights, 0 to 1 (player.mjs): after a win the sparkle shows 4 s and fades out in 1 s,
+     * a draw shows 3 s, a game stopped or never played gives the show its lights back at once. At 0 the lights are given back;
+     * the phones still show the result (and Play again) until the end of the 10 s. */
+    lights(now) {
+        if (this.phase !== 'over') return 1;
+        const left = this.t0 + (this.winner ? 5000 : String(this.reason).startsWith('A draw') ? 3000 : 0) - now;
+        return left <= 0 ? 0 : Math.min(1, left / 1000);
+    }
 
     /** what happened, for the ending: a team won; if it was the computer's, the players lost */
     outcome() {

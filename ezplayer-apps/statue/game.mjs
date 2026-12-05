@@ -46,7 +46,8 @@ function cleanGame(raw) {
     s.fps = Math.round(fl(raw.fps, 5, 30, s.fps));
     s.brightness = Math.round(fl(raw.brightness, 10, 100, s.brightness));
     for (const k of ['wayBody', 'wayPhone', 'showGo', 'music', 'back']) if (typeof raw[k] === 'boolean') s[k] = raw[k];
-    if (!s.wayBody && !s.wayPhone) s.wayPhone = true;
+    // no way left to play (both off, or only the body with no sensor address): the phone is used
+    if (!s.wayPhone && (!s.wayBody || !(typeof raw.sensorUrl === 'string' && raw.sensorUrl.trim()))) s.wayPhone = true;
     if (typeof raw.sens === 'string' && Object.hasOwn(SENS, raw.sens)) s.sens = raw.sens;
     s.graceSecs = fl(raw.graceSecs, 0.2, 3, s.graceSecs);
     s.greenMin = fl(raw.greenMin, 1, 30, s.greenMin);
@@ -198,6 +199,15 @@ export class Game {
     }
 
     out(p, now, why) { p.out = true; p.outAt = now; p.outRound = this.round; p.why = why; }
+
+    /** how bright the game still is on the lights, 0 to 1 (player.mjs gives the lights back to the show at 0, and the phones
+     * still show the result until the end): a game stopped, or that nobody played to the end, gives the lights back at once; a real end shows the party and fades out in its last second. */
+    lights(now) {
+        if (this.phase !== 'over') return 1;
+        if (this.silent) return 0;
+        const end = this.until;
+        return Math.max(0, Math.min(1, (end - now) / 1000));
+    }
 
     finish(winners, now, silent = false) {
         this.phase = 'over'; this.light = '';

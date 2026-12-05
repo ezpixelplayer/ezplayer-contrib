@@ -373,9 +373,12 @@ export class Game {
             const nreg = new Set(rg.replace(/0/g, '')).size;
             if (!this.enqueue({ kind: k, client, label: 'a painting', dw: d.w, dh: d.h, px, rg, secs: Math.min(12, nreg * 0.45) + s.paintHold })) { this.by.delete(client + k); return BUSY; }
         } else if (k === 'bell') {
+            // the flash goes first but counts in the 12-item queue; a bell already waiting stands for this one too
+            const queued = this.queue.some((q) => q.kind === 'bell');
+            if (s.bellFlash && !queued && this.queue.length >= 12) return BUSY;
             const w = this.wait(client, k, s.bellEvery, now); if (w) return `You can ring again in ${w} s.`;
             void this.ring();
-            if (s.bellFlash) this.queue.unshift({ kind: 'bell', client, label: 'the bell', secs: 2 });
+            if (s.bellFlash && !queued) this.queue.unshift({ kind: 'bell', client, label: 'the bell', secs: 2 });
         } else if (k === 'snow') return this.snow(client, now, d);
         else if (k === 'hunt') return this.hunt(client, d, now);
         else if (k === 'song') return this.songMsg(client, d, now);
@@ -505,7 +508,10 @@ export class Game {
         const w = this.wait(client, 'hunt', 3, now); if (w) return `Wait ${w} s before answering again.`;
         const c = cl[i], a = String(d.a ?? '').slice(0, 30);
         const norm = (x) => plain(x).toLowerCase().replace(/[^a-z0-9]/g, '');
-        const ok = c.k === 'number' ? /^\s*-?\d{1,6}\s*$/.test(a) && +a === +c.a : norm(a) !== '' && norm(a) === norm(c.a);
+        // an answer with no Latin letters or digits (Νοέμβριος, 🎄) is compared as written, without accents, spaces or marks
+        const loose = (x) => String(x).normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[\s\p{P}]/gu, '');
+        const same = norm(c.a) !== '' ? (x, y) => norm(x) !== '' && norm(x) === norm(y) : (x, y) => loose(x) !== '' && loose(x) === loose(y);
+        const ok = c.k === 'number' ? /^\s*-?\d{1,6}\s*$/.test(a) && +a === +c.a : same(a, c.a);
         const last = ok && cl.every((x, j) => j === i || me.done.has(j));   // the treasure: every clue solved
         if (ok && !this.enqueue(last ? { kind: 'fx', client, label: 'treasure found!', fx: 'fireworks', secs: 10 } : { kind: 'fx', client, label: `clue ${i + 1} solved`, fx: 'bursts', secs: 5 })) { this.by.delete(client + 'hunt'); return BUSY; }
         if (ok) me.done.add(i);

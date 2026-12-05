@@ -191,7 +191,9 @@ export async function run({ name, Game, cleanSettings, minSize }) {
             }
         }
 
-        if (game.phase !== 'idle' && !lease && config && now - leaseFailedAt > 3000) {
+        // a game that is over can give the lights back before its phones stop showing the result (game.lights(now) is 0)
+        const lightsOff = (now) => (game.lights?.(now) ?? 1) <= 0 && !ending.busy();
+        if (game.phase !== 'idle' && !lightsOff(now) && !lease && config && now - leaseFailedAt > 3000) {
             try {
                 const t = config.target;
                 lease = await openLease({ model: t.name, format: t.format ?? 'grid', width: t.width, height: t.height, name });
@@ -222,7 +224,7 @@ export async function run({ name, Game, cleanSettings, minSize }) {
         if (game.saveState) await saveState(now);
 
         if (lease) {
-            if (game.phase === 'idle') {
+            if (game.phase === 'idle' || lightsOff(Date.now())) {
                 const l = lease;
                 lease = null;
                 ending.banner = null;   // a banner cut short is not shown over the next game
@@ -231,7 +233,7 @@ export async function run({ name, Game, cleanSettings, minSize }) {
                 lease.payload.fill(0);
                 game.render(lease.payload, lease.width, lease.height, Date.now());
                 ending.draw(lease.payload, lease.width, lease.height, Date.now());
-                const k = (game.s.brightness ?? 100) / 100;
+                const k = (game.s.brightness ?? 100) / 100 * (ending.busy() ? 1 : Math.max(0, Math.min(1, game.lights?.(Date.now()) ?? 1)));   // fading out at the end
                 if (k < 1) for (let i = 0; i < lease.payload.length; i++) lease.payload[i] = lease.payload[i] * k;
                 if (await putFrame(lease)) frameFails = 0;
                 else if (++frameFails >= 3) {   // the lease is gone (the player restarted, or it expired while the player stalled): opened again
@@ -304,7 +306,7 @@ export function painter(out, w, h) {
     };
 }
 
-export const cleanName = (name, d) => String(name ?? '').replace(/[^\p{L}\p{N} '.-]/gu, '').trim().slice(0, 16) || d;
+export const cleanName = (name, d) => (typeof name === 'string' ? name : '').replace(/[^\p{L}\p{N} '.-]/gu, '').trim().slice(0, 16) || d;
 
 export function num(v, lo, hi, d) {
     return typeof v === 'number' && Number.isFinite(v) ? Math.round(Math.min(hi, Math.max(lo, v))) : d;

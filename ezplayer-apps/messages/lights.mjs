@@ -46,8 +46,14 @@ const HIDE = ['merda', 'merdoso', 'merdosa', 'caralho', 'fodase', 'fodasse', 'fo
 const WORD = ['foda', 'fode', 'fodam', 'fodes', 'fdx', 'fdp', 'pqp', 'vsf', 'krl', 'crl', 'puta', 'putas', 'putaria', 'cona',
     'conas', 'pila', 'pilas', 'pissa', 'corno', 'cu', 'cus', 'porra', 'cacete', 'viado', 'maricas', 'vadia', 'merdas',
     'caralhos', 'cagalhao', 'mongoloide', 'putinha', 'putona', 'fck', 'fuk', 'wtf', 'stfu', 'ass', 'arse', 'cock', 'twat', 'shit', 'shits', 'shitty', 'cunt', 'cunts', 'pussy', 'pussies',
-    'slut', 'piss', 'boobs', 'tits', 'penis', 'porn', 'sex', 'sexy', 'nude', 'nudes', 'fag', 'retard', 'nazi', 'heil'];
+    'fuking', 'fukin', 'fcking', 'fckin', 'slut', 'piss', 'boobs', 'tits', 'penis', 'porn', 'sex', 'sexy', 'nude', 'nudes', 'fag', 'retard', 'nazi', 'heil'];
 let BAD_EXTRA = [];
+// letters that only look like Latin ones (Cyrillic, Greek) and wide or styled forms (ｆｕｃｋ, ⓕⓤⓒⓚ): read as the Latin
+// letters before a word is checked (accents stay, so João or Conceição are read as joao, conceicao)
+const LOOK = { 'а': 'a', 'в': 'b', 'е': 'e', 'ё': 'e', 'к': 'k', 'м': 'm', 'н': 'h', 'о': 'o', 'р': 'p', 'с': 'c', 'т': 't', 'у': 'y', 'х': 'x',
+    'ѕ': 's', 'і': 'i', 'ї': 'i', 'ј': 'j', 'ԁ': 'd', 'һ': 'h', 'ӏ': 'l', 'ү': 'y', 'ɡ': 'g', 'α': 'a', 'β': 'b', 'ε': 'e', 'η': 'n', 'ι': 'i',
+    'κ': 'k', 'ν': 'v', 'ο': 'o', 'ρ': 'p', 'τ': 't', 'υ': 'u', 'χ': 'x', 'ϲ': 'c' };
+export const fold = (s) => String(s).normalize('NFKC').toLowerCase().replace(/[^\x00-\x7f]/g, (c) => LOOK[c] ?? c);
 export const plain = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\x20-\x7e]/g, '');
 // A blocked word matches a written word that only stretches its letters (fuck: fuuuck, ffuck), never one with fewer
 // letters (ass does not match "as", boobs does not match "bobs", nigger does not match "nigeria").
@@ -58,14 +64,15 @@ const RE_HIDE = new RegExp(HIDE.map(stretch).join('|'));
 let RE_EXTRA_W = null, RE_EXTRA_H = null;
 /** the show's own blocked words (a comma or line separated list from the settings) */
 export function setBadExtra(list) {
-    BAD_EXTRA = String(list || '').split(/[\n,;]+/).map((w) => plain(w).toLowerCase().replace(/[^a-z]/g, '')).filter((w) => w.length >= 2).slice(0, 200);
+    BAD_EXTRA = String(list || '').split(/[\n,;]+/).map((w) => plain(fold(w)).replace(/[^a-z]/g, '')).filter((w) => w.length >= 2).slice(0, 200);
     RE_EXTRA_W = BAD_EXTRA.length ? new RegExp(`^(?:${BAD_EXTRA.map(stretch).join('|')})$`) : null;
     const long = BAD_EXTRA.filter((b) => b.length >= 5);
     RE_EXTRA_H = long.length ? new RegExp(long.map(stretch).join('|')) : null;
 }
-const badWord = (w) => RE_WORD.test(w) || RE_HIDE.test(w) || !!(RE_EXTRA_W && RE_EXTRA_W.test(w)) || !!(RE_EXTRA_H && RE_EXTRA_H.test(w));
+const OK_WORD = /^fodders?$/;   // normal words a blocked one stretched would catch (foder)
+const badWord = (w) => !OK_WORD.test(w) && (RE_WORD.test(w) || RE_HIDE.test(w) || !!(RE_EXTRA_W && RE_EXTRA_W.test(w)) || !!(RE_EXTRA_H && RE_EXTRA_H.test(w)));
 export function isBad(s) {
-    const n = plain(s).toLowerCase().replace(/[0@1!|345$7]/g, (c) => ({ 0: 'o', '@': 'a', 1: 'i', '!': 'i', '|': 'i', 3: 'e', 4: 'a', 5: 's', $: 's', 7: 't' })[c]);
+    const n = plain(fold(s)).replace(/[0@1!|345$7]/g, (c) => ({ 0: 'o', '@': 'a', 1: 'i', '!': 'i', '|': 'i', 3: 'e', 4: 'a', 5: 's', $: 's', 7: 't' })[c]);
     const n2 = n.replace(/([a-z])[^a-z\s*]{1,2}(?=[a-z])/g, '$1*');   // a symbol inside a word stands for a letter: f.ck, sh-t, p_ta
     const toks = n2.split(/[^a-z*]+/).map((t) => (/^\*.*\*$/.test(t) ? t.replace(/^\*+|\*+$/g, '') : t)).filter((t) => /[a-z]/.test(t)), words = [], pairs = [];
     for (const t of toks) {
@@ -88,7 +95,7 @@ export function isBad(s) {
             if (short && w.length >= 4) pairs.push(w);
         }
     }
-    if (pairs.some((w) => RE_WORD.test(w) || RE_WORD.test(w.replace(/v/g, 'u')) || !!(RE_EXTRA_W && RE_EXTRA_W.test(w)))) return true;   // only a whole blocked word
+    if (pairs.some((w) => (RE_WORD.test(w) && !OK_WORD.test(w)) || RE_WORD.test(w.replace(/v/g, 'u')) || !!(RE_EXTRA_W && RE_EXTRA_W.test(w)))) return true;   // only a whole blocked word
     return words.some((w) => badWord(w) || (w.startsWith('ph') && badWord('f' + w.slice(2))) || (w.includes('v') && badWord(w.replace(/v/g, 'u'))));   // v for u: fvck
 }
 

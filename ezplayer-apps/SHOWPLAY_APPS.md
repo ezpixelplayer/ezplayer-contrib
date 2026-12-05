@@ -8,35 +8,35 @@ settings page on the home network.
 
 | App | Version | What visitors do | Ways to play |
 |---|---|---|---|
-| 🎁 **catch-the-presents** | 13 | Catch the presents falling down a matrix in a sleigh, alone or against a friend; a golden star is 3, coal takes 2 off | 👆 finger · 📱 tilt · 🧍 body |
-| 🏓 **pong** | 13 | Pong on a matrix, against the computer or a friend | 👆 finger · 📱 tilt · 🧍 body |
-| 👾 **space-invaders** | 13 | Defend the show from space invaders: move the ship, it fires | 👆 finger · 📱 tilt · 🧍 body |
-| 🍬 **slice-the-treats** | 11 | Swipe to slice the Christmas treats thrown up a matrix, not the coal | 👆 finger (swipe) |
-| 🐍 **snake** | 11 | Steer a snake, eat the apples, don't hit the walls | 👆 arrows or swipes |
-| ⭕ **tic-tac-toe** | 11 | Tic-tac-toe on a matrix, against the computer or a friend | 👆 tap |
-| 🔴 **four-in-a-row** | 11 | Four in a Row on a matrix, against the computer or a friend | 👆 tap |
-| 🟢 **simon** | 11 | Repeat the colours the lights show; one more each round | 👆 tap |
-| 🔢 **count-the-colours** | 10 | Party game for up to 8 phones: count how many times a colour flashes | 👆 tap |
-| 🌟 **race-to-the-star** | 9 | Up to 8 phones race climbers up a tree or matrix (tap, sing, shake or run); the winner lights the star | 👆 tap · 🎤 voice · 📱 shake · 🏃 run |
-| 💬 **messages** | 14 | Send a message, an animated picture (73 GIFs), an effect or a drawing to the lights; up to 8 places at once (matrices and the house's icicles: roofline, gables, snow), each with its own line, a Where picker and ✨ Everywhere | — |
-| 📅 **advent-calendar** | 10 | Open one more door every day of December and see its surprise | — |
-| 🎄 **decorate-the-tree** | 25 | Hang decorations (baubles, candy canes, bells, presents…) with colours and effects, several at once; change the star's colour and effect, and the tree's colour | — |
-| 🎄 **decorate-the-tree-2** | 9 | Decorate the tree 2.0: pick a decoration, colour, effect and size, then drag it anywhere on the tree while it shows live on the real tree; colours with gamma and balance (colour test on the settings page) | 👆 drag |
-| 🎄 **decorate-the-tree-3** | 2 | Decorate the tree 3.0: EZPlayer's built-in Decorate the Tree game on the real tree: tap the tree and the decoration hangs at once; tap yours to change it, drag it to move it, ✕ to take it off (only your own); the built-in game's seven shapes, real pixel positions (360° and Tree 180 mega trees), colours for LEDs (colour test), waits kept by the app | 👆 tap / drag |
-| 😂 **jokes** | 2 | Visitors ask for a joke from their phone; a narrator and two characters (singing models, or faces drawn on a matrix) tell it, each line scrolling on a matrix and said out loud in each character's voice; built-in jokes, the show's own, or new ones from JokeAPI (safe mode) | 👆 tap |
-| 🎁 **fun** | 14 | Photo frame, wheel of fortune, animals, paint by numbers, the bell, snow on request (web address or DMX, with modes and lights), treasure hunt, guess the song | — |
-| ✨ **props** | 10 | Light up real models of the show (wings, arches, canes…) with an effect and colours | — |
-| 🎹 **play-the-lights** | 10 | Each model becomes a key on the phone: take turns playing the show like a keyboard | — |
-| 🎤 **sing** | 11 | Record a song; a singing model sings it on the show's speakers | — |
-| 🪢 **tug-of-war** | 8 | Two teams of phones tap as fast as they can; the rope moves to the side that pulls harder (alone: against the computer) | 👆 tap |
-| 📸 **photo-pixels** | 8 | Take a selfie and see it on a matrix in pixels, in a frame of the season; nothing is saved | 📸 camera |
-| 📝 **guestbook** | 8 | Leave your name and a short note; new notes scroll on a matrix and the book is read every few minutes | — |
-| 🥁 **rhythm** | 6 | Notes fall down a matrix in 4 coloured lanes to a beat the app makes itself; up to 4 phones tap the pads in time (judged on the phone, to the millisecond) | 👆 tap |
-| 🗽 **statue** | 6 | Musical statues: dance while the lights are green, freeze when they turn red; whoever moves is out (the body sensor or the phone in the hand sees it) | 🧍 body · 📱 phone |
-| 🎟️ **raffle** | 6 | A prize draw: names, ticket numbers or visitors who join from their phone spin on a matrix and stop on the winner; the host draws from the settings page or a show button | — |
-| ⏱️ **live-countdown** | 7 | A big countdown on a matrix to a moment (midnight, the couple's entrance, the finale), the last 10 seconds huge, then fireworks, a message, sound and a machine | — |
-| 🎛️ **host-panel** | 5 | For whoever runs the show: one page with every app (state, players now, on/off, start/stop) and "theme of the night" to switch on one pack and off the others. No visitors' page | — |
-| 🗓️ **agenda** | 2 | For whoever runs the show: one page to give every app its times (the player's own schedules, so they work with Agenda off) and dates such as 1 Dec–6 Jan | — |
+| 🎁 **catch-the-presents** | 15 | Catch the presents falling down a matrix in a sleigh, alone or against a friend; a golden star is 3, coal takes 2 off | 👆 finger · 📱 tilt · 🧍 body |
+| 🏓 **pong** | 15 | Pong on a matrix, against the computer or a friend | 👆 finger · 📱 tilt · 🧍 body |
+| 👾 **space-invaders** | 15 | Defend the show from space invaders: move the ship, it fires | 👆 finger · 📱 tilt · 🧍 body |
+| 🍬 **slice-the-treats** | 13 | Swipe to slice the Christmas treats thrown up a matrix, not the coal | 👆 finger (swipe) |
+| 🐍 **snake** | 13 | Steer a snake, eat the apples, don't hit the walls | 👆 arrows or swipes |
+| ⭕ **tic-tac-toe** | 13 | Tic-tac-toe on a matrix, against the computer or a friend | 👆 tap |
+| 🔴 **four-in-a-row** | 13 | Four in a Row on a matrix, against the computer or a friend | 👆 tap |
+| 🟢 **simon** | 13 | Repeat the colours the lights show; one more each round | 👆 tap |
+| 🔢 **count-the-colours** | 12 | Party game for up to 8 phones: count how many times a colour flashes | 👆 tap |
+| 🌟 **race-to-the-star** | 10 | Up to 8 phones race climbers up a tree or matrix (tap, sing, shake or run); the winner lights the star | 👆 tap · 🎤 voice · 📱 shake · 🏃 run |
+| 💬 **messages** | 15 | Send a message, an animated picture (73 GIFs), an effect or a drawing to the lights; up to 8 places at once (matrices and the house's icicles: roofline, gables, snow), each with its own line, a Where picker and ✨ Everywhere | — |
+| 📅 **advent-calendar** | 11 | Open one more door every day of December and see its surprise | — |
+| 🎄 **decorate-the-tree** | 26 | Hang decorations (baubles, candy canes, bells, presents…) with colours and effects, several at once; change the star's colour and effect, and the tree's colour | — |
+| 🎄 **decorate-the-tree-2** | 10 | Decorate the tree 2.0: pick a decoration, colour, effect and size, then drag it anywhere on the tree while it shows live on the real tree; colours with gamma and balance (colour test on the settings page) | 👆 drag |
+| 🎄 **decorate-the-tree-3** | 3 | Decorate the tree 3.0: EZPlayer's built-in Decorate the Tree game on the real tree: tap the tree and the decoration hangs at once; tap yours to change it, drag it to move it, ✕ to take it off (only your own); the built-in game's seven shapes, real pixel positions (360° and Tree 180 mega trees), colours for LEDs (colour test), waits kept by the app | 👆 tap / drag |
+| 😂 **jokes** | 3 | Visitors ask for a joke from their phone; a narrator and two characters (singing models, or faces drawn on a matrix) tell it, each line scrolling on a matrix and said out loud in each character's voice; built-in jokes, the show's own, or new ones from JokeAPI (safe mode) | 👆 tap |
+| 🎁 **fun** | 15 | Photo frame, wheel of fortune, animals, paint by numbers, the bell, snow on request (web address or DMX, with modes and lights), treasure hunt, guess the song | — |
+| ✨ **props** | 11 | Light up real models of the show (wings, arches, canes…) with an effect and colours | — |
+| 🎹 **play-the-lights** | 11 | Each model becomes a key on the phone: take turns playing the show like a keyboard | — |
+| 🎤 **sing** | 12 | Record a song; a singing model sings it on the show's speakers | — |
+| 🪢 **tug-of-war** | 10 | Two teams of phones tap as fast as they can; the rope moves to the side that pulls harder (alone: against the computer) | 👆 tap |
+| 📸 **photo-pixels** | 9 | Take a selfie and see it on a matrix in pixels, in a frame of the season; nothing is saved | 📸 camera |
+| 📝 **guestbook** | 9 | Leave your name and a short note; new notes scroll on a matrix and the book is read every few minutes | — |
+| 🥁 **rhythm** | 8 | Notes fall down a matrix in 4 coloured lanes to a beat the app makes itself; up to 4 phones tap the pads in time (judged on the phone, to the millisecond) | 👆 tap |
+| 🗽 **statue** | 8 | Musical statues: dance while the lights are green, freeze when they turn red; whoever moves is out (the body sensor or the phone in the hand sees it) | 🧍 body · 📱 phone |
+| 🎟️ **raffle** | 7 | A prize draw: names, ticket numbers or visitors who join from their phone spin on a matrix and stop on the winner; the host draws from the settings page or a show button | — |
+| ⏱️ **live-countdown** | 8 | A big countdown on a matrix to a moment (midnight, the couple's entrance, the finale), the last 10 seconds huge, then fireworks, a message, sound and a machine | — |
+| 🎛️ **host-panel** | 6 | For whoever runs the show: one page with every app (state, players now, on/off, start/stop) and "theme of the night" to switch on one pack and off the others. No visitors' page | — |
+| 🗓️ **agenda** | 3 | For whoever runs the show: one page to give every app its times (the player's own schedules, so they work with Agenda off) and dates such as 1 Dec–6 Jan | — |
 
 **Ways to play**: 👆 finger on the phone; 📱 tilt: tilting the phone (needs the page in https); 🧍 body: the body
 sensor at the lights, see below.
@@ -154,6 +154,8 @@ sensor at the lights, see below.
   the Christmas app, with build tools kept outside this repository (`_tools/build.mjs`, `_tools/make_pack.mjs`); the notes on
   building in those apps' READMEs refer to them. The built pages here are complete: nothing needs building to use the apps.
 - **📊 Statistics (2026-11-27):** every app now reports to the **host panel** (`stats.mjs` in each app): each game played (players, winner, whether the computer won, scores) and each use by a visitor (a message, a decoration, a photo…). The panel (version 2) keeps them night by night in its private document and shows, for any night, the most used apps, the top score of each game, when it was busy, the season's records and a CSV download. Keep the panel on during the show; a missing panel never slows a game. All apps got a new version.
+- **🔍 Deep test of every app (2026-12-05):** every setting and phone event of every app and theme pack was fuzzed and games were played end to end against a stand-in player. Fixed: Decorate the tree's 💡 front / 🎨 colour test / 🧹 controls (lost in the previous version), statue's body-sensor setting (back), raffle's Draw panel (shown first again), a 0 saved as the minimum on settings pages, names that are not text, wrong-typed ending numbers, pong's "cpu" client, tug-of-war places and loss words, snake's first-game record, rhythm's 0-point winner, race's machine left on, tic-tac-toe custom models and tiny boards, live-countdown with a corrupt saved time, the trees' front angle, host-panel statistics with odd names, the word filter (look-alike letters), fun's bell queue and unsolvable hunt answers, and the messages packs' Letters/Style picker.
+- **🎮 Games give the lights back at the end (2026-12-05, ShowPlay v58):** someone saw "some sort of overlay at the end of a game" of tug-of-war: at the end, every game kept the matrix for its whole result time (6 to 12 s), even when there was nothing to show. Now a game stopped, left or that nobody played gives the lights back at once in all 12 games; a loss with nothing to celebrate (simon, snake, space-invaders, a song nobody scored in) shows 3 s and fades out; count-the-colours sparkles 5 s instead of 12; tug-of-war's win 4 s, a draw 3 s; the parties of a real win keep their party seconds and fade out in their last second. The phones still show the result as before (tug-of-war 10, pong 15, catch-the-presents 15, space-invaders 15, four-in-a-row 13, tic-tac-toe 13, simon 13, slice-the-treats 13, snake 13, count-the-colours 12, rhythm 8, statue 8, and their theme packs).
 - **⚙️ Simpler settings (2026-12-04, every app and theme pack):** each settings page shows only the few settings that matter first, the rest under ⚙️ More settings; the "🎉 When someone wins or loses" block folds away and shows each detail only when it applies (sound, Raspberry Pi, words, machine, DMX), the body sensor's details only with its address; the settings that only narrowed what visitors already choose on the phone are gone (decorations, effects, sizes and the star's effects on the trees; frames and looks in photo-pixels; effects and palettes in props; levels and "against the computer / a friend" in the games; ways to play and colours in race-to-the-star; categories in jokes…): the phone offers everything and a value saved before is ignored (`retired.mjs`); the frames per second are each app's own.
 - **😂 Jokes (`jokes`, new, 2026-12-04):** visitors tap **Tell me a joke!**; a narrator introduces it and two characters tell it (singing models of the show with moving mouths, any model that glows, or faces drawn on the matrix looking like their voice), each line scrolling on a matrix in the speaker's colour and said out loud (7 kinds of voice, American or British; Piper or the computer's own voice). Built-in jokes, the show's own, or new ones from JokeAPI in safe mode, all through the word filter. In the 11 theme packs as `<pack>-jokes`, each with its season's jokes, names and colours.
 - **🎄 Decorate the tree 3.0 (`decorate-the-tree-3`, new, 2026-12-02; decorate-the-tree and decorate-the-tree-2 are unchanged):** EZPlayer's built-in **Decorate the Tree** (commit 5584e32) as an app on the 2.0 engine: visitors **tap** the tree and the decoration hangs at once, then **tap it to change** its colour, shape, size or effect, **drag it** to move it (it blinks on the real tree) or **✕** to take it off — **only their own** (the built-in game lets anyone change or delete anything); the built-in game's seven shapes; real pixel positions (360° / Tree 180 mega trees, a tree drawn on a matrix), colours for LEDs, waits kept by the app (3 per phone, 30 s between new ones), star and tree colours, party, 🧹, statistics; the status shows owner hashes, never client ids. In the 11 theme packs as `<pack>-tree-3`.

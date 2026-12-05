@@ -176,6 +176,15 @@ export class Game {
         this.cpuAt = this.mode === 'cpu' && this.turn === 1 ? now + 900 + Math.random() * 700 : 0;
     }
 
+    /** how bright the game still is on the lights, 0 to 1 (player.mjs gives the lights back to the show at 0, and the phones
+     * still show the result until the end): a player who left gives the lights back at once; a win or a draw shows its party and fades out in its last second. */
+    lights(now) {
+        if (this.phase !== 'finished') return 1;
+        if (!this.winner) return 0;
+        const end = this.finishedAt + this.s.partySecs * 1000;
+        return Math.max(0, Math.min(1, (end - now) / 1000));
+    }
+
     finish(winner, reason, now) {
         this.phase = 'finished'; this.winner = winner; this.reason = reason;
         this.turnEndsAt = null; this.finishedAt = now; this.cpuAt = 0;
