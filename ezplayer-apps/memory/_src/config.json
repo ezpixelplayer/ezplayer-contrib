@@ -6,7 +6,7 @@
   16
  ],
  "fps": 20,
- "intro": "The memory game on the lights: the cards lie face down on the matrix and the phones take turns to turn two over from the visitors' page. A pair stays up and its finder plays again. Alone, each for themselves or in teams; the pictures follow the theme or the season. Pick the matrix, then Save.",
+ "intro": "The memory game on the lights: the cards lie face down on the matrix and the phones take turns to turn two over from the visitors' page. A pair stays up and its finder plays again. Alone, against the computer, each for themselves or in teams; the pictures follow the theme or the season. Pick the matrix, then Save.",
  "fields": [
   {"id": "display", "type": "select", "label": "📽️ How the matrix is seen", "options": [["auto", "Auto: a projector or screen when EZPlayer's Virtual Matrix shows it, else LED lights"], ["lights", "LED lights"], ["screen", "A projector or a screen (TV, monitor, LED panel software)"]], "default": "auto", "end": true, "hint": "To show it on a projector or a TV: in EZPlayer open Settings, Virtual Matrix, Add output, pick this matrix, Show: Full screen on the projector's display (HDMI), and Smooth for a wall. On a projector or a screen the app draws with more pixels and smooth letters instead of the square blocks that suit LEDs. Taken at the next game."},
   {
@@ -113,6 +113,8 @@
    ],
    "default": "0"
   },
+  {"id": "level", "type": "select", "label": "🤖 How well the computer plays", "options": [["easy", "😊 Easy"], ["normal", "🙂 Normal"], ["hard", "😈 Hard"]], "default": "normal", "hint": "A phone can play the computer (🤖 Play the computer) and pick how hard; this is the level picked at first. Easy remembers few cards and forgets fast, Normal remembers a fair number with some mistakes, Hard remembers every card it has seen."},
+  {"id": "cpuSeat", "type": "check", "text": "🤖 The computer may take a seat in an open game (each for themselves; the one who opened it adds it)", "default": true},
   {
    "id": "maxPlayers",
    "type": "number",
@@ -170,10 +172,11 @@
   {
    "id": "endWin",
    "type": "check",
-   "text": "🏆 When the game ends (the winner, or someone who played alone)",
+   "text": "🏆 When a person wins (or someone who played alone)",
    "default": true,
    "fold": "🎉 When someone wins or loses"
   },
+  {"id": "endLose", "type": "check", "text": "😢 When the computer wins", "default": true, "fold": "🎉 When someone wins or loses"},
   {
    "id": "endSound",
    "type": "select",
@@ -289,6 +292,7 @@
     ]
    }
   },
+  {"id": "endLoseWav", "type": "text", "label": "My own sound for a loss (the computer wins)", "default": "", "placeholder": "C:\\Sounds\\lose.wav", "end": true, "fold": "🎉 When someone wins or loses", "when": {"endSound": ["files"]}},
   {
    "id": "endVoice",
    "type": "check",
@@ -329,6 +333,7 @@
     }
    ]
   },
+  {"id": "endLoseText", "type": "text", "label": "Words when the computer wins: {winner} (The computer), {score} (its pairs)", "default": "The computer wins with {score} pairs!", "end": true, "fold": "🎉 When someone wins or loses", "when": [{"endVoice": true}, {"endBanner": true}]},
   {
    "id": "endMachine",
    "type": "check",
@@ -397,6 +402,7 @@
     ]
    }
   },
+  {"id": "endLoseUrl", "type": "check", "text": "Web address: also when the computer wins", "default": false, "end": true, "fold": "🎉 When someone wins or loses", "when": {"endMachine": true, "endHow": ["url"]}},
   {
    "id": "endHost",
    "type": "text",
@@ -487,6 +493,8 @@
     "endMachine": true
    }
   },
+  {"id": "endLoseCh", "type": "text", "label": "DMX for a loss, when the computer wins (empty: the machine stays off; e.g. only a red light 5=255, 6=255)", "default": "", "fold": "🎉 When someone wins or loses", "when": {"endMachine": true, "endHow": ["ezp", "ddp", "artnet", "e131"]}},
+  {"id": "endLoseSecs", "type": "number", "label": "Seconds for a loss", "min": 1, "max": 60, "default": 3, "fold": "🎉 When someone wins or loses", "when": {"endMachine": true}},
   {
    "id": "endGap",
    "type": "number",
@@ -506,6 +514,7 @@
   "pictures",
   "pairs",
   "teams",
+  "level",
   "turnSecs"
  , "display"]
 }

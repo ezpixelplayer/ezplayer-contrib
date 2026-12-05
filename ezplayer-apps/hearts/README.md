@@ -43,7 +43,13 @@ same as the sueca's: legible from 10 x 14 pixels, a mini card of 5 x 7 on small 
 **Seconds to play a card** (40, also for passing): then the computer plays (or passes) for you; twice in a row and it
 takes your seat (take it back from your phone). The computer passes the queen of spades, high spades when it is short
 of spades and high hearts; it ducks under the winning card with its highest card that still loses, drops the queen of
-spades on the king or ace, and gets rid of hearts and high cards when it cannot follow suit.
+spades on the king or ace, and gets rid of hearts and high cards when it cannot follow suit. That is the **Normal**
+level. **😊 Easy** plays any card half the time (else its lowest card, or its highest when it cannot follow). **😈 Hard**
+keeps the queen and high spades when three low spades guard them, keeps its low hearts and empties a short suit when
+passing; it remembers every card played, who is out of a suit and where its passed cards went, guesses the hidden hands
+in a few ways that fit, plays each card to the end of the hand in each guess and keeps the one that costs it the least
+against the others; and when one player has taken every point so far (6 or more), it takes a point itself or gives one
+to someone else to stop the moon.
 
 ## Fair play and privacy
 
@@ -58,6 +64,10 @@ winner's name, `{score}` the scores, e.g. 12-55-31-40; when a computer wins, tha
 
 - **Matrix**: any model at least 16 x 16.
 - **The limit** (50), **passing** (on), **shooting the moon** (on).
+- **🤖 How well the computer plays** (Normal): **😊 Easy** (often a random card, and passes any 3 cards half the
+  time), **🙂 Normal** (the computer described above), **😈 Hard** (it passes better, remembers every card played and
+  who is out of a suit, thinks each card through to the end of the hand to keep its points low and the queen of spades
+  away, and stops a player who is shooting the moon). A person who runs out of time always gets the Normal computer's card.
 - **Seconds to play a card**, **seconds a new table waits**, **seconds of party**; **🎨 the table**; **🎉 When someone wins
   or loses**.
 
@@ -69,3 +79,4 @@ Plain Node (22+), no dependencies.
 ## Changes
 
 - **Version 1:** the first version. With 📽️ a projector or a screen: the new setting "How the matrix is seen" (Auto, LED lights, a projector or a screen). When EZPlayer's Virtual Matrix (EZPlayer 0.7 and later: Settings, Virtual Matrix) shows the matrix as a picture, on a projector or a TV over HDMI, a window for LED panel software or a browser, Auto sees it by itself; the app then draws with more pixels and with smooth letters instead of the square blocks that suit LEDs.
+- **Version 2:** 🤖 the computer plays at three levels, the new setting "How well the computer plays" (😊 Easy, 🙂 Normal, 😈 Hard): Hard remembers every card played, passes better, keeps or dumps the queen of spades safely and stops a player shooting the moon.

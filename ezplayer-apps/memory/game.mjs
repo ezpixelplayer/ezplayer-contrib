@@ -4,7 +4,8 @@
 /**
  * Memory: the cards lie face down on the matrix, and the phones take turns to turn two over. A pair stays up and its
  * finder plays again; two different pictures turn back. Alone (fewest turns), each for themselves, or in teams. The
- * pictures follow the season or the theme (pictures.mjs). Nothing here talks to the player (that is player.mjs); the
+ * pictures follow the season or the theme (pictures.mjs). The computer can play too (🤖, three levels: how many of
+ * the cards it has seen it remembers, and for how long). Nothing here talks to the player (that is player.mjs); the
  * seats and the turns are cards.mjs.
  */
 
@@ -20,8 +21,18 @@ export const COLOURS = ['ff3030', '2b8cff', '39d353', 'ffd23f', 'ff4fd8', '35e0e
 export const TEAM_NAMES = ['Red', 'Blue', 'Green', 'Yellow'];
 const DEFAULTS = {
     target: '', fps: 20, brightness: 100, pairs: 0, pictures: 'theme', teams: 0, maxPlayers: 20, turnSecs: 20, lobbySecs: 45,
-    awayAfter: 2, showSecs: 2, partySecs: 10,
+    awayAfter: 2, showSecs: 2, partySecs: 10, level: 'normal', cpuSeat: true,
 };
+export const LEVELS = ['easy', 'normal', 'hard'];
+/** how the computer remembers: see, the chance it notes a card it sees turned; keep, how many cards it holds at most (the
+ * oldest go first); forget, the chance each one fades at every turn; slip, the chance it goes wrong when it means to use one */
+export const BRAIN = {
+    easy: { see: 0.5, keep: 4, forget: 0.3, slip: 0.3 },
+    normal: { see: 0.8, keep: 10, forget: 0.08, slip: 0.1 },
+    hard: { see: 1, keep: 99, forget: 0, slip: 0 },
+};
+export const CPU_NAME = 'Computer';
+const CPU_MS = [900, 1500];      // the computer's think pause before each card, so people see its two cards turn
 
 function cleanGame(raw) {
     const s = { ...DEFAULTS };
@@ -30,7 +41,7 @@ function cleanGame(raw) {
     s.fps = num(raw.fps, 5, 30, s.fps);
     s.brightness = num(raw.brightness, 10, 100, s.brightness);
     s.pairs = raw.pairs === 0 ? 0 : num(raw.pairs, 3, MAX_PAIRS, s.pairs);   // 0: as many as the matrix shows as pictures
-    if (raw.pictures === 'theme' || raw.pictures === 'season' || SETS[raw.pictures]) s.pictures = raw.pictures;
+    if (raw.pictures === 'theme' || raw.pictures === 'season' || (typeof raw.pictures === 'string' && Object.hasOwn(SETS, raw.pictures))) s.pictures = raw.pictures;
     if ([0, 2, 3, 4].includes(Number(raw.teams)) && raw.teams !== '' && raw.teams !== null) s.teams = Number(raw.teams);   // the settings page saves '2'
     s.maxPlayers = num(raw.maxPlayers, 1, 100, s.maxPlayers);
     s.turnSecs = num(raw.turnSecs, 8, 120, s.turnSecs);
@@ -38,10 +49,12 @@ function cleanGame(raw) {
     s.awayAfter = num(raw.awayAfter, 1, 5, s.awayAfter);
     s.showSecs = num(raw.showSecs, 1, 5, s.showSecs);
     s.partySecs = num(raw.partySecs, 3, 30, s.partySecs);
+    if (LEVELS.includes(raw.level)) s.level = raw.level;
+    if (typeof raw.cpuSeat === 'boolean') s.cpuSeat = raw.cpuSeat;
     return s;
 }
 
-export const END_TEXTS = { endWinText: '{winner} wins with {score} pairs!', endLoseText: 'Out of time!' };
+export const END_TEXTS = { endWinText: '{winner} wins with {score} pairs!', endLoseText: 'The computer wins with {score} pairs!' };
 export function cleanSettings(raw) { return cleanEnd(raw, cleanGame(raw), END_TEXTS); }
 
 /** the grid of n tiles that fits w x h with the biggest square tiles: { cols, rows, size, gap } */
@@ -83,7 +96,7 @@ export class Game {
         this.owner = [];                // who found each tile's pair (seat index), -1 face down
         this.up = [];                   // the tiles turned this turn (one or two)
         this.flipAt = []; this.backAt = 0; this.n = 0; this.turns = 0;
-        this.lobbyEndsAt = 0; this.finishedAt = 0; this.startedAt = 0; this.winners = []; this.reason = '';
+        this.lobbyEndsAt = 0; this.finishedAt = 0; this.startedAt = 0; this.winners = []; this.winSeats = []; this.reason = '';
         this.nextMember = [0, 0, 0, 0]; this.lastTeam = -1; this.nameText = null;
     }
 
@@ -101,12 +114,14 @@ export class Game {
             this.reset();
             this.id += 1;
             this.teams = this.s.teams;
-            this.table = new Table({ max: this.s.maxPlayers, turnSecs: this.s.turnSecs, awayAfter: this.s.awayAfter, cpuMs: [0, 0], awayMs: 600 });
+            this.table = new Table({ max: d.cpu === true ? Math.max(2, this.s.maxPlayers) : this.s.maxPlayers, turnSecs: this.s.turnSecs, awayAfter: this.s.awayAfter, cpuMs: CPU_MS, awayMs: 600 });
             this.players = this.table.seats;
+            if (d.cpu === true) this.teams = 0;     // against the computer: each for themselves
             this.table.add(client, cleanName(d.name, 'Player 1'), { team: this.pickTeam(d.team), score: 0, moves: 0 });
             this.phase = 'lobby'; this.n++;
             this.lobbyEndsAt = now + this.s.lobbySecs * 1000;
-            if (d.solo === true) this.start(now);
+            if (d.cpu === true) { this.addCpu(d.level); this.start(now); }
+            else if (d.solo === true) this.start(now);
             return '';
         }
         if (d.type === 'join') {
@@ -124,12 +139,22 @@ export class Game {
             this.start(now);
             return '';
         }
+        if (d.type === 'cpu') {        // the one who opened the game adds the computer (or takes it away again)
+            if (this.phase !== 'lobby') return '';
+            if (i !== 0) return 'The one who opened the game adds the computer.';
+            if (!this.s.cpuSeat || this.teams) return 'The computer does not play in this game.';
+            const c = this.table.seats.findIndex((s) => s.cpu);
+            if (c >= 0) { this.table.seats.splice(c, 1); this.n++; return ''; }
+            if (!this.addCpu(d.level)) return 'The game is full.';
+            this.n++;
+            return '';
+        }
         if (d.type === 'quit') {
-            if (this.phase === 'lobby') { this.table.seats.splice(i, 1); if (!this.table.size) this.reset(); else this.n++; return ''; }
+            if (this.phase === 'lobby') { this.table.seats.splice(i, 1); if (!this.table.humans.length) this.reset(); else this.n++; return ''; }
             if (this.phase === 'playing') {
                 this.table.leave(client);
                 this.n++;
-                if (!this.table.seats.some((s) => !s.left)) { this.reason = 'Everyone left.'; this.finish(now, true); }
+                if (!this.table.seats.some((s) => !s.left && !s.cpu)) { this.reason = 'Everyone left.'; this.finish(now, true); }
                 else if (i === this.table.turn && !this.up.length) this.nextTurn(now);
             }
             return '';
@@ -150,6 +175,56 @@ export class Game {
     }
 
     seat(i) { return this.table.seats[i]; }
+    /** the computer sits down (null when the game is full), at the level asked for or the settings' one */
+    addCpu(level) {
+        const lv = LEVELS.includes(level) ? level : this.s.level;
+        return this.table.addCpu({ name: this.unique(CPU_NAME), team: -1, score: 0, moves: 0, level: lv, mem: new Map() });
+    }
+
+    // ------------------------------------------------------------------------------------- the computer ----
+    /** every computer player sees a card turned: it may note it (a card already noted moves to the newest) */
+    observe(k) {
+        for (const s of this.table.seats) {
+            if (!s.cpu) continue;
+            const b = BRAIN[s.level] ?? BRAIN.normal;
+            if (Math.random() >= b.see) continue;
+            s.mem.delete(k); s.mem.set(k, this.tiles[k]);
+            while (s.mem.size > b.keep) s.mem.delete(s.mem.keys().next().value);
+        }
+    }
+    /** a turn is over: a pair found leaves the memories, and some of what was noted fades */
+    fade(pair) {
+        for (const s of this.table.seats) {
+            if (!s.cpu) continue;
+            const b = BRAIN[s.level] ?? BRAIN.normal;
+            for (const k of pair) s.mem.delete(k);
+            if (b.forget) for (const k of [...s.mem.keys()]) if (Math.random() < b.forget) s.mem.delete(k);
+        }
+    }
+    /** the card the computer in seat i turns now: a pair it remembers, the match of its first card, else one it has not seen */
+    cpuPick(i) {
+        const s = this.seat(i), b = BRAIN[s.level] ?? BRAIN.normal;
+        const down = this.tiles.map((_, k) => k).filter((k) => this.owner[k] < 0 && !this.up.includes(k));
+        if (!down.length) return -1;
+        const known = down.filter((k) => s.mem.has(k) && s.mem.get(k) === this.tiles[k]);
+        const unseen = down.filter((k) => !s.mem.has(k));
+        const any = (list) => list[Math.floor(Math.random() * list.length)];
+        const sure = () => Math.random() >= b.slip;
+        if (!this.up.length) {
+            const by = new Map();
+            for (const k of known) { const p = this.tiles[k]; if (by.has(p)) { if (sure()) return by.get(p); break; } by.set(p, k); }
+            return any(unseen.length ? unseen : down);
+        }
+        const a = this.up[0], match = known.find((k) => this.tiles[k] === this.tiles[a]);
+        if (match !== undefined && sure()) return match;
+        const fresh = unseen.filter((k) => k !== a);
+        return any(fresh.length ? fresh : down);
+    }
+    cpuAct(now) {
+        const i = this.table.turn, k = this.cpuPick(i);
+        if (k >= 0) this.flip(i, k, now);
+        else this.nextTurn(now);
+    }
     unique(name) { let n = name, k = 2; while (this.table.seats.some((s) => s.name === n)) n = `${name.slice(0, 13)} ${k++}`; return n; }
     /** the team asked for, or the smallest one */
     pickTeam(t, self = -1) {
@@ -210,11 +285,13 @@ export class Game {
 
     flip(i, k, now) {
         this.up.push(k); this.flipAt[k] = now; this.n++;
+        this.observe(k);
         if (this.up.length < 2) { this.table.arm(now); return; }
         const s = this.seat(i);
         s.moves++; this.turns++;
         this.table.turnEndsAt = null; this.table.cpuAt = 0;
         const [a, b] = this.up;
+        this.fade(this.tiles[a] === this.tiles[b] ? [a, b] : []);
         if (this.tiles[a] === this.tiles[b]) {
             this.owner[a] = this.owner[b] = i;
             s.score++;
@@ -231,7 +308,7 @@ export class Game {
             this.up = []; this.n++;
             if (this.owner.every((o) => o >= 0)) return this.finish(now, false);
             this.table.arm(now);      // the same player again, with a fresh time
-            if (this.table.auto(this.table.turn)) this.nextTurn(now);   // unless they are away
+            if (this.seat(this.table.turn)?.away) this.nextTurn(now);   // unless they are away (the computer plays on)
         } else {
             for (const k of this.up) this.flipAt[k] = now;
             this.nextTurn(now);
@@ -249,6 +326,7 @@ export class Game {
         if (abandoned) { this.winners = []; return; }
         const sc = this.scores(), top = Math.max(...sc.map((x) => x.score));
         this.winners = sc.filter((x) => x.score === top).map((x) => x.name);
+        this.winSeats = this.teams ? [] : sc.filter((x) => x.score === top).map((x) => x.seat);
         this.topScore = top;
     }
 
@@ -258,8 +336,18 @@ export class Game {
         return Math.max(0, Math.min(1, (this.finishedAt + this.s.partySecs * 1000 - now) / 1000));
     }
 
+    cpuIn() { return !this.teams && this.table.seats.some((s) => s.cpu); }
+    /** the people among the winners (against the computer) */
+    peopleWon() { return this.winSeats.filter((j) => !this.seat(j)?.cpu); }
+
     outcome() {
         if (!this.winners.length) return null;
+        if (this.cpuIn()) {
+            const people = this.peopleWon();
+            if (people.length) return { kind: 'win', vars: { winner: people.map((j) => this.seat(j).name).join(' and '), colour: '', score: this.topScore } };
+            if (this.table.humans.length) return { kind: 'lose', vars: { winner: 'The computer', colour: '', score: this.topScore } };
+            return null;
+        }
         const solo = this.table.size === 1 && !this.teams;
         const who = this.teams ? this.winners.map((n) => `Team ${n}`).join(' and ') : this.winners.join(' and ');
         return { kind: 'win', vars: { winner: who, colour: this.teams ? this.winners[0] : '', score: solo ? this.turns : this.topScore } };
@@ -267,6 +355,12 @@ export class Game {
 
     statResult() {
         if (!this.winners.length) return null;
+        if (this.cpuIn()) {
+            const people = this.table.humans, won = this.peopleWon().map((j) => this.seat(j).name);
+            if (!people.length) return null;
+            const lv = this.table.seats.find((s) => s.cpu).level;
+            return { players: people.map((s) => ({ name: s.name, score: s.score })), winner: won.join(' and '), cpuWon: !won.length, what: 'computer ' + lv };
+        }
         return { players: this.table.seats.map((s) => ({ name: s.name, score: s.score })), winner: this.winners.join(' and '), cpuWon: false,
             what: this.teams ? `${this.teams} teams` : this.table.size === 1 ? 'solo' : 'players' };
     }
@@ -276,14 +370,15 @@ export class Game {
         else if (this.phase === 'playing') {
             if (this.backAt) { if (now >= this.backAt) this.afterPair(now); return; }
             const due = this.table.due(now);
-            if (due === 'cpu') {           // a player away: their turn is skipped
+            if (due === 'cpu' && this.table.current()?.cpu) this.cpuAct(now);   // the computer turns a card
+            else if (due === 'cpu') {           // a player away: their turn is skipped
                 for (const k of this.up) this.flipAt[k] = now;
                 this.nextTurn(now);
             } else if (due === 'timeout') {
                 this.table.missed();
                 for (const k of this.up) this.flipAt[k] = now;
                 this.nextTurn(now);
-                if (this.table.seats.every((s) => s.away)) { this.reason = 'Nobody is playing any more.'; this.finish(now, true); }
+                if (this.table.humans.every((s) => s.away)) { this.reason = 'Nobody is playing any more.'; this.finish(now, true); }
             }
         } else if (this.phase === 'finished' && now - this.finishedAt > this.s.partySecs * 1000) this.reset();
     }
@@ -293,6 +388,7 @@ export class Game {
         if (this.phase === 'lobby') return `${this.table.size} player${this.table.size === 1 ? '' : 's'} ready. Join!`;
         if (this.phase === 'playing') {
             const c = this.table.current();
+            if (c?.cpu) return `🤖 ${c.name} is thinking…`;
             return c ? `${c.name}'s turn${this.teams ? ` (team ${TEAM_NAMES[c.team]})` : ''}` : '';
         }
         if (!this.winners.length) return this.reason || 'The game is over.';
@@ -307,7 +403,8 @@ export class Game {
         const g = this.phase === 'playing' || this.phase === 'finished' ? gridFor(this.tiles.length, this.w - 2, this.h - 2) : null;
         return {
             game: this.id, n: this.n, teams: this.teams, teamNames: TEAM_NAMES.slice(0, this.teams || this.s.teams), setTeams: this.s.teams,
-            seats: t.public((s) => ({ team: s.team, score: s.score, moves: s.moves, left: s.left || undefined })),
+            seats: t.public((s) => ({ team: s.team, score: s.score, moves: s.moves, left: s.left || undefined, level: s.cpu ? s.level : undefined })),
+            level: this.s.level, cpuSeat: this.s.cpuSeat && !(this.phase === 'lobby' ? this.teams : this.s.teams),
             players: t.seats.map((s) => ({ id: s.id, name: s.name })),
             turn: t.turn, turnEndsAt: this.phase === 'playing' && !this.backAt ? t.turnEndsAt : null, up: this.up, matched: this.backAt ? this.matched : undefined,
             faces, owners, cols: g ? g.cols : 0, pics: this.pics.map((p) => p.emoji), set: this.set, turns: this.turns,

@@ -1,8 +1,8 @@
 {
     "id": "escopa",
-    "name": "Escopa",
-    "version": "1",
-    "description": "Escopa (Escoba de 15) on a matrix of the show, played from phones: 2 to 4 players, each hand on its own phone, the table's cards big on the lights; take cards that add up to 15, sweep the table for an escopa; the computer takes the empty seats",
+    "name": "Scopa",
+    "version": "2",
+    "description": "Scopa (Escoba de 15) on a matrix of the show, played from phones: 2 to 4 players, each hand on its own phone, the table's cards big on the lights; take cards that add up to 15, sweep the table for an escopa; the computer takes the empty seats",
     "icon": "🧹",
     "runtime": "node",
     "start": [

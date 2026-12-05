@@ -1,4 +1,4 @@
-  // The visitors' page of Burro: the table (how many, the computer or friends), the cards of the trick, this phone's
+  // The visitors' page of Donkey: the table (how many, the computer or friends), the cards of the trick, this phone's
   // hand (read back from the status with its own key: cardsui.mjs) with the cards it may play lit, and Draw / Pass / Take.
   //@include cards.mjs
   //@include rules.mjs

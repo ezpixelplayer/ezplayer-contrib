@@ -178,7 +178,7 @@ export class Table {
         if (this.kind === 'hearts' && this.H.pass) {
             this.phase = 'passing';
             this.turnEndsAt = now + this.s.turnSecs * 1000;
-            for (let i = 0; i < this.n; i++) if (this.seats[i].cpu) passCards(this.H, i, cpuPass(this.H, i));
+            for (let i = 0; i < this.n; i++) if (this.seats[i].cpu) passCards(this.H, i, cpuPass(this.H, i, this.s.level, this.rand ?? defaultRand));
             this.afterPass(now);
         } else this.toPlay(now);
     }
@@ -192,6 +192,7 @@ export class Table {
         this.nextTurn(now);
     }
 
+    // the computer's seats play at the settings' level (easy, normal, hard); a person out of time gets the normal computer's card
     nextTurn(now) {
         const t = this.H.turn;
         if (t < 0) return;
@@ -247,7 +248,7 @@ export class Table {
             if (t < 0) return;
             if (this.seats[t].cpu) {
                 if (!this.cpuAt) this.cpuAt = now + CPU_MS;
-                if (now >= this.cpuAt) { play(H, t, cpuPlay(H, t)); this.afterPlay(now); }
+                if (now >= this.cpuAt) { play(H, t, cpuPlay(H, t, this.s.level, this.rand ?? defaultRand)); this.afterPlay(now); }
             } else if (now > this.turnEndsAt) {
                 this.away(t, now);
                 play(H, t, cpuPlay(H, t));

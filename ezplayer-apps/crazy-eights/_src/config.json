@@ -69,15 +69,19 @@
   {
    "id": "cpuLevel",
    "type": "select",
-   "label": "🤖 The computer",
+   "label": "🤖 How well the computer plays",
    "options": [
     [
-     "normal",
-     "Normal: keeps its wild cards, attacks a player close to winning"
+     "easy",
+     "😊 Easy: plays any card that fits, sometimes forgets to call"
     ],
     [
-     "easy",
-     "Easy: plays any card that fits, sometimes forgets to call"
+     "normal",
+     "🙂 Normal: keeps its wild cards, attacks a player close to winning"
+    ],
+    [
+     "hard",
+     "😈 Hard: remembers the cards played and who could not follow, keeps its wild and action cards for the right moment, blocks a player close to winning"
     ]
    ],
    "default": "normal"

@@ -15,7 +15,7 @@
 
 import { cleanEnd } from './ending.mjs';
 import { hexRgb, hsv, painter, cleanName, num } from './player.mjs';
-import { makeDeck, shuffle, drawCard, drawPile, drawPip, drawText, drawTextCentred, textWidth, sealHand, cardInfo, cardName, Table, CARD_RGB } from './cards.mjs';
+import { makeDeck, makeRng, shuffle, drawCard, drawPile, drawPip, drawText, drawTextCentred, textWidth, sealHand, cardInfo, cardName, Table, CARD_RGB } from './cards.mjs';
 import { Text, plain } from './lights.mjs';
 import { THEME } from './theme.mjs';
 
@@ -41,7 +41,7 @@ function cleanGame(raw) {
     s.turnSecs = num(raw.turnSecs, 10, 120, s.turnSecs);
     s.lobbySecs = num(raw.lobbySecs, 15, 300, s.lobbySecs);
     s.awayAfter = num(raw.awayAfter, 1, 5, s.awayAfter);
-    if (['easy', 'normal'].includes(raw.cpuLevel)) s.cpuLevel = raw.cpuLevel;
+    if (['easy', 'normal', 'hard'].includes(raw.cpuLevel)) s.cpuLevel = raw.cpuLevel;
     if (['one', 'until'].includes(raw.drawRule)) s.drawRule = raw.drawRule;
     s.partySecs = num(raw.partySecs, 3, 30, s.partySecs);
     return s;
@@ -71,6 +71,98 @@ export function canPlay(variant, c, top, suit, pending) {
     return c[1] === suit || c[0] === top[0];
 }
 
+// the hard computer (Game.cpuHard)
+const HARD_SIMS = 240;     // quick games played for each move (all the moves together)
+const HARD_MARGIN = 0.03;  // the normal computer's move is kept unless another wins clearly more often (3 games in 100)
+
+// ---- the hard computer's look-ahead: quick games played on for a few rounds in its head, with the cards it has not
+// seen dealt at random (but not the suits a player could not follow), everyone playing like the normal computer
+/** the normal computer's choice in a quick game: the index of the card to play, or -1 */
+function simPick(v, h, top, suit, pending, nextLen, rnd) {
+    let best = -1, bestV = -Infinity;
+    for (let k = 0; k < h.length; k++) {
+        const c = h[k];
+        if (!canPlay(v, c, top, suit, pending)) continue;
+        let val = rnd() * 0.5;
+        if (isWild(v, c)) val -= h.length > 2 ? 30 : -5;
+        if (v === 'splash' && 'JSDF'.includes(c[0])) val += nextLen <= 2 ? 25 : 2;
+        if (v === 'maumau' && '78'.includes(c[0])) val += nextLen <= 2 ? 20 : 3;
+        for (const x of h) if (x[1] === c[1]) val += 2;
+        if (val > bestV) { bestV = val; best = k; }
+    }
+    return best;
+}
+/** the suit held most (wild cards left out) */
+function simSuit(v, h) {
+    const suits = v === 'splash' ? 'mocl' : 'SHDC';
+    let best = suits[0], bestN = -1;
+    for (const x of suits) { let n = 0; for (const c of h) if (c[1] === x && !isWild(v, c)) n++; if (n > bestN) { bestN = n; best = x; } }
+    return best;
+}
+const simAfter = (st, i, skip = 0) => ((i + st.dir * (1 + skip)) % st.n + st.n * 2) % st.n;
+function simDraw(st, t, count, rnd) {
+    let got = 0;
+    for (let k = 0; k < count; k++) {
+        if (!st.deck.length) {
+            if (st.pile.length <= 1) break;
+            const top = st.pile.pop();
+            st.deck = shuffle(st.pile, rnd);
+            st.pile = [top];
+        }
+        st.hands[t].push(st.deck.pop()); got++;
+    }
+    return got;
+}
+/** seat t plays its card k (asking for suit when it is a wild card) */
+function simPlay(st, t, k, suit) {
+    const v = st.v, h = st.hands[t], c = h.splice(k, 1)[0];
+    st.pile.push(c);
+    st.suit = isWild(v, c) ? suit : c[1];
+    if (!h.length) { st.winner = t; return; }
+    let skip = 0;
+    if (v === 'maumau') { if (c[0] === '7') st.pending += 2; if (c[0] === '8') skip = 1; }
+    else if (v === 'splash') {
+        if (c[0] === 'J') skip = 1;
+        if (c[0] === 'S') { if (st.n === 2) skip = 1; else st.dir = -st.dir; }
+        if (c[0] === 'D' || c[0] === 'F') { simDraw(st, simAfter(st, t), c[0] === 'D' ? 2 : 4, st.rnd); skip = 1; }
+    }
+    st.turn = simAfter(st, t, skip);
+}
+/** seat t draws (what is pending, or one card, or until one fits); the card drawn is played when it fits */
+function simDrawTurn(st, t, play = true) {
+    const v = st.v, h = st.hands[t];
+    if (st.pending) { simDraw(st, t, st.pending, st.rnd); st.pending = 0; st.turn = simAfter(st, t); return; }
+    let got = 0;
+    if (st.until && v === 'eights') {
+        while (got < 30 && simDraw(st, t, 1, st.rnd)) { got++; if (canPlay(v, h[h.length - 1], st.pile[st.pile.length - 1], st.suit, 0)) break; }
+    } else got = simDraw(st, t, 1, st.rnd);
+    const c = h[h.length - 1];
+    if (play && got && canPlay(v, c, st.pile[st.pile.length - 1], st.suit, 0)) simPlay(st, t, h.length - 1, simSuit(v, h.slice(0, -1)));
+    else st.turn = simAfter(st, t);
+}
+/** plays the quick game on to its end (or maxSteps turns); returns how it went for seat me, 0 to 1 */
+function simRun(st, me, maxSteps) {
+    const v = st.v;
+    for (let step = 0; st.winner < 0 && step < maxSteps; step++) {
+        const t = st.turn, h = st.hands[t];
+        const k = simPick(v, h, st.pile[st.pile.length - 1], st.suit, st.pending, st.hands[simAfter(st, t)].length, st.rnd);
+        if (k < 0) simDrawTurn(st, t);
+        else simPlay(st, t, k, simSuit(v, h.filter((_, x) => x !== k)));
+    }
+    if (st.winner >= 0) return st.winner === me ? 1 : 0;
+    let least = 99;
+    st.hands.forEach((h, j) => { if (j !== me) least = Math.min(least, h.length); });
+    // not over: judged by its cards against the fewest of another player (a wild card kept is worth almost one card less)
+    return 1 / (1 + Math.exp(0.9 * (st.hands[me].length - least - 0.8 * st.hands[me].filter((c) => isWild(v, c)).length)));
+}
+
+/** what a card counts in the usual scoring (8s and wild cards 50, actions 20, faces 10, others their number) */
+function hardPoints(variant, c) {
+    if (isWild(variant, c)) return 50;
+    if (variant === 'splash') return /[0-9]/.test(c[0]) ? +c[0] : 20;
+    return { A: 1, T: 10, J: 10, Q: 10, K: 10 }[c[0]] ?? +c[0];
+}
+
 export class Game {
     constructor(s) { this.s = s; this.id = 0; this.reset(); }
 
@@ -85,6 +177,7 @@ export class Game {
         this.last = null;               // { seat, card, at, what }
         this.log = [];                  // the last few things that happened, for the phones
         this.nameText = null;
+        this.mem = { full: {}, lacks: [] };   // what the hard computer remembers (see cpuHard)
     }
 
     get top() { return this.pile[this.pile.length - 1] ?? ''; }
@@ -167,6 +260,11 @@ export class Game {
         let c = this.deck.pop(), tries = 0;
         while (isSpecial(this.variant, c) && tries++ < 50) { this.deck.unshift(c); c = this.deck.pop(); }
         this.pile = [c]; this.suit = c[1]; this.pending = 0; this.drew = false;
+        // the hard computer's memory: every card of the game (so the ones not seen yet are known), and the suits or
+        // colours each player could not follow (they drew instead)
+        const full = {};
+        for (const x of deckFor(this.variant, n)) full[x] = (full[x] ?? 0) + 1;
+        this.mem = { full, lacks: this.table.seats.map(() => '') };
         this.phase = 'playing'; this.n++;
         this.last = { seat: -1, card: c, at: now, what: 'start' };
         this.note(`${VARIANT_NAMES[this.variant]}: ${cardName(c)} starts the pile`);
@@ -194,6 +292,7 @@ export class Game {
             s.hand.push(this.deck.pop()); got++;
         }
         if (got) s.called = false;
+        if (got >= 2 && this.mem.lacks[i] !== undefined) this.mem.lacks[i] = '';   // a handful of new cards: it may follow again
         return got;
     }
 
@@ -211,6 +310,7 @@ export class Game {
         this.suit = wild ? suit : card[1];
         this.last = { seat: i, card, at: now, what: 'play' };
         this.drew = false;
+        if (this.mem.lacks[i]) this.mem.lacks[i] = this.mem.lacks[i].replace(this.suit, '');   // it had that suit after all
         this.note(`${s.name}: ${cardName(card)}${wild ? ` (${SUIT_WORD[this.suit]})` : ''}`);
         if (!s.hand.length) { this.end(i, now); return ''; }
         // "Mau!" / "Last card!": forgetting it with one card left costs cards
@@ -248,6 +348,7 @@ export class Game {
             this.endTurn(now, 0);
             return '';
         }
+        if (this.mem.lacks[i] !== undefined && !this.mem.lacks[i].includes(this.suit)) this.mem.lacks[i] += this.suit;   // could not follow
         if (this.s.drawRule === 'until' && this.variant === 'eights') {
             let got = 0;
             while (got < 30 && this.take(i, 1)) { got++; if (canPlay(this.variant, s.hand[s.hand.length - 1], this.top, this.suit, 0)) break; }
@@ -270,6 +371,7 @@ export class Game {
 
     /** the computer's move for seat i (a computer player, or a person away or out of time) */
     cpuMove(i, now) {
+        if (this.s.cpuLevel === 'hard') return this.cpuHard(i, now);
         const s = this.seat(i);
         const can = this.playable(i);
         if (!can.length) {
@@ -296,13 +398,138 @@ export class Game {
         const c = s.hand[pick];
         this.play(i, c, this.bestSuit(s.hand.filter((_, k) => k !== pick), c), this.cpuCalls(), now);
     }
-    cpuCalls() { return this.s.cpuLevel === 'normal' || Math.random() < 0.75; }
+    cpuCalls() { return this.s.cpuLevel !== 'easy' || Math.random() < 0.75; }
     bestSuit(hand, played) {
         if (!isWild(this.variant, played)) return '';
         const suits = this.variant === 'splash' ? 'mocl' : 'SHDC';
         const count = [...suits].map((x) => [x, hand.filter((c) => c[1] === x && !isWild(this.variant, c)).length]);
         count.sort((a, b) => b[1] - a[1] || Math.random() - 0.5);
         return count[0][0];
+    }
+
+    // ------------------------------------------------------------------------------- the hard computer ----
+    // It counts the cards: the ones not seen yet are the whole deck less the discard pile and its own hand. It
+    // remembers the suits (colours) each player could not follow (mem.lacks). Before a move it tries each card that
+    // fits in many worlds that fit what it knows, plays each world on for a few rounds, and picks the move that comes
+    // out best: so it keeps its wild and action cards for when they count, passes the 7s on in Mau-Mau, blocks a
+    // player close to winning. A wild card asks for the suit it holds most and the next player lacks. It never
+    // forgets to call.
+
+    /** how worrying seat j is: 8 with one card left, 4 with two, 2 with three... */
+    hardThreat(j) { return 8 / 2 ** Math.max(0, (this.seat(j)?.hand.length ?? 9) - 1); }
+
+    /** the cards seat i has not seen: { code: how many } */
+    hardUnseen(i) {
+        const u = { ...this.mem.full };
+        for (const c of this.pile) if (u[c]) u[c]--;
+        for (const c of this.seat(i).hand) if (u[c]) u[c]--;
+        return u;
+    }
+
+    /** the chance that seat j holds a card for which ok(card) is true (u: the cards not seen) */
+    hardChance(u, j, ok) {
+        const n = this.seat(j)?.hand.length ?? 0;
+        let all = 0, good = 0;
+        for (const c in u) { if (u[c] > 0) { all += u[c]; if (ok(c)) good += u[c]; } }
+        return all && n ? 1 - (1 - good / all) ** n : 0;
+    }
+
+    /** the chance that seat j can play on top card top with suit asked (a suit it could not follow before: not that) */
+    hardFollow(u, j, top, suit) {
+        const lacks = this.mem.lacks[j] ?? '';
+        return this.hardChance(u, j, (c) => canPlay(this.variant, c, top, suit, 0)
+            && !(lacks.includes(suit) && c[1] === suit && c[0] !== top[0] && !isWild(this.variant, c)));
+    }
+
+    /** the suit (colour) to ask for with wild card played, the hand left being rest, answered by seat resp */
+    hardSuit(rest, played, resp, u) {
+        const suits = this.variant === 'splash' ? 'mocl' : 'SHDC';
+        let best = suits[0], bestV = -Infinity;
+        for (const x of suits) {
+            let v = rest.filter((c) => c[1] === x && !isWild(this.variant, c)).length + Math.random() * 0.01;
+            if (resp >= 0 && resp !== this.table.turn) v += (1 - this.hardFollow(u, resp, played, x)) * (0.6 + 0.5 * this.hardThreat(resp));
+            if (v > bestV) { bestV = v; best = x; }
+        }
+        return best;
+    }
+
+    /** who plays after card c played by seat i (i itself after a jump, a +2 or a +4 with two players) */
+    hardResp(i, c) {
+        const v = this.variant, n = this.table.size;
+        if ((v === 'maumau' && c[0] === '8') || (v === 'splash' && 'JDF'.includes(c[0]))) return this.table.after(i, 1);
+        if (v === 'splash' && c[0] === 'S') return n === 2 ? i : ((i - this.table.dir) % n + n) % n;
+        return this.table.after(i);
+    }
+
+    /** a world that fits what seat i knows: the cards it has not seen (pool) dealt at random to the others and the deck */
+    hardWorld(i, pool, rnd) {
+        const v = this.variant, p = shuffle(pool.slice(), rnd);
+        const hands = this.table.seats.map((s, j) => {
+            if (j === i) return s.hand.slice();
+            const need = s.hand.length, lacks = this.mem.lacks[j] ?? '', got = [];
+            for (let x = p.length - 1; x >= 0 && got.length < need; x--) {
+                const c = p[x];
+                if (!lacks || isWild(v, c) || !lacks.includes(c[1])) { got.push(c); p.splice(x, 1); }
+            }
+            while (got.length < need && p.length) got.push(p.pop());
+            return got;
+        });
+        return { v, n: hands.length, hands, deck: p, pile: this.pile.slice(), suit: this.suit, pending: this.pending, dir: this.table.dir,
+            turn: i, winner: -1, until: this.s.drawRule === 'until' };
+    }
+
+    cpuHard(i, now) {
+        const s = this.seat(i), v = this.variant, h = s.hand;
+        const can = this.playable(i);
+        if (!can.length) {
+            if (this.drew) { this.endTurn(now, 0); return; }
+            this.drawTurn(i, now);   // nothing fits: draw (the cards pending, or one)
+            if (this.drew && this.phase === 'playing' && this.table.turn === i) this.cpuHard(i, now);   // the card drawn fits: play it or keep it
+            return;
+        }
+        // the moves: each card that fits (a wild card asking for the suit it holds and the next player lacks), and
+        // drawing (or, after a draw, passing)
+        const u = this.hardUnseen(i), moves = [], seen = new Set();
+        for (const k of can) {
+            const c = h[k];
+            if (h.length === 1) { this.play(i, c, isWild(v, c) ? simSuit(v, []) : '', true, now); return; }   // the last card: it wins
+            if (seen.has(c)) continue;
+            seen.add(c);
+            moves.push({ k, suit: isWild(v, c) ? this.hardSuit(h.filter((_, x) => x !== k), c, this.hardResp(i, c), u) : '' });
+        }
+        if (this.drew || this.pending) moves.push({ k: -1 });   // pass after a draw, or take the cards pending
+        // each move is tried in the same worlds, and the quick game played on
+        const pool = [];
+        for (const c in u) for (let m = 0; m < u[c]; m++) pool.push(c);
+        const worlds = Math.max(6, Math.round(HARD_SIMS / moves.length)), tot = moves.map(() => 0);
+        const seed = Math.floor(Math.random() * 2 ** 31);
+        for (let w = 0; w < worlds; w++) {
+            const base = this.hardWorld(i, pool, makeRng(seed + w * 7919));
+            moves.forEach((mv, m) => {
+                const st = { ...base, hands: base.hands.map((x) => x.slice()), deck: base.deck.slice(), pile: base.pile.slice(), rnd: makeRng(seed + w * 7919 + 1) };
+                if (mv.k >= 0) simPlay(st, i, mv.k, mv.suit);
+                else if (this.drew) st.turn = simAfter(st, i);
+                else simDrawTurn(st, i);
+                tot[m] += simRun(st, i, Math.max(16, 4 * st.n));   // about four rounds (eight with two players), then judged by the cards left
+            });
+        }
+        if (!this.drew) {   // the normal computer's move gets a head start: another must be clearly better
+            const k0 = simPick(v, h, this.top, this.suit, this.pending, this.seat(this.table.after(i)).hand.length, Math.random);
+            const m0 = moves.findIndex((mv) => mv.k >= 0 && h[mv.k] === h[k0]);
+            if (m0 >= 0) tot[m0] += HARD_MARGIN * worlds;
+        }
+        // someone is about to win: a little more for getting rid of the cards that count most (8s and wild cards 50,
+        // actions 20, faces 10)
+        if (this.table.seats.some((x, j) => j !== i && x.hand.length <= 2)) moves.forEach((mv, m) => { if (mv.k >= 0) tot[m] += worlds * 0.02 * hardPoints(v, h[mv.k]) / 50; });
+        let best = 0;
+        tot.forEach((t, m) => { if (t > tot[best]) best = m; });
+        const mv = moves[best];
+        if (mv.k >= 0) this.play(i, h[mv.k], mv.suit, true, now);
+        else if (this.drew) this.endTurn(now, 0);
+        else {
+            this.drawTurn(i, now);
+            if (this.drew && this.phase === 'playing' && this.table.turn === i) this.cpuHard(i, now);
+        }
     }
 
     end(winner, now) {

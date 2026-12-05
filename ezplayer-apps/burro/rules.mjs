@@ -2,7 +2,7 @@
 // This code is licensed under the Affero General Public License, version 3.0 or later.  Other licenses may be available from the copyright holders.
 
 /**
- * The rules of Burro, the Portuguese card game for children, with nothing about the lights or the phones.
+ * The rules of Donkey, the Portuguese card game for children, with nothing about the lights or the phones.
  * Everyone gets the same number of cards and the rest is the deck. The first player plays any card; the others must
  * follow its suit, and whoever cannot draws from the deck until a card of that suit comes. When everyone has played,
  * the highest card of the suit wins the trick: those cards leave the game and the winner starts the next trick. Whoever

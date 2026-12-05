@@ -1,4 +1,4 @@
-  // The visitors' page of Escopa: the table (how many, the computer or friends), the cards on the table, this phone's
+  // The visitors' page of Scopa: the table (how many, the computer or friends), the cards on the table, this phone's
   // hand (read back from the status with its own key: cardsui.mjs) and the takes it can make, the points of each round.
   //@include cards.mjs
   //@include rules.mjs
@@ -27,7 +27,7 @@
       for (const t of caps) {
         const sweep = t.length === table.length;
         const b = document.createElement('button'); b.type = 'button'; b.className = 'btn';
-        b.textContent = (sweep ? '🧹 ESCOPA! Take all: ' : 'Take ') + t.map(cardText).join(' + ');
+        b.textContent = (sweep ? '🧹 SCOPA! Take all: ' : 'Take ') + t.map(cardText).join(' + ');
         b.onclick = () => { sendMove({ card: picked, take: t }); picked = -1; };
         opts.push(b);
       }
@@ -43,7 +43,7 @@
     el('scoreP').classList.toggle('hidden', !scores);
     if (scores) {
       el('scoreLabel').textContent = s.phase === 'finished' ? 'The last round' : 'The points of round ' + s.round + (s.points ? ' (the game is to ' + s.points + ')' : '');
-      const head = ['', 'Cards', '♦', '7♦', 'Setenta', 'Escopas', 'Round', 'Total'];
+      const head = ['', 'Cards', '♦', '7♦', 'Setenta', 'Scopas', 'Round', 'Total'];
       const rows = [head].concat((s.seats || []).map((p, i) => { const r = scores[i] || {};
         return [p.name, r.nCards + (r.cards ? ' ★' : ''), r.nCoins + (r.coins ? ' ★' : ''), r.seven ? '★' : '', (r.setenta > 0 ? r.setenta : '–') + (r.prime ? ' ★' : ''), r.escopas || '', '+' + (r.total || 0), (s.totals || [])[i] || 0]; }));
       el('score').replaceChildren(...rows.map((r, k) => { const tr = document.createElement('tr'); r.forEach((v) => { const td = document.createElement(k ? 'td' : 'th'); td.textContent = v; tr.append(td); }); return tr; }));

@@ -35,6 +35,27 @@
    "end": true
   },
   {
+   "id": "level",
+   "type": "select",
+   "label": "🤖 How well the computer plays",
+   "options": [
+    [
+     "easy",
+     "😊 Easy"
+    ],
+    [
+     "normal",
+     "🙂 Normal"
+    ],
+    [
+     "hard",
+     "😈 Hard"
+    ]
+   ],
+   "default": "normal",
+   "end": true
+  },
+  {
    "section": "⏱️ Players and time"
   },
   {
@@ -507,6 +528,7 @@
  "basic": [
   "limit",
   "passing",
-  "turnSecs"
+  "turnSecs",
+  "level"
  , "display"]
 }

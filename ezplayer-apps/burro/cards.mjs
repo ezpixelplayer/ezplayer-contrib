@@ -3,7 +3,7 @@
 
 /**
  * Playing cards, the part the app and the phones share (the phone page includes this file): a card is one small number,
- * suit * 16 + rank, with suit 0 ♠ spades, 1 ♥ hearts, 2 ♦ diamonds (the coins of Escopa), 3 ♣ clubs, and rank 1 = ace,
+ * suit * 16 + rank, with suit 0 ♠ spades, 1 ♥ hearts, 2 ♦ diamonds (the coins of Scopa), 3 ♣ clubs, and rank 1 = ace,
  * 2 to 10, 11 jack, 12 queen, 13 king. The same in every card game of this pack (escopa, burro, poker).
  *
  * A hand is secret, but the app's status goes to every phone: so each phone sends a random key of its own when it sits
@@ -23,7 +23,7 @@ export const cardText = (c) => RANKS[rankOf(c)] + SUITS[suitOf(c)];
 export const cardName = (c) => RANK_NAMES[rankOf(c)] + ' of ' + SUIT_NAMES[suitOf(c)];
 export const isCard = (c) => Number.isInteger(c) && c >= 0 && c < 64 && rankOf(c) >= 1 && rankOf(c) <= 13;
 
-/** a full deck: 52 cards, or the 40 of Escopa and Burro (no 8, 9, 10) */
+/** a full deck: 52 cards, or the 40 of Scopa and Donkey (no 8, 9, 10) */
 export function deck(size = 52) {
     const out = [];
     for (let s = 0; s < 4; s++) for (let r = 1; r <= 13; r++) if (size !== 40 || r <= 7 || r >= 11) out.push(card(s, r));

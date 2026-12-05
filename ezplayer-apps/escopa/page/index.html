@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#0d0a16">
-<title>Escopa</title>
+<title>Scopa</title>
 <style>
   :root { color-scheme: dark; --bg: #0d0a16; --panel: #1a1428; --raise: #261d3a; --line: #3a2d52; --text: #fff; --dim: #bfb3d4; --accent: #ffc83c; --c1: #ff2a2a; --c2: #2a7bff; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -67,7 +67,7 @@
 </style>
 </head>
 <body>
-<h1>🧹 Escopa</h1>
+<h1>🧹 Scopa</h1>
 <div class="panel" id="namePanel">
   <label for="name">Your name</label>
   <input type="text" id="name" maxlength="16" placeholder="Your name" autocomplete="off">
@@ -95,7 +95,7 @@
   <label id="scoreLabel">The points of the round</label>
   <table class="score" id="score"></table>
 </div>
-<details class="panel"><summary>How to play Escopa</summary><div class="rules">Each player has 3 cards and 4 are face up on the table. On your turn play one card: it takes cards of the table that add up to <b>15</b> with it (ace 1, 2 to 7, jack 8, queen 9, king 10). If it takes nothing it stays on the table. Taking <b>every</b> card on the table is an <b>escopa</b>: one point! When the hands are empty 3 more cards are dealt, until the deck is over. Then the points: the most cards, the most ♦ coins, the 7♦, the best <b>setenta</b> (the best card of each suit: 7 is worth most, then 6, ace, 5…) and each escopa.</div></details>
+<details class="panel"><summary>How to play Scopa</summary><div class="rules">Each player has 3 cards and 4 are face up on the table. On your turn play one card: it takes cards of the table that add up to <b>15</b> with it (ace 1, 2 to 7, jack 8, queen 9, king 10). If it takes nothing it stays on the table. Taking <b>every</b> card on the table is an <b>escopa</b>: one point! When the hands are empty 3 more cards are dealt, until the deck is over. Then the points: the most cards, the most ♦ coins, the 7♦, the best <b>setenta</b> (the best card of each suit: 7 is worth most, then 6, ace, 5…) and each escopa.</div></details>
 <button class="btn ghost hidden" id="quit">Leave the game</button>
 
 <div id="timer"></div>
@@ -120,14 +120,14 @@
   }
   const secsLeft = (at) => Math.max(0, Math.ceil((at - nowMs()) / 1000));
   let draw = () => {}, tickGame = () => '', onStatus = () => {};
-  // The visitors' page of Escopa: the table (how many, the computer or friends), the cards on the table, this phone's
+  // The visitors' page of Scopa: the table (how many, the computer or friends), the cards on the table, this phone's
   // hand (read back from the status with its own key: cardsui.mjs) and the takes it can make, the points of each round.
 // This code is copyrighted.  The copyright holder is determined as documented in the Github repository history.
 // This code is licensed under the Affero General Public License, version 3.0 or later.  Other licenses may be available from the copyright holders.
 
 /**
  * Playing cards, the part the app and the phones share (the phone page includes this file): a card is one small number,
- * suit * 16 + rank, with suit 0 ♠ spades, 1 ♥ hearts, 2 ♦ diamonds (the coins of Escopa), 3 ♣ clubs, and rank 1 = ace,
+ * suit * 16 + rank, with suit 0 ♠ spades, 1 ♥ hearts, 2 ♦ diamonds (the coins of Scopa), 3 ♣ clubs, and rank 1 = ace,
  * 2 to 10, 11 jack, 12 queen, 13 king. The same in every card game of this pack (escopa, burro, poker).
  *
  * A hand is secret, but the app's status goes to every phone: so each phone sends a random key of its own when it sits
@@ -147,7 +147,7 @@ const cardText = (c) => RANKS[rankOf(c)] + SUITS[suitOf(c)];
 const cardName = (c) => RANK_NAMES[rankOf(c)] + ' of ' + SUIT_NAMES[suitOf(c)];
 const isCard = (c) => Number.isInteger(c) && c >= 0 && c < 64 && rankOf(c) >= 1 && rankOf(c) <= 13;
 
-/** a full deck: 52 cards, or the 40 of Escopa and Burro (no 8, 9, 10) */
+/** a full deck: 52 cards, or the 40 of Scopa and Donkey (no 8, 9, 10) */
 function deck(size = 52) {
     const out = [];
     for (let s = 0; s < 4; s++) for (let r = 1; r <= 13; r++) if (size !== 40 || r <= 7 || r >= 11) out.push(card(s, r));
@@ -190,7 +190,7 @@ function unscramble(hex, key, nonce) {
 // This code is licensed under the Affero General Public License, version 3.0 or later.  Other licenses may be available from the copyright holders.
 
 /**
- * The rules of Escopa (Escoba de 15, the cousin of the Italian Scopa), with nothing about the lights or the phones.
+ * The rules of Scopa (Escoba de 15, the cousin of the Italian Scopa), with nothing about the lights or the phones.
  * 40 cards: ace to 7, and jack, queen, king worth 8, 9 and 10. A card played takes cards of the table that add up to 15
  * with it; taking every card on the table is an escopa. At the end of a round: 1 point for the most cards, 1 for the
  * most coins (♦ diamonds), 1 for the 7 of coins, 1 for the best setenta (the "prime": the best card of each suit,
@@ -401,7 +401,7 @@ setInterval(() => { if (status.holdUntil && Math.abs(status.holdUntil - (Date.no
       for (const t of caps) {
         const sweep = t.length === table.length;
         const b = document.createElement('button'); b.type = 'button'; b.className = 'btn';
-        b.textContent = (sweep ? '🧹 ESCOPA! Take all: ' : 'Take ') + t.map(cardText).join(' + ');
+        b.textContent = (sweep ? '🧹 SCOPA! Take all: ' : 'Take ') + t.map(cardText).join(' + ');
         b.onclick = () => { sendMove({ card: picked, take: t }); picked = -1; };
         opts.push(b);
       }
@@ -417,7 +417,7 @@ setInterval(() => { if (status.holdUntil && Math.abs(status.holdUntil - (Date.no
     el('scoreP').classList.toggle('hidden', !scores);
     if (scores) {
       el('scoreLabel').textContent = s.phase === 'finished' ? 'The last round' : 'The points of round ' + s.round + (s.points ? ' (the game is to ' + s.points + ')' : '');
-      const head = ['', 'Cards', '♦', '7♦', 'Setenta', 'Escopas', 'Round', 'Total'];
+      const head = ['', 'Cards', '♦', '7♦', 'Setenta', 'Scopas', 'Round', 'Total'];
       const rows = [head].concat((s.seats || []).map((p, i) => { const r = scores[i] || {};
         return [p.name, r.nCards + (r.cards ? ' ★' : ''), r.nCoins + (r.coins ? ' ★' : ''), r.seven ? '★' : '', (r.setenta > 0 ? r.setenta : '–') + (r.prime ? ' ★' : ''), r.escopas || '', '+' + (r.total || 0), (s.totals || [])[i] || 0]; }));
       el('score').replaceChildren(...rows.map((r, k) => { const tr = document.createElement('tr'); r.forEach((v) => { const td = document.createElement(k ? 'td' : 'th'); td.textContent = v; tr.append(td); }); return tr; }));

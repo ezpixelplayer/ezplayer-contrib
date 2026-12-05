@@ -4,7 +4,8 @@
 
 The memory game on a matrix of the show: the **cards lie face down on the lights** and the **phones take turns** to
 turn two over from the visitors' page. A pair stays up in the finder's colour and they play again; two different
-pictures turn back. **Alone** (in as few turns as you can), **each for themselves** or **in teams** (2 to 4), with
+pictures turn back. **Alone** (in as few turns as you can), **against the computer** (🤖 easy, normal or hard),
+**each for themselves** or **in teams** (2 to 4), with
 **pictures of the season or the theme**: Christmas trees and baubles, pumpkins and bats, eggs and bunnies… The winner
 goes on the lights with the party of the other games.
 
@@ -39,6 +40,11 @@ Plain Node (22+), no dependencies.
 - **The pictures**: this app's theme (Christmas; each theme pack has its own), the season (by today's date: Christmas in
   December, New Year on 31 December and 1 January, Valentine's Day, Carnival, Easter, Children's Day on 1 June, 4th of
   July, Halloween in October, Thanksgiving in November, shapes and colours the rest of the year), or one set.
+- **🤖 How well the computer plays**: 😊 Easy, 🙂 Normal (the default) or 😈 Hard; the level a phone sees picked
+  first when it plays the computer (it can pick another). **Easy** notes only half the cards it sees, holds 4 at most,
+  forgets fast and often misses what it knew; **Normal** notes most cards, holds 10 and sometimes slips; **Hard**
+  remembers every card it has seen and always takes a pair it knows. **The computer may take a seat in an open game**
+  (on by default): in a game of each for themselves, the one who opened it can add the computer.
 - **Players**: each for themselves (or alone) or 2, 3 or 4 teams; most players in a game (20); seconds friends have to
   join (45); seconds for a turn (20); turns missed in a row before a player is skipped (2; they come back by playing);
   seconds two different cards stay up (2); seconds of party at the end (10).
@@ -46,21 +52,27 @@ Plain Node (22+), no dependencies.
 
 ## Play
 
-Type a name and tap **Play alone**, or **Open a game** for friends to **Join the game** from their phones (in teams,
+Type a name and tap **Play alone**, **🤖 Play the computer** (pick how hard first: 😊 Easy, 🙂 Normal, 😈 Hard), or
+**Open a game** for friends to **Join the game** from their phones (in teams,
 pick a team or 🎲 any: the smallest team). The one who opened it taps **Start now** (or the game starts when the time
-to join is up). Late players may still join; they play from the next turn.
+to join is up); in a game of each for themselves the one who opened it can tap **🤖 Add the computer** (at the level
+picked; tap again to take it out). Late players may still join; they play from the next turn. The computer plays on
+the lights: a short pause to think, then its first card turns, another pause, then its second, so everyone can watch
+it (and learn from its cards, as it learns from yours).
 
 On your turn your phone says so (and buzzes): tap a face-down card on the phone's grid, the same grid as on the lights,
 then a second one. The cards turn over on the matrix. A pair stays up, flashes in your colour (your team's colour) and
 you play again; two different cards stay up a moment, then turn back and the next player plays. In teams the turn goes
 team by team, and each team's players take it in turn.
 
-When every pair is found, the player (or team) with the most pairs wins; a draw names everyone who has the most. Alone,
+When every pair is found, the player (or team) with the most pairs wins; a draw names everyone who has the most. Against
+the computer, a person who draws with it wins too; when the computer has the most pairs, the computer wins. Alone,
 the score is the number of turns it took. Between games the matrix goes back to the show.
 
 ## Events
 
-The page sends `new` (`name`, `team`, `solo` true to start alone at once), `join` (`name`, `team`; in the lobby it also
+The page sends `new` (`name`, `team`, `solo` true to start alone at once, `cpu` true to play the computer at once
+with `level` easy, normal or hard), `cpu` (the one who opened the game adds the computer at `level`, or takes it out), `join` (`name`, `team`; in the lobby it also
 changes your team), `start`, `pick` (`tile` the card's number, left to right and top to bottom, `game`, `n` the move
 number the phone saw, so a tap sent twice counts once), `quit`.
 
@@ -90,15 +102,14 @@ A section of the settings, **🎉 When someone wins or loses**, all off by defau
 
 Every part works on its own: only the sound, only the words, only the machine, or everything.
 
-**In this game:** there is no loss: the ending plays for the winner (`{winner}`: a player, players who drew, or a team,
-`{score}` their pairs) and for someone who played alone (`{score}`: the turns it took). Nothing happens when everyone
-left.
+**In this game:** the win plays for the winner (`{winner}`: a player, players who drew, or a team, `{score}` their
+pairs) and for someone who played alone (`{score}`: the turns it took). The loss plays when **the computer wins**
+(`{winner}`: "The computer", `{score}` its pairs; the words "The computer wins with {score} pairs!"), and the
+statistics count it as a game the computer won. Nothing happens when everyone left, or when only the computer played.
 
 ## Changes
 
 - **Version 1:** first version: memory on the lights for 1 to 100 players or 2 to 4 teams, 13 sets of pictures that
   follow the theme or the season, the endings and the statistics like the other games.
-
-## Changes
-
-- **Version 1:** 📽️ a projector or a screen: the new setting "How the matrix is seen" (Auto, LED lights, a projector or a screen). When EZPlayer's Virtual Matrix (EZPlayer 0.7 and later: Settings, Virtual Matrix) shows the matrix as a picture, on a projector or a TV over HDMI, a window for LED panel software or a browser, Auto sees it by itself; the app then draws with more pixels and with smooth letters instead of the square blocks that suit LEDs.
+- **Version 1 (also):** 📽️ a projector or a screen: the new setting "How the matrix is seen" (Auto, LED lights, a projector or a screen). When EZPlayer's Virtual Matrix (EZPlayer 0.7 and later: Settings, Virtual Matrix) shows the matrix as a picture, on a projector or a TV over HDMI, a window for LED panel software or a browser, Auto sees it by itself; the app then draws with more pixels and with smooth letters instead of the square blocks that suit LEDs.
+- **Version 2:** a settings value such as "constructor" for the pictures no longer stops the game (it was taken for a set of pictures); the Christmas set is used. Also 🤖 play the computer: the new button Play the computer (and Add the computer in an open game, each for themselves), with the computer's turns shown on the lights; the new setting "How well the computer plays" (😊 Easy forgets fast, 🙂 Normal remembers a fair number, 😈 Hard remembers every card it has seen).

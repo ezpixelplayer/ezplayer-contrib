@@ -2,7 +2,7 @@
 // This code is licensed under the Affero General Public License, version 3.0 or later.  Other licenses may be available from the copyright holders.
 
 /**
- * The rules of Escopa (Escoba de 15, the cousin of the Italian Scopa), with nothing about the lights or the phones.
+ * The rules of Scopa (Escoba de 15, the cousin of the Italian Scopa), with nothing about the lights or the phones.
  * 40 cards: ace to 7, and jack, queen, king worth 8, 9 and 10. A card played takes cards of the table that add up to 15
  * with it; taking every card on the table is an escopa. At the end of a round: 1 point for the most cards, 1 for the
  * most coins (♦ diamonds), 1 for the 7 of coins, 1 for the best setenta (the "prime": the best card of each suit,

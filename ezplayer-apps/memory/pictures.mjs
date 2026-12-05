@@ -124,7 +124,7 @@ export function seasonSet(date = new Date()) {
 
 /** count pictures from a set (filled with shapes when the set is short), each { key, name, emoji, rows, col } */
 export function picturesFor(set, count) {
-    const names = [...(SETS[set] ?? SETS.christmas)];
+    const names = [...(Object.hasOwn(SETS, set) ? SETS[set] : SETS.christmas)];   // only a set of our own (not "constructor", "__proto__"…)
     for (const x of SETS.shapes) if (names.length < count && !names.includes(x)) names.push(x);
     return names.slice(0, count).map((key) => picture(key));
 }

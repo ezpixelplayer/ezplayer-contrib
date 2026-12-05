@@ -1,12 +1,12 @@
 {
- "title": "Bisca",
+ "title": "Briscola",
  "icon": "🂡",
  "min": [
   16,
   16
  ],
  "fps": 15,
- "intro": "Bisca, the Portuguese card game, from the visitors' phones: two players, or four in two pairs (the computer takes the empty seats). Three cards in the hand (nine in Bisca de 9), everyone draws from the stock after each trick, the trump turned up under the stock. Each hand is on its own phone; the trick, the trump, the stock and the score are on the matrix. A 11, 7 10, K 4, J 3, Q 2; more than 60 wins the hand. Pick the matrix, then Save.",
+ "intro": "Briscola (the Portuguese Bisca), from the visitors' phones: two players, or four in two pairs (the computer takes the empty seats). Three cards in the hand (nine in 9-card Briscola), everyone draws from the stock after each trick, the trump turned up under the stock. Each hand is on its own phone; the trick, the trump, the stock and the score are on the matrix. A 11, 7 10, K 4, J 3, Q 2; more than 60 wins the hand. Pick the matrix, then Save.",
  "fields": [
   {"id": "display", "type": "select", "label": "📽️ How the matrix is seen", "options": [["auto", "Auto: a projector or screen when EZPlayer's Virtual Matrix shows it, else LED lights"], ["lights", "LED lights"], ["screen", "A projector or a screen (TV, monitor, LED panel software)"]], "default": "auto", "end": true, "hint": "To show it on a projector or a TV: in EZPlayer open Settings, Virtual Matrix, Add output, pick this matrix, Show: Full screen on the projector's display (HDMI), and Smooth for a wall. On a projector or a screen the app draws with more pixels and smooth letters instead of the square blocks that suit LEDs. Taken at the next game."},
   {
@@ -19,11 +19,11 @@
    "options": [
     [
      "b3",
-     "Bisca de 3: 3 cards in the hand"
+     "3-card Briscola: 3 cards in the hand"
     ],
     [
      "b9",
-     "Bisca de 9: 9 cards in the hand"
+     "9-card Briscola: 9 cards in the hand"
     ]
    ],
    "default": "b3"
@@ -55,6 +55,27 @@
    "min": 1,
    "max": 10,
    "default": 4,
+   "end": true
+  },
+  {
+   "id": "level",
+   "type": "select",
+   "label": "🤖 How well the computer plays",
+   "options": [
+    [
+     "easy",
+     "😊 Easy"
+    ],
+    [
+     "normal",
+     "🙂 Normal"
+    ],
+    [
+     "hard",
+     "😈 Hard"
+    ]
+   ],
+   "default": "normal",
    "end": true
   },
   {
@@ -531,6 +552,7 @@
   "variant",
   "players",
   "wins",
-  "turnSecs"
+  "turnSecs",
+  "level"
  , "display"]
 }
