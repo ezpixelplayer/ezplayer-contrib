@@ -1,0 +1,19 @@
+  .lastrow { display: flex; align-items: center; justify-content: center; gap: 14px; }
+  .ball { width: 74px; height: 74px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font: 900 30px system-ui, sans-serif; color: #fff;
+    box-shadow: inset -6px -8px 0 rgba(0,0,0,.25), 0 0 0 3px #fff; text-shadow: 0 2px 2px rgba(0,0,0,.4); }
+  .ball.small { width: 34px; height: 34px; font-size: 14px; box-shadow: inset -3px -4px 0 rgba(0,0,0,.25), 0 0 0 2px #fff; }
+  .prev { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+  .card { display: grid; gap: 4px; background: #fff; padding: 6px; border-radius: 12px; }
+  .card div { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border-radius: 6px; font: 800 17px system-ui, sans-serif; color: #1b1530; background: #f1ecff; }
+  .card div.empty { background: #d9d2f0; }
+  .card div.hit { color: #fff; }
+  .card div.free { background: #ffd23f; font-size: 13px; }
+  .card div.head { background: none; color: #1b1530; font-size: 15px; aspect-ratio: auto; }
+  .stage { text-align: center; font: 800 18px system-ui, sans-serif; color: var(--accent); }
+  .meta { text-align: center; color: var(--dim); font-size: 14px; }
+  .board { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; }
+  .board span { font: 700 11px system-ui, sans-serif; text-align: center; padding: 3px 0; border-radius: 4px; background: var(--raise); color: var(--dim); }
+  .board span.on { background: var(--accent); color: #1a1200; }
+  .bingo { font-size: 26px; padding: 18px; }
+  .won { text-align: center; font: 900 26px system-ui, sans-serif; color: var(--accent); }
+  .winners { text-align: center; font-size: 16px; }

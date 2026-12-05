@@ -101,15 +101,31 @@ function run(cmd, args) {
 }
 const voiceCache = new Map();
 /** the words said by the computer, as { rate, samples }, or null when this computer has no voice */
-export async function speak(words, lang = 'en') {
-    const key = lang + '|' + words;
+export async function speak(words, lang = 'en', voiceName = '') {
+    const key = lang + '|' + voiceName + '|' + words;
     if (voiceCache.has(key)) return voiceCache.get(key);
     const file = tempWav('voice'), say = plain(words).replace(/["'`$\\]/g, ' ').slice(0, 120);
     let ok = false;
     if (process.platform === 'win32') {
-        const ps = `Add-Type -AssemblyName System.Speech; $s = New-Object System.Speech.Synthesis.SpeechSynthesizer; ` +
-            `$v = $s.GetInstalledVoices() | Where-Object { $_.Enabled -and $_.VoiceInfo.Culture.Name -like '${lang || 'en'}*' } | Select-Object -First 1; ` +
-            `if ($v) { $s.SelectVoice($v.VoiceInfo.Name) }; $s.Rate = 0; $s.SetOutputToWaveFile('${file.replace(/'/g, "''")}'); $s.Speak('${say}'); $s.Dispose()`;
+        // Windows has two kinds of voices: the newer ones (Settings, Time & language, Speech: "Microsoft Helia" for
+        // Portuguese, any language added there) and the older desktop ones ("Microsoft Zira"). A newer voice in the
+        // language asked for is used first; otherwise an older one in that language; otherwise the default voice.
+        const f = file.replace(/'/g, "''"), L = (lang || 'en').replace(/[^A-Za-z-]/g, ''), N = String(voiceName || '').replace(/['`$\\]/g, '').slice(0, 80);
+        const ps = `$ErrorActionPreference = 'Stop'; $done = $false; try { ` +
+            `Add-Type -AssemblyName System.Runtime.WindowsRuntime; ` +
+            `$at = ([System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object { $_.Name -eq 'AsTask' -and $_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation\`1' })[0]; ` +
+            `[Windows.Media.SpeechSynthesis.SpeechSynthesizer, Windows.Media.SpeechSynthesis, ContentType = WindowsRuntime] | Out-Null; ` +
+            `[Windows.Storage.Streams.DataReader, Windows.Storage.Streams, ContentType = WindowsRuntime] | Out-Null; ` +
+            `$all = [Windows.Media.SpeechSynthesis.SpeechSynthesizer]::AllVoices; $v = $null; ` +
+            `if ('${N}') { $v = $all | Where-Object { $_.DisplayName -eq '${N}' } | Select-Object -First 1 } elseif ('${L}') { $v = $all | Where-Object { $_.Language -like '${L}*' } | Select-Object -First 1 }; ` +
+            `if ($v) { $s = New-Object Windows.Media.SpeechSynthesis.SpeechSynthesizer; $s.Voice = $v; ` +
+            `$t = $at.MakeGenericMethod([Windows.Media.SpeechSynthesis.SpeechSynthesisStream]).Invoke($null, @($s.SynthesizeTextToStreamAsync('${say}'))); $t.Wait(); $st = $t.Result; ` +
+            `$r = New-Object Windows.Storage.Streams.DataReader($st.GetInputStreamAt(0)); $l = $at.MakeGenericMethod([UInt32]).Invoke($null, @($r.LoadAsync([UInt32]$st.Size))); $l.Wait(); ` +
+            `$b = New-Object byte[] $st.Size; $r.ReadBytes($b); [IO.File]::WriteAllBytes('${f}', $b); $done = $true } } catch { } ` +
+            `if (-not $done) { Add-Type -AssemblyName System.Speech; $s = New-Object System.Speech.Synthesis.SpeechSynthesizer; ` +
+            `$v = $null; if ('${N}') { $v = $s.GetInstalledVoices() | Where-Object { $_.Enabled -and $_.VoiceInfo.Name -like '${N}*' } | Select-Object -First 1 }; ` +
+            `if (-not $v) { $v = $s.GetInstalledVoices() | Where-Object { $_.Enabled -and $_.VoiceInfo.Culture.Name -like '${L}*' } | Select-Object -First 1 }; ` +
+            `if ($v) { $s.SelectVoice($v.VoiceInfo.Name) }; $s.Rate = 0; $s.SetOutputToWaveFile('${f}'); $s.Speak('${say}'); $s.Dispose() }`;
         ok = await run('powershell', ['-NoProfile', '-NonInteractive', '-Command', ps]);
     } else if (process.platform === 'darwin') ok = await run('say', ['--data-format=LEI16@22050', '-o', file, say]);
     else {
