@@ -1,0 +1,13 @@
+{
+    "id": "photo-wall",
+    "name": "Photo wall",
+    "version": "1",
+    "description": "Visitors read a QR code and take a photo on their phone; it joins a wall of everyone's photos sliding across a matrix or LED screen, kept until the end of the season",
+    "icon": "🖼️",
+    "runtime": "node",
+    "start": ["main.mjs"],
+    "page": "page/",
+    "config": "config/",
+    "platforms": ["win32", "darwin", "linux"],
+    "events": { "perMinute": 60, "perClientPerSecond": 1 }
+}
