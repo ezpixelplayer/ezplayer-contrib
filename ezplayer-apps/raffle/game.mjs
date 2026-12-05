@@ -17,7 +17,7 @@
 import { randomInt } from 'node:crypto';
 import { cleanEnd, colourName } from './ending.mjs';
 import { painter, cleanName, num, hex, hexRgb } from './player.mjs';
-import { Text, plain, isBad, setBadExtra } from './lights.mjs';
+import { Text, plain, isBad, setBadExtra, onScreen, smoothMask } from './lights.mjs';
 import { THEME } from './theme.mjs';
 
 export const minSize = { w: 12, h: 8 };
@@ -106,6 +106,12 @@ function fit(text, maxW, maxH) {
 }
 const tallOf = (t) => t.fh * t.sc;
 function blit(set, t, x0, y0, col, k = 1) {
+    if (onScreen() && t.sc >= 2) {   // a projector or a screen: the name as a smooth shape (lights.mjs)
+        t.smooth ??= smoothMask(null, Math.ceil(t.tw / t.sc), t.fh, t.sc, (x, y) => (t.cols[x * t.sc] || []).includes(y));
+        const mw = Math.ceil(t.tw / t.sc) * t.sc, m = t.smooth;
+        for (let i = 0; i < m.length; i++) if (m[i] >= 0.5) set(x0 + (i % mw), y0 + Math.floor(i / mw), col, k);
+        return;
+    }
     for (let ci = 0; ci < t.tw; ci++) for (const r of t.cols[ci]) for (let q = 0; q < t.sc; q++) set(x0 + ci, y0 + r * t.sc + q, col, k);
 }
 // a small hash for the sparkles: the same pixels for a moment, then others

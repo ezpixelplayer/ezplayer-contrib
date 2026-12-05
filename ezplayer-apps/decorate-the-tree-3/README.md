@@ -159,3 +159,4 @@ The statistics count decorations hung, star and tree colours.
   to move, ✕ to take off, its seven shapes and its phone page) on the engine of Decorate the tree 2.0 version 7 (real
   pixel positions, round trees and the front, colours for LEDs, waits kept by the app, star and tree colours, party, 🧹,
   statistics, theme packs); each visitor changes only their own decorations; no client ids in the status.
+- **Version 4:** 📽️ a projector or a screen: the new setting "How the matrix is seen" (Auto, LED lights, a projector or a screen). When EZPlayer's Virtual Matrix (EZPlayer 0.7 and later: Settings, Virtual Matrix) shows the matrix as a picture, on a projector or a TV over HDMI, a window for LED panel software or a browser, Auto sees it by itself; the app then draws with more pixels and with smooth letters instead of the square blocks that suit LEDs.

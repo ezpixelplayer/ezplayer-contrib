@@ -1,0 +1,118 @@
+# Crazy Eights
+
+*Made by Gregório Ribeiro (coristina).*
+
+Card games for 2 to 6 phones on a matrix of the show, in one app: **Crazy Eights** (Oito Louco), **Mau-Mau** and
+**Splash**, ShowPlay's own coloured cards. A guest opens a table from the visitors' page and picks the game and how
+many play; friends join from their phones and **the computer plays the empty seats**. Each **hand is on its phone**;
+the **discard pile, the suit asked and whose turn it is** show on the matrix. The first to play their last card wins
+and goes on the lights with the party of the other games.
+
+## Install
+
+In the player, open the Apps tile and install from the contrib repository, or point it at this folder (the one
+holding `ezapp.json`). The player creates an instance and gives it a token. Open the instance's settings page (the
+gear on the Apps tile) on the home network so the models can be listed, pick the matrix and Save. Settings are saved
+to the instance's private `settings` document and re-read between games.
+
+## How it is built
+
+Plain Node (22+), no dependencies.
+- `game.mjs`: the three games' rules, the computer and the drawing, with nothing about the player's API;
+- `cards.mjs`: the card base shared by the ShowPlay card games (decks, shuffling, cards drawn on a matrix, the hand on
+  the phone, seats with computer players and turns with a timeout; see `_tools/CARDS_BASE.md`), a copy in each card app;
+- `player.mjs`: the part that talks to the player, the same in every ShowPlay game app (settings, the matrix, the
+  phones' events, the overlay lease while a game is on, released between games, and the app's status);
+- `ending.mjs`, `machine.mjs`, `audio.mjs`, `lights.mjs`, `stats.mjs`: the endings (sound, voice, words, machine), the
+  drawing helpers and the statistics, as in the other games;
+- `main.mjs` starts it; `page/` is the phones' page and `config/` the settings page (built from `_src/` by
+  `_tools/build.mjs`).
+
+The status goes to every phone, so each hand in it is **sealed** with a secret only that phone and the app know (the
+phone makes it and sends it when it joins): another guest cannot read your cards in the page's data.
+
+## Configure
+
+- **Matrix**: any model at least 16 x 16 pixels (a card is legible from about 10 x 14 pixels; a P5 panel of 64 x 32
+  or more shows the draw pile, the top card big and the players). A frame round the matrix in the colour of the player
+  whose turn it is shows even on 16 x 16. From 28 pixels high the players are listed along the bottom with their
+  number of cards; on a matrix more than twice as wide as it is high (from 64 pixels), on the right.
+- **The games** visitors may pick: Crazy Eights, Mau-Mau, Splash (at least one).
+- **Players**: players at a table at first (4; the phone that opens it picks 2 to 6), seconds friends have to join
+  (60; then the computer fills the empty seats), seconds for a turn (30; then the computer plays it), turns missed in
+  a row before the computer takes over the seat (2).
+- **The computer**: normal (keeps its wild cards, attacks a player close to winning) or easy.
+- **Crazy Eights, no card to play**: draw one (and play it if it fits) or draw until a card fits.
+- **Say MAU / LAST CARD**: forgetting it with one card left costs a card in Mau-Mau, two in Splash (can be switched off).
+- **Seconds of party at the end**, **frames per second**, **brightness**.
+
+## Play
+
+Type a name, pick the game and the number of players and tap **Open a table**. Friends open the same page and tap
+**Join the table**; the one who opened it taps **Start now** when ready (or the game starts by itself when the table is
+full, or when the time to join is up). The computer (🤖 Robo, Bolt, Chip…) takes the empty seats.
+
+On your turn, the cards you may play are lit on your phone: tap one to put it on the pile. A wild card asks for the
+suit (or colour). No card fits? **Draw a card**: if it fits you may play it, or **Pass**. In Mau-Mau and Splash, tap
+**Say MAU!** / **Say LAST CARD!** before playing your second-to-last card.
+
+- **Crazy Eights (Oito Louco)**, 52 cards (two decks for 6 players), 7 cards each for 2 players, 5 for more: same suit
+  or same rank; an **8** goes on anything and you pick the suit.
+- **Mau-Mau**, 32 cards (7 to ace; two decks for 5 or 6 players), 5 cards each: same suit or rank; a **7** makes the
+  next player draw 2, unless they play a 7 too and pass on 2 more; an **8** makes the next player miss a turn; a
+  **jack** goes on anything except a jack and picks the suit.
+- **Splash**, ShowPlay's own coloured deck (108 cards in magenta, orange, cyan and lime, with a white drop in the
+  corner), 7 cards each: same colour or symbol; **⊘ jump**: the next player misses a turn; **⇄ swap**: the direction
+  changes (with 2 players it is a jump); **+2**: the next player draws 2 and misses a turn; **✱ splash** goes on
+  anything and picks the colour; **+4 splash** too, and the next player draws 4 and misses a turn.
+
+When the draw pile is empty, the discard pile (but its top card) is shuffled into a new one. A player who leaves, or
+misses their turns, is played by the computer (💤 on the phones) so the others can finish; they take their seat back by
+playing again. On the lights: the top card (white outline when just played), the draw pile, the suit or colour asked
+after a wild card, the cards waiting to be drawn (+2, +4), the direction, and the players with their number of cards
+(📣 or ! when they said MAU / LAST CARD). Between games the matrix goes back to the show.
+
+## Events
+
+The page sends `new` (`variant`: `eights` `maumau` `splash`, `seats` 2-6, `name`, `secret`), `join` (`name`,
+`secret`), `start`, `play` (`card` its 2-character code, `suit` for a wild card, `call` true when MAU / LAST CARD was
+said, `game`, `n`), `draw` (`game`, `n`), `pass` (`game`, `n`), `quit`. `n` is the table's move number the phone saw:
+a tap for an older table (late or sent twice) is refused.
+
+The status carries the seats (names, number of cards, computer or away), whose turn it is and until when, the top of
+the pile, the suit asked, the cards to draw, each person's hand sealed (`hands`), the last few moves (`log`), and
+`notices`: why a phone's last request was refused, keyed by its client id.
+
+## When someone wins or loses
+
+A section of the settings, **🎉 When someone wins or loses**, all off by default. Tick **When someone wins** and/or
+**When someone loses**, then the parts you want:
+
+- **🔊 Sound:** built in (a short fanfare for a win, a sad "wah wah wah waaah" for a loss, made by the app, no files
+  needed) or your own WAV files (one for a win, one for a loss, on the player computer). Volume, and where it plays:
+  the show's speakers through EZPlayer (at once, or mixed with the show's music), the computer's own speaker, or a
+  Raspberry Pi on the network running the ShowPlay speaker (`pi-speaker/`: its IP address and key).
+- **🗣️ Say the words out loud:** after the sound, the computer's own voice says the words (Windows and macOS have
+  voices; on Linux or a Raspberry Pi install `espeak-ng`). **Voice language** picks a voice of that language when the
+  computer has one (`en` by default; `pt` for Portuguese, for example Windows' "Helia" voice). No voice: only the sound.
+- **🔤 Write the words across the lights:** the words scroll once over the end of the game, on a darker picture.
+- **The words** can use `{winner}` (the player's name, or "The computer"), and `{score}`. Write them in any language.
+- **🫧 A machine** for a few seconds (bubbles, fog, snow, its lights…), reached in the same five ways as 🌨️ snow on
+  request in the fun app (a web address, or DMX through EZPlayer, DDP, Art-Net or E1.31; its README explains each way,
+  with wiring and safety): the DMX channels and seconds for a win, and for a loss (empty: the machine stays off; for
+  example only a red light), and a rest between two runs. With a web address the machine runs for a win, and for a loss
+  only when ticked.
+
+Every part works on its own: only the sound, only the words, only the machine, or everything.
+
+**In this game:** a win is a person playing their last card first; a loss is the computer winning (`{winner}` is the
+computer player's name). Nothing happens when everyone left.
+
+## Changes
+
+- **Version 1:** first version: Crazy Eights (Oito Louco), Mau-Mau and Splash for 2 to 6 phones, the computer in the
+  empty seats and for players who leave, sealed hands, the endings and the statistics like the other games.
+
+## Changes
+
+- **Version 1:** 📽️ a projector or a screen: the new setting "How the matrix is seen" (Auto, LED lights, a projector or a screen). When EZPlayer's Virtual Matrix (EZPlayer 0.7 and later: Settings, Virtual Matrix) shows the matrix as a picture, on a projector or a TV over HDMI, a window for LED panel software or a browser, Auto sees it by itself; the app then draws with more pixels and with smooth letters instead of the square blocks that suit LEDs.

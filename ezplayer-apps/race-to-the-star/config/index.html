@@ -47,6 +47,8 @@
 <div class="row">
   <div style="display:none"><label for="fps">Frames per second (5 to 30)</label><input id="fps" type="number" min="5" max="30" step="1" value="20"></div>
   <div><label for="brightness">Brightness (%)</label><input id="brightness" type="number" min="10" max="100" step="5" value="100"></div>
+  <div><label for="display">📽️ How the matrix is seen</label><select id="display"><option value="auto">Auto: a projector or screen when EZPlayer's Virtual Matrix shows it, else LED lights</option><option value="lights">LED lights</option><option value="screen">A projector or a screen (TV, monitor, LED panel software)</option></select>
+    <p class="hint">To show it on a projector or a TV: in EZPlayer open Settings, Virtual Matrix, Add output, pick this matrix, Show: Full screen on the projector's display (HDMI), and Smooth for a wall. On a projector or a screen the app draws with more pixels and smooth letters instead of the square blocks that suit LEDs. Taken at the next game.</p></div>
 </div>
 <div class="row">
   <div><label for="style">Climbers look like</label>
@@ -233,6 +235,7 @@
   }
 
   function fill(s) {
+    if (['auto', 'lights', 'screen'].includes(s.display)) el('display').value = s.display;
     if (s.fps) el('fps').value = s.fps;
     if (s.brightness) el('brightness').value = s.brightness;
     if (s.style) el('style').value = s.style;
@@ -259,6 +262,7 @@
     const colors = [...document.querySelectorAll('#colors input')].map((i) => i.value.slice(1).toLowerCase());
     return {
       track: el('track').value,
+      display: el('display').value,
       star: el('star').value,
       fps: Math.round(num('fps', 5, 30)),
       brightness: Math.round(num('brightness', 10, 100)),

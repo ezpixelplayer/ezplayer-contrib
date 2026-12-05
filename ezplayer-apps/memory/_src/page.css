@@ -1,0 +1,10 @@
+  .who { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+  .who span { padding: 5px 9px; border-radius: 10px; background: var(--raise); border: 2px solid transparent; font-weight: 700; font-size: 14px; }
+  .who span.turn { border-color: currentColor; box-shadow: 0 0 10px currentColor; }
+  .grid { display: grid; gap: 5px; width: 100%; }
+  .grid button { min-width: 0; aspect-ratio: 1; border-radius: 9px; border: 2px solid var(--line); background: repeating-linear-gradient(45deg, var(--back1, #8a0012) 0 5px, var(--back2, #fff) 5px 7px); font-size: clamp(16px, 6vw, 30px); padding: 0; cursor: pointer; color: #fff; }
+  .grid button.up { background: #2a2a3a; border-color: #fff; }
+  .grid button.done { background: #15151f; opacity: .75; }
+  .grid button.pair { animation: pop .5s 2; }
+  .grid.off button { cursor: default; }
+  @keyframes pop { 50% { transform: scale(1.12); } }

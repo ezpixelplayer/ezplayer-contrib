@@ -19,6 +19,7 @@ import { retire } from './retired.mjs';
 import { Game, cleanSettings, render } from './game.mjs';
 import { Ending } from './ending.mjs';
 import { statsReporter } from './stats.mjs';
+import { withDisplay, gridMax } from './screen.mjs';
 
 const base = (process.env.EZP_API_URL ?? 'http://127.0.0.1:3000').replace(/\/$/, '');
 const instance = process.env.EZP_APP_INSTANCE;
@@ -50,7 +51,7 @@ async function loadConfig() {
     const res = await fetch(appUrl('/data/private/settings'), { headers: authHeaders, signal: within(5000) });
     if (res.status === 404) return { error: 'Not set up yet: open the app settings and pick a matrix.' };
     if (!res.ok) throw new Error(`settings: HTTP ${res.status}`);
-    const settings = cleanSettings(retire(await res.json().catch(() => null)));
+    const settings = cleanSettings(withDisplay(retire(await res.json().catch(() => null))));
     if (!settings.target) return { error: 'Not set up yet: no matrix chosen in the app settings.' };
     const t = await findTarget(settings.target);
     if (!t) return { error: `"${settings.target}" is not in the show any more; check the app settings.` };
@@ -59,8 +60,9 @@ async function loadConfig() {
     const format = t.width ? 'grid' : t.buffer ? 'buffer' : 'grid';
     let w = t.width ?? t.buffer?.width, h = t.height ?? t.buffer?.height;
     if (!(w >= 6 && h >= 6)) return { error: `"${settings.target}" is not a matrix (it needs at least 6 x 6 pixels).` };
-    if (w * h > MAX_GRID_PIXELS) {
-        const k = Math.sqrt(MAX_GRID_PIXELS / (w * h));
+    const gmax = gridMax(settings.target, MAX_GRID_PIXELS);   // more pixels on a projector or a screen (screen.mjs)
+    if (w * h > gmax) {
+        const k = Math.sqrt(gmax / (w * h));
         w = Math.max(6, Math.round(w * k));   // never below the game's own minimum (a very long, thin matrix), as the shared player.mjs
         h = Math.max(6, Math.round(h * k));
     }

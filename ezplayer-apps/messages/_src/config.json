@@ -6,6 +6,7 @@
  "afterBuild": "messages/_src/places.mjs",
  "intro": "Visitors send a message (their own words or one of yours), an animated picture or an effect of the season, or their own drawing, and each is shown in turn. Add the places where they show: one or more matrices and the house, where messages scroll along the icicles following the roofline, over falling snow. Every place has its own line and all of them show at the same time. Messages go through a word filter. Add the places, then Save.",
  "fields": [
+  {"id": "display", "type": "select", "label": "📽️ How the matrix is seen", "options": [["auto", "Auto: a projector or screen when EZPlayer's Virtual Matrix shows it, else LED lights"], ["lights", "LED lights"], ["screen", "A projector or a screen (TV, monitor, LED panel software)"]], "default": "auto", "end": true, "hint": "To show it on a projector or a TV: in EZPlayer open Settings, Virtual Matrix, Add output, pick this matrix, Show: Full screen on the projector's display (HDMI), and Smooth for a wall. On a projector or a screen the app draws with more pixels and smooth letters instead of the square blocks that suit LEDs. Taken at the next game."},
   {"section": "Places"},
   {"id": "places", "type": "places", "label": "Up to 8 places, each with its own line of requests, all showing at the same time. A matrix shows messages, pictures, effects and drawings (tick what it takes); the house shows messages scrolling along its icicles. Two places cannot share a model. Visitors pick the place on their phone (with one place there is nothing to pick).", "col1": "ff2a2a", "col2": "39d353"},
   {"id": "everywhere", "type": "check", "text": "✨ Everywhere: visitors may also send one message to every place that takes messages (each place shows it in its own turn)", "default": false},
@@ -23,4 +24,4 @@
   {"id": "waitSecs", "type": "number", "label": "Each phone waits (seconds)", "min": 0, "max": 600, "default": 20},
   {"id": "queueMax", "type": "number", "label": "Most requests waiting (in each place)", "min": 1, "max": 50, "default": 10}
  ],
- "basic": ["places", "free", "presets", "textSecs", "waitSecs", "queueMax"]}
+ "basic": ["places", "free", "presets", "textSecs", "waitSecs", "queueMax", "display"]}

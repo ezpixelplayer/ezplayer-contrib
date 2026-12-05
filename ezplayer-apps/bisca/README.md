@@ -1,0 +1,73 @@
+# 🂡 Bisca
+
+*Made by Gregório Ribeiro (coristina).*
+
+Bisca, the Portuguese card game, on a matrix of the show and played from phones: two players, or four in two pairs
+(partners opposite). Each hand is on its own phone; the trick, the trump, the stock and the score are on the lights.
+The computer takes the empty seats, so a visitor alone plays against the computer. **Bisca de 3** or **Bisca de 9**.
+
+## Install
+
+In the player, open the Apps tile and install from the contrib repository, or point it at this folder (the one
+holding `ezapp.json`). Open the instance's settings page on the home network, pick the matrix and Save.
+
+## Playing
+
+1. A visitor types a name, picks **2 players** or **4 (pairs)** (when the settings allow both) and taps **🃏 Open a
+   table**. The others tap **🪑 Take a seat**.
+2. Someone at the table taps **▶️ Start now**, or the time to wait runs out: the computer takes the empty seats.
+3. Each phone shows its own hand. On your turn the cards you may play light up: tap one.
+4. After each trick everyone draws a card from the stock, the winner first, and the winner leads the next trick.
+5. When all the cards are played the hand is counted on the lights, and the next hand starts by itself.
+
+## The rules (Portuguese)
+
+- **Deck:** 40 cards (no 8, 9 or 10). **3 cards** in the hand (Bisca de 3), or **9** (Bisca de 9, in the settings).
+- **Trump:** the card turned up under the stock after the deal; it is the last card drawn.
+- **Playing:** while the stock lasts you may play **any card**; once it is empty you **must follow suit** (and play any
+  card when you cannot).
+- **Who takes the trick:** the highest trump, or else the highest card of the suit led: **A, 7, K, J, Q, 6, 5, 4, 3, 2**.
+- **Points** (the same as the sueca): A 11, 7 10, K 4, J 3, Q 2: **120** in all.
+- **The hand:** more than 60 points wins it: **1 game**; 91 or more: **2 games**; all **120**: **4 games**; 60 each is a
+  draw.
+- **The match:** the first to the **games to win** (4 by default) wins, with the party on the lights.
+
+## On the lights
+
+The trick at the players' places (2 players: bottom and top; 4: a cross), whose turn it is pulsing in their colour,
+**the trump** top left (the card while it is under the stock, then its suit), **the stock** (how many cards are left)
+bottom left, **the score** top right. The cards are the same as the sueca's: legible from 10 x 14 pixels, a mini card
+of 5 x 7 on small matrices, four-colour suits by default.
+
+## Time and the computer
+
+As in the sueca: **seconds to play a card** (40), then the computer plays for you; twice in a row and it takes your
+seat (take it back from your phone). The computer knows only what a player knows (its hand, the cards played, the
+trump card under the stock), takes tricks worth taking with the cheapest card that wins, gives points to a partner who
+is sure to win, and otherwise plays its smallest card.
+
+## Fair play and privacy
+
+The deal uses `crypto.randomInt`; each hand is sealed in the public status with a key only its own phone has.
+
+## When someone wins
+
+Like the other games: a sound, the words said out loud and/or written across the lights, a machine. `{winner}` is the
+winner's name (or the pair's names), `{score}` the games, e.g. 4-1; when the computer wins, that counts as a loss.
+
+## Configure
+
+- **Matrix**: any model at least 16 x 16.
+- **The game**: Bisca de 3 or Bisca de 9; **players at a table**: 2 or 4 (the visitor picks), always 2 or always 4;
+  **games to win the match** (4).
+- **Seconds to play a card**, **seconds a new table waits**, **seconds of party**; **🎨 the table** (four-colour suits,
+  the table's colour, the cards' back); **🎉 When someone wins or loses**.
+
+## How it is built
+
+The same engine as the sueca and hearts (`cards.mjs`: the rules and the computer, `table.mjs`: the table and its
+drawing, `draw.mjs`: the cards on the lights); `game.mjs` has the bisca's settings. Plain Node (22+), no dependencies.
+
+## Changes
+
+- **Version 1:** the first version. With 📽️ a projector or a screen: the new setting "How the matrix is seen" (Auto, LED lights, a projector or a screen). When EZPlayer's Virtual Matrix (EZPlayer 0.7 and later: Settings, Virtual Matrix) shows the matrix as a picture, on a projector or a TV over HDMI, a window for LED panel software or a browser, Auto sees it by itself; the app then draws with more pixels and with smooth letters instead of the square blocks that suit LEDs.

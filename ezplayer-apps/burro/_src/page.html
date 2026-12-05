@@ -1,0 +1,21 @@
+<div class="panel" id="setup">
+  <label>Players at the table (the computer sits in the free seats)</label>
+  <div class="seg" id="seatsN"></div>
+  <div class="seg" id="modes"></div>
+  <button class="btn" id="go" disabled>🃏 New game</button>
+</div>
+<button class="btn hidden" id="join">🙋 Sit down at the table</button>
+<button class="btn hidden" id="start">▶️ Start now</button>
+<div class="panel hidden" id="seats"></div>
+<div class="panel hidden" id="tableP">
+  <label id="tableLabel">On the table</label>
+  <div class="felt"><div class="cards" id="tableCards"></div></div>
+  <div class="news" id="news"></div>
+</div>
+<div class="panel hidden" id="handP">
+  <label id="handLabel">Your hand</label>
+  <div class="cards" id="hand"></div>
+  <div class="opts" id="opts"></div>
+</div>
+<details class="panel"><summary>How to play Burro</summary><div class="rules">Everyone gets the same number of cards; the rest is the deck. The first player plays any card. The others must play a card of the <b>same suit</b> (♠ ♥ ♦ ♣). No card of that suit? <b>Draw</b> from the deck until one comes! When everyone has played, the <b>highest</b> card of that suit wins: those cards leave the game and the winner starts again. Get rid of all your cards to be safe. The last one still holding cards is the <b>burro</b> 🫏!</div></details>
+<button class="btn ghost hidden" id="quit">Leave the game</button>

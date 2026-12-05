@@ -98,6 +98,56 @@ export function isBad(s) {
     return words.some((w) => badWord(w) || (w.startsWith('ph') && badWord('f' + w.slice(2))) || (w.includes('v') && badWord(w.replace(/v/g, 'u'))));   // v for u: fvck
 }
 
+// ---- a projector or a screen (the show's Virtual Matrix) ----
+// The player sets globalThis.ezpScreen when the matrix is shown as a picture (a projector, a TV, a monitor: EZPlayer's
+// Virtual Matrix) instead of lighting LEDs. There the letters are grown smoothly: the bitmap letter becomes a smooth
+// shape (rounded corners, straight diagonals) and each pixel is drawn as much as the shape covers it (soft edges),
+// instead of the square blocks that suit LEDs.
+export const onScreen = () => !!globalThis.ezpScreen;
+const smoothCache = new Map();
+/** bit(x, y) of a gw x gh bitmap -> how much each of its (gw * sc) x (gh * sc) pixels is covered, 0..1 (cached by key) */
+export function smoothMask(key, gw, gh, sc, bit) {
+    const ck = key === null ? null : key + '|' + sc;   // null: not kept (a long text keeps its own)
+    let m = ck && smoothCache.get(ck);
+    if (m) return m;
+    const g = new Uint8Array(gw * gh);
+    for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) g[y * gw + x] = bit(x, y) ? 1 : 0;
+    const at = (x, y) => (x < 0 || y < 0 || x >= gw || y >= gh ? 0 : g[y * gw + x]);
+    // the letter as a smooth surface between the centres of its pixels (bilinear), cut a little under half way: strokes
+    // keep their width, corners round off, steps on a diagonal become a straight edge and pixels touching at a corner join
+    const inside = (u, v) => {
+        const x = u - 0.5, y = v - 0.5, x0 = Math.floor(x), y0 = Math.floor(y), fx = x - x0, fy = y - y0;
+        const top = at(x0, y0) * (1 - fx) + at(x0 + 1, y0) * fx, bot = at(x0, y0 + 1) * (1 - fx) + at(x0 + 1, y0 + 1) * fx;
+        return top * (1 - fy) + bot * fy >= 0.42;
+    };
+    const OW = gw * sc, OH = gh * sc, n = 4;   // 4 x 4 samples in each pixel drawn
+    m = new Float32Array(OW * OH);
+    for (let oy = 0; oy < OH; oy++) for (let ox = 0; ox < OW; ox++) {
+        let s = 0;
+        for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) s += inside((ox + (i + 0.5) / n) / sc, (oy + (j + 0.5) / n) / sc);
+        m[oy * OW + ox] = s / (n * n);
+    }
+    if (ck) { if (smoothCache.size > 4000) smoothCache.clear(); smoothCache.set(ck, m); }
+    return m;
+}
+/** a pixel drawn over what is there, a = 0..1 (an object with only px(): drawn when at least half covered) */
+export function blendPx(anim, x, y, c, a) {
+    if (a <= 0.02) return;
+    if (a >= 0.98 || !anim.buf || !anim.w) { if (a >= 0.5) anim.px(x, y, c); return; }
+    x = Math.floor(x); y = Math.floor(y);
+    if (x < 0 || y < 0 || x >= anim.w || y >= anim.h) return;
+    const i = (y * anim.w + x) * 3, b = anim.buf;
+    b[i] = b[i] + (c[0] - b[i]) * a; b[i + 1] = b[i + 1] + (c[1] - b[i + 1]) * a; b[i + 2] = b[i + 2] + (c[2] - b[i + 2]) * a;
+}
+/** a mask (smoothMask) drawn at (x0, y0) in colour c; col(i) gives a colour per column instead, when given */
+export function drawMask(anim, m, mw, x0, y0, c) {
+    const mh = m.length / mw;
+    // only the part inside the picture (a long scrolling text is mostly outside it)
+    const xa = anim.w ? Math.max(0, -x0) : 0, xb = anim.w ? Math.min(mw, anim.w - x0) : mw;
+    const ya = anim.h ? Math.max(0, -y0) : 0, yb = anim.h ? Math.min(mh, anim.h - y0) : mh;
+    for (let y = ya; y < yb; y++) for (let x = xa; x < xb; x++) { const a = m[y * mw + x]; if (a > 0.02) blendPx(anim, x0 + x, y0 + y, typeof c === 'function' ? c(x) : c, a); }
+}
+
 // ---- animations ----
 export class Anim {
     constructor(w, h) { this.w = w; this.h = h; this.buf = new Uint8Array(w * h * 3); }
@@ -139,6 +189,15 @@ export class Text extends Anim {
         const { w, sc, buf } = this;
         buf.fill(0);
         const off = Math.floor(t * this.speed) % (this.tw + w);
+        if (onScreen() && sc >= 2) {   // a projector or a screen: smooth letters
+            if (!this.mask) {
+                const gw = Math.ceil(this.tw / sc), cols = this.cols;
+                this.mask = smoothMask(null, gw, this.fh, sc, (x, y) => (cols[x * sc] || []).includes(y));
+                this.mw = gw * sc;
+            }
+            drawMask(this, this.mask, this.mw, w - off, this.top, this.color);
+            return buf;
+        }
         for (let x = 0; x < w; x++) {
             const ci = x + off - w;
             if (ci < 0 || ci >= this.tw) continue;
@@ -151,6 +210,10 @@ export class Text extends Anim {
 /** one character of the big font, scaled, centred on (cx, cy) */
 export function bigGlyph(anim, ch, cx, cy, sc, col) {
     const g = (ch.charCodeAt(0) - 32) * 16, x0 = cx - 4 * sc, y0 = cy - 8 * sc;
+    if (onScreen() && sc >= 2 && g >= 0 && g < FONT16.length) {   // a projector or a screen: a smooth letter
+        drawMask(anim, smoothMask('g' + g, 8, 16, sc, (x, y) => FONT16[g + y] & (0x80 >> x)), 8 * sc, Math.floor(x0), Math.floor(y0), col);
+        return;
+    }
     for (let r = 0; r < 16; r++) {
         const bits = FONT16[g + r];
         if (!bits) continue;

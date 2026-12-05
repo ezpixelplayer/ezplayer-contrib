@@ -22,6 +22,7 @@ import { retire } from './retired.mjs';
 import { Ending, cleanEnd, colourName } from './ending.mjs';
 import { machinesOff } from './machine.mjs';
 import { statsReporter } from './stats.mjs';
+import { withDisplay, gridMax } from './screen.mjs';
 
 const ending = new Ending();   // a sound, the words, a machine when someone reaches the star
 const stats = statsReporter();   // each race, for the host panel's statistics
@@ -491,8 +492,9 @@ function trackShape(t) {
     let w = t.width;
     let h = t.height;
     if (!t.subModel && w >= 2 && h >= 2) {
-        if (w * h > MAX_GRID_PIXELS) {
-            const k = Math.sqrt(MAX_GRID_PIXELS / (w * h));
+        const gmax = gridMax(target, MAX_GRID_PIXELS);   // more pixels on a projector or a screen (screen.mjs)
+        if (w * h > gmax) {
+            const k = Math.sqrt(gmax / (w * h));
             w = Math.max(2, Math.round(w * k));
             h = Math.max(2, Math.round(h * k));
         }
@@ -512,7 +514,7 @@ async function loadConfig() {
     const res = await fetch(appUrl('/data/private/settings'), { headers: authHeaders, signal: within(5000) });
     if (res.status === 404) return { error: 'Not set up yet: open the app settings and pick a track.' };
     if (!res.ok) throw new Error(`settings: HTTP ${res.status}`);
-    const settings = cleanSettings(retire(await res.json().catch(() => null)));
+    const settings = cleanSettings(withDisplay(retire(await res.json().catch(() => null))));
     if (!settings.track) return { error: 'Not set up yet: no track chosen in the app settings.' };
     const t = await findTarget(settings.track);
     const track = t && trackShape(t);

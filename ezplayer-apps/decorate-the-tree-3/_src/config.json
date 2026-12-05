@@ -4,9 +4,10 @@
  "fps": 20,
  "targetLabel": "The tree: a mega tree, a matrix or any model with a grid",
  "intro": "EZPlayer's built-in Decorate the Tree game, as an app on the real tree of the show. Visitors tap the tree on their phone and their decoration hangs there at once (bauble, candy cane, star, bell, present, snowflake or heart, in their colour, size and effect); then they can tap it to change it, drag it to another place or take it off with its ✕ — only their own ones. While they drag, it blinks on the real tree. The decorations are placed by where the tree's pixels really are in the layout, so on a 360° mega tree they go all the way round. The colours are corrected for LEDs (gamma, balance; see the colour test). When the tree is full: a party, then it starts again. Pick the tree, then Save.",
- "basic": ["shape", "star", "picker", "maxOn", "perPhone", "every", "always", "colourTest", "view", "frontDeg"],
+ "basic": ["shape", "star", "picker", "maxOn", "perPhone", "every", "always", "colourTest", "view", "frontDeg", "display"],
  "afterBuild": "decorate-the-tree-3/_src/config.mjs",
  "fields": [
+  {"id": "display", "type": "select", "label": "📽️ How the matrix is seen", "options": [["auto", "Auto: a projector or screen when EZPlayer's Virtual Matrix shows it, else LED lights"], ["lights", "LED lights"], ["screen", "A projector or a screen (TV, monitor, LED panel software)"]], "default": "auto", "end": true, "hint": "To show it on a projector or a TV: in EZPlayer open Settings, Virtual Matrix, Add output, pick this matrix, Show: Full screen on the projector's display (HDMI), and Smooth for a wall. On a projector or a screen the app draws with more pixels and smooth letters instead of the square blocks that suit LEDs. Taken at the next game."},
   {"id": "shape", "type": "select", "label": "On a matrix", "options": [["tree", "Draw a tree (triangle, trunk and star) and decorate it"], ["fill", "Decorate the whole matrix"]], "default": "tree", "end": true},
   {"id": "star", "type": "text", "label": "The star on top (optional): a model or a group (several separated by commas)", "default": "", "placeholder": "e.g. Mega Tree Star, or All Stars", "end": true},
   {"id": "picker", "type": "models", "for": "star", "single": true, "label": "The show's models and groups (👥) (tap one to put it in the star's box)"},

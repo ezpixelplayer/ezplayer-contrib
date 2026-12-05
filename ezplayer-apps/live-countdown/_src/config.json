@@ -8,6 +8,7 @@
  "fps": 20,
  "intro": "A big countdown on a matrix of the show to a moment: a date and time, every day at a time, or a few minutes after you press Start below (for the couple's entrance or the cake). From a few minutes before, the matrix shows the time left (the last ten seconds as one huge number); at zero, fireworks, a message and a fanfare. In between the show plays. The visitors' page counts down with the lights. Pick the matrix, then Save.",
  "fields": [
+  {"id": "display", "type": "select", "label": "📽️ How the matrix is seen", "options": [["auto", "Auto: a projector or screen when EZPlayer's Virtual Matrix shows it, else LED lights"], ["lights", "LED lights"], ["screen", "A projector or a screen (TV, monitor, LED panel software)"]], "default": "auto", "end": true, "hint": "To show it on a projector or a TV: in EZPlayer open Settings, Virtual Matrix, Add output, pick this matrix, Show: Full screen on the projector's display (HDMI), and Smooth for a wall. On a projector or a screen the app draws with more pixels and smooth letters instead of the square blocks that suit LEDs. Taken at the next game."},
   {
    "section": "The moment"
   },
@@ -509,5 +510,5 @@
   "relMins",
   "showMins",
   "message"
- ]
+ , "display"]
 }

@@ -1,0 +1,25 @@
+<div class="panel" id="setup">
+  <label>The game</label>
+  <div class="seg" id="variants"></div>
+  <p class="hint" id="how"></p>
+  <label>Players at the table (the computer fills the empty seats)</label>
+  <div class="seg" id="seatsSeg"></div>
+  <button class="btn" id="go" disabled>Open a table</button>
+  <button class="btn hidden" id="join">Join the table</button>
+</div>
+<div class="panel hidden" id="lobby">
+  <div id="lobbySeats" class="seats"></div>
+  <button class="btn" id="start">Start now</button>
+</div>
+<div class="panel hidden" id="tableBox">
+  <div class="seats" id="seats"></div>
+  <div class="pile"><div id="top"></div><div id="asked"></div></div>
+  <div id="log"></div>
+</div>
+<div class="panel hidden" id="mine">
+  <div id="hand"></div>
+  <div class="suits hidden" id="suitPick"></div>
+  <div class="two"><button class="btn ghost" id="draw" type="button">Draw a card</button><button class="btn ghost" id="pass" type="button">Pass</button></div>
+  <button class="btn ghost" id="call" type="button" aria-pressed="false">Say MAU!</button>
+</div>
+<button class="btn ghost hidden" id="quit" type="button">Leave the game</button>

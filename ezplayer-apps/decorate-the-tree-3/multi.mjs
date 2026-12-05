@@ -21,6 +21,7 @@
 import { retire } from './retired.mjs';
 import { groupsOf, showXml } from './models.mjs';
 import { statsReporter } from './stats.mjs';
+import { withDisplay } from './screen.mjs';
 
 const IDLE_MS = 100;
 const NOTICE_MS = 6000;
@@ -69,7 +70,7 @@ export async function run({ name, App, cleanSettings }) {
         const res = await fetch(appUrl('/data/private/settings'), { headers: authHeaders, signal: within(5000) });
         if (res.status === 404) { configError = 'Not set up yet: open the app settings.'; return; }
         if (!res.ok) throw new Error(`settings: HTTP ${res.status}`);
-        const s = cleanSettings(retire(await res.json().catch(() => null))), j = JSON.stringify(s);
+        const s = cleanSettings(withDisplay(retire(await res.json().catch(() => null)))), j = JSON.stringify(s);
         // read the pixels again when the settings change, and every minute while something was missing
         if (j === settingsJson && !(app.problems?.length && now - preparedAt > 60000)) { app.s = s; return; }
         settingsJson = j; preparedAt = now;

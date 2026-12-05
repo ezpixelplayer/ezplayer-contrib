@@ -1,0 +1,13 @@
+{
+    "id": "memory",
+    "name": "Memory",
+    "version": "1",
+    "description": "The memory game on a matrix of the show: the cards lie face down on the lights and the phones take turns to turn two over; alone, each for themselves or in teams, with pictures of the season or the theme",
+    "icon": "🧠",
+    "runtime": "node",
+    "start": ["main.mjs"],
+    "page": "page/",
+    "config": "config/",
+    "platforms": ["win32", "darwin", "linux"],
+    "events": { "perMinute": 1200, "perClientPerSecond": 4 }
+}

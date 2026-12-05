@@ -16,6 +16,7 @@
 
 import { retire } from './retired.mjs';
 import { statsReporter } from './stats.mjs';
+import { withDisplay, gridMax } from './screen.mjs';
 
 const MAX_GRID_PIXELS = 40000;
 const NOTICE_MS = 5000;
@@ -47,7 +48,7 @@ export async function run({ name, Game, cleanSettings, minSize }) {
         const res = await fetch(appUrl('/data/private/settings'), { headers: authHeaders, signal: within(5000) });
         if (res.status === 404) return { error: 'Not set up yet: open the app settings and pick a matrix.' };
         if (!res.ok) throw new Error(`settings: HTTP ${res.status}`);
-        const settings = cleanSettings(retire(await res.json().catch(() => null)));
+        const settings = cleanSettings(withDisplay(retire(await res.json().catch(() => null))));
         if (!settings.target) return { error: 'Not set up yet: no matrix chosen in the app settings.' };
         const t = await findTarget(settings.target);
         if (!t) return { error: `"${settings.target}" is not in the show any more; check the app settings.` };
@@ -56,8 +57,9 @@ export async function run({ name, Game, cleanSettings, minSize }) {
         const format = t.width ? 'grid' : t.buffer ? 'buffer' : 'grid';
         let w = t.width ?? t.buffer?.width, h = t.height ?? t.buffer?.height;
         if (!(w >= minSize.w && h >= minSize.h)) return { error: `"${settings.target}" is too small (it needs at least ${minSize.w} x ${minSize.h} pixels).` };
-        if (w * h > MAX_GRID_PIXELS) {
-            const k = Math.sqrt(MAX_GRID_PIXELS / (w * h));
+        const gmax = gridMax(settings.target, MAX_GRID_PIXELS);   // more pixels on a projector or a screen (screen.mjs)
+        if (w * h > gmax) {
+            const k = Math.sqrt(gmax / (w * h));
             w = Math.max(minSize.w, Math.round(w * k));   // never below the game's own minimum (a very long, thin matrix)
             h = Math.max(minSize.h, Math.round(h * k));
         }
