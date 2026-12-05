@@ -1,0 +1,74 @@
+# 🖼️ Photo wall
+
+*Made by Gregório Ribeiro (coristina).*
+
+Visitors read a QR code, take a photo on their phone and it joins a **wall of everyone's photos** on a matrix or an LED
+screen: a grid of photos sliding the way you pick, looping through all of them and growing as more come in, with
+Christmas frames, a frame round the whole wall and, if you like, a rosette with a star in the middle. A new photo is
+shown big for a few seconds first. The photos are kept until the day you set (the end of Christmas, say).
+
+## Install
+
+In the player, open the Apps tile and install from the contrib repository, or point it at this folder (the one
+holding `ezapp.json`). Open the instance's settings page (the gear on the Apps tile) on the home network so the
+models can be listed, pick the matrix or screen and Save. Then **print the QR code** from the bottom of the settings
+page and put it up by the screen.
+
+## On the phone
+
+1. **📸 Take a selfie** or **🖼️ Pick a photo**.
+2. **Zoom in on your face** with the slider, **Mirror** it, and tick that the photo may be shown on the wall.
+3. **Put it on the wall!** It comes up big for a few seconds, then slides with the others (or waits for the host's
+   approval, when that is on).
+
+## It fits the screen by itself
+
+Every size is **automatic** unless you type one: the photos fill the height of the matrix or screen exactly (about 36
+pixels each; one big row on a small matrix), the detail each photo keeps follows the screen (48, 64 or 96 pixels a
+side: 96 on an LED screen of P5 or P4 panels, so a photo shown big stays sharp), and so do the frames and the QR code.
+The wall uses the screen's full resolution, up to about 640 x 384.
+
+## Configure
+
+- **✅ Approve each photo first** (off: photos go on the wall at once). Waiting photos show at the bottom of the
+  settings page with ✅ and 🗑️; every photo on the wall is there too: tap one to delete it, or **Delete all the photos**.
+- **Size of each photo** (0: automatic), **the way they slide** (left, right, up, down) and **speed**, the space and
+  colour between them, and a **look** (natural, vivid, black and white, old photo).
+- **🧩 Layout:** a grid of photos sliding; rows going opposite ways; a big photo (changing every few seconds) with the
+  others sliding beside it; or the photos going round the edge like a picture frame, with the season's picture big in the
+  middle.
+- **🎄 A frame round the whole wall** and **a frame round each photo**: 💡 Christmas lights twinkling, 🍬 candy cane,
+  ✨ gold shining, 🌿 holly, ❄️ snow and sparkles, one colour, or none.
+- **⭐ A picture in the middle**: the season's own picture (a Christmas tree here; fireworks, two hearts, a dove, a painted
+  egg, a pumpkin, a turkey, a carnival mask, a heart, a birthday cake or balloons in the theme packs), any of those, a
+  rosette with a star (a stained-glass window turning slowly), a glowing star or a snowflake, and its size.
+- **🔍 A new photo big** for a few seconds (on), in its frame.
+- **When the wall is on**: always (the matrix is the wall's while the app runs), or for a while after each new photo.
+- **🔳 The QR code**: the address it opens (empty: this player's visitors' page, for phones on the home network; for
+  phones outside it, the show's cloud page), and whether it is also shown in a corner of the wall (needs at least about
+  40 pixels of height).
+- **📦 Keeping the photos**: until a day (the day after, they are deleted and the wall closes), the detail kept, the most
+  photos kept (up to 1500 at 48, 900 at 64, 400 at 96: the app's 16 MB), what happens when it is full (the oldest goes,
+  or no more are taken), how long each phone waits and the most photos from one phone.
+
+## Privacy
+
+- The camera picture **never leaves the phone**: the phone makes a small square of it (48, 64 or 96 squares a side)
+  and sends only that, after the visitor ticks that it may be shown.
+- The photos are kept in the instance's private documents on the show's computer, until the day you set or until you
+  delete them; nothing goes anywhere else.
+- Photos of people are shown in public: put up a small sign by the code, use **Approve each photo first** when you are
+  not watching the wall, and delete any photo you do not want there.
+
+## How it is built
+
+Plain Node (22+), no dependencies, like the other ShowPlay apps: `game.mjs` (the photos, keeping them, the wall, the
+frames and the picture in the middle), `qr.mjs` (a small QR code maker, also used by the settings page), `player.mjs`
+(talking to EZPlayer; this copy also gives the app its own documents, reads the settings page's commands and re-reads
+the settings while the wall is on), `_src/host.mjs` (the settings page's photos panel and the QR code to print).
+The photos are kept compressed in documents of 100 ("wall-0", "wall-1"…) with "wall-meta"; the settings page writes
+its commands in "wall-cmd".
+
+## Changes
+
+- **Version 1:** the first version.
