@@ -124,10 +124,19 @@ export async function voicesHere() {
     installed = [];
     if (process.platform !== 'win32') return installed;
     const file = tempWav('voices').replace(/\.wav$/, '.txt');
-    const ps = `Add-Type -AssemblyName System.Speech; $s = New-Object System.Speech.Synthesis.SpeechSynthesizer; ` +
-        `$s.GetInstalledVoices() | Where-Object { $_.Enabled } | ForEach-Object { $_.VoiceInfo.Name + '|' + $_.VoiceInfo.Culture.Name + '|' + $_.VoiceInfo.Gender } | Set-Content -Encoding UTF8 '${file.replace(/'/g, "''")}'`;
+    // the older desktop voices (Microsoft Zira\u2026) and the newer ones (Microsoft Helia for Portuguese, any voice added in
+    // Settings, Time & language, Speech): rt = a newer one, said through Windows.Media.SpeechSynthesis
+    const ps = `$o = @(); try { Add-Type -AssemblyName System.Speech; $s = New-Object System.Speech.Synthesis.SpeechSynthesizer; ` +
+        `foreach ($v in $s.GetInstalledVoices()) { if ($v.Enabled) { $o += ($v.VoiceInfo.Name + '|' + $v.VoiceInfo.Culture.Name + '|' + $v.VoiceInfo.Gender + '|0') } }; $s.Dispose() } catch { }; ` +
+        `try { Add-Type -AssemblyName System.Runtime.WindowsRuntime; [Windows.Media.SpeechSynthesis.SpeechSynthesizer, Windows.Media.SpeechSynthesis, ContentType = WindowsRuntime] | Out-Null; ` +
+        `foreach ($v in [Windows.Media.SpeechSynthesis.SpeechSynthesizer]::AllVoices) { $o += ($v.DisplayName + '|' + $v.Language + '|' + $v.Gender + '|1') } } catch { }; ` +
+        `$o | Set-Content -Encoding UTF8 '${file.replace(/'/g, "''")}'`;
     if (await run('powershell', ['-NoProfile', '-NonInteractive', '-Command', ps], 20000)) {
-        try { installed = fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '').split(/\r?\n/).map((l) => l.split('|')).filter((p) => p.length === 3).map(([name, culture, gender]) => ({ name, culture, gender })); } catch (e) { installed = []; }
+        try {
+            const seen = new Set();
+            installed = fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '').split(/\r?\n/).map((l) => l.split('|')).filter((p) => p.length === 4)
+                .map(([name, culture, gender, rt]) => ({ name, culture, gender, rt: rt === '1' })).filter((v) => !seen.has(v.name) && seen.add(v.name));
+        } catch (e) { installed = []; }
     }
     fs.rm(file, () => undefined);
     return installed;
@@ -141,10 +150,11 @@ export function voicePlan(type, lang, voices) {
     const list = mine.length ? mine : fam.length ? fam : voices, same = list.find((v) => v.gender === t.gender), v = same ?? list[0];
     const pitch = same || t.other === undefined ? t.pitch : t.other;
     // a higher voice plays quicker: it is asked to speak slower (and a deeper one quicker)
-    return { name: v?.name ?? '', pitch, rate: Math.max(-10, Math.min(10, -Math.round(Math.log(pitch) / Math.log(1.1)))) || 0, robot: !!t.robot };
+    return { name: v?.name ?? '', rt: !!v?.rt, pitch, rate: Math.max(-10, Math.min(10, -Math.round(Math.log(pitch) / Math.log(1.1)))) || 0, robot: !!t.robot };
 }
 
-const clean = (s) => plain(s).replace(/["`$\\;|&<>(){}[\]]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160);
+// the words as they are (accents too: "não", "é"), without what could break the command line
+const clean = (s) => String(s ?? '').normalize('NFC').replace(/[\u0000-\u001f"`$\\;|&<>(){}[\]]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160);
 
 /**
  * the lines [{ text, type }] said out loud -> [{ rate, samples } or null] (null for every line: no voice here).
@@ -173,9 +183,18 @@ export async function speakSystem(lines, lang = 'en') {
     if (process.platform === 'win32') {
         // one PowerShell for the whole joke: starting it is the slow part
         const q = (x) => "'" + String(x).replace(/'/g, "''") + "'";
-        const said = lines.map((l, i) => `@(${q(plans[i].name)},${plans[i].rate},${q(files[i])},${q(clean(l.text))})`).join(',');
-        const ps = `Add-Type -AssemblyName System.Speech; $s = New-Object System.Speech.Synthesis.SpeechSynthesizer; ` +
-            `foreach ($l in @(${said})) { if ($l[0]) { try { $s.SelectVoice($l[0]) } catch {} }; $s.Rate = $l[1]; $s.SetOutputToWaveFile($l[2]); $s.Speak($l[3]) }; $s.Dispose()`;
+        const said = lines.map((l, i) => `@(${q(plans[i].name)},${plans[i].rate},${q(files[i])},${q(clean(l.text))},${plans[i].rt ? 1 : 0})`).join(',');
+        // a newer voice (rt) through Windows.Media.SpeechSynthesis (its speed: 1.1 to the power of the rate), an older one through System.Speech
+        const ps = `Add-Type -AssemblyName System.Speech; $s = New-Object System.Speech.Synthesis.SpeechSynthesizer; $w = $null; ` +
+            `foreach ($l in @(${said})) { if ($l[4] -eq 1) { try { ` +
+            `if (-not $w) { Add-Type -AssemblyName System.Runtime.WindowsRuntime; [Windows.Media.SpeechSynthesis.SpeechSynthesizer, Windows.Media.SpeechSynthesis, ContentType = WindowsRuntime] | Out-Null; [Windows.Storage.Streams.DataReader, Windows.Storage.Streams, ContentType = WindowsRuntime] | Out-Null; ` +
+            `$at = ([System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object { $_.Name -eq 'AsTask' -and $_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation\`1' })[0]; $w = New-Object Windows.Media.SpeechSynthesis.SpeechSynthesizer }; ` +
+            `$w.Voice = [Windows.Media.SpeechSynthesis.SpeechSynthesizer]::AllVoices | Where-Object { $_.DisplayName -eq $l[0] } | Select-Object -First 1; ` +
+            `try { $w.Options.SpeakingRate = [Math]::Max(0.5, [Math]::Min(3.0, [Math]::Pow(1.1, $l[1]))) } catch { }; ` +
+            `$t = $at.MakeGenericMethod([Windows.Media.SpeechSynthesis.SpeechSynthesisStream]).Invoke($null, @($w.SynthesizeTextToStreamAsync($l[3]))); $t.Wait(); $st = $t.Result; ` +
+            `$r = New-Object Windows.Storage.Streams.DataReader($st.GetInputStreamAt(0)); $k = $at.MakeGenericMethod([UInt32]).Invoke($null, @($r.LoadAsync([UInt32]$st.Size))); $k.Wait(); ` +
+            `$b = New-Object byte[] $st.Size; $r.ReadBytes($b); [IO.File]::WriteAllBytes($l[2], $b) } catch { } } else { ` +
+            `if ($l[0]) { try { $s.SelectVoice($l[0]) } catch {} }; $s.Rate = $l[1]; $s.SetOutputToWaveFile($l[2]); $s.Speak($l[3]) } }; $s.Dispose()`;
         await run('powershell', ['-NoProfile', '-NonInteractive', '-Command', ps], 60000);
     } else {
         for (const [i, l] of lines.entries()) {

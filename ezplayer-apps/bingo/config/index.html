@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bingo settings</title>
+<style>
+  :root { color-scheme: dark; --bg: #0d0a16; --panel: #1a1428; --line: #3a2d52; --text: #fff; --dim: #bfb3d4; --accent: #ffc83c; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 16px; background: var(--bg); color: var(--text); font: 16px/1.4 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; max-width: 640px; margin-inline: auto; }
+  h1 { font-size: 20px; margin: 0 0 12px; }
+  h2 { font-size: 14px; margin: 24px 0 4px; color: var(--accent); text-transform: uppercase; letter-spacing: 1px; }
+  label { display: block; margin: 12px 0 4px; color: var(--dim); font-size: 14px; }
+  textarea { width: 100%; min-height: 110px; font: 14px/1.4 ui-monospace, Consolas, monospace; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px; }
+  select, input[type=number], input[type=text] { width: 100%; font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px; }
+  .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+  .checks { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 8px; }
+  .checks label { display: inline-flex; align-items: center; gap: 8px; margin: 0; color: var(--text); }
+  input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--accent); }
+  input[type=color] { width: 100%; height: 44px; border: 1px solid var(--line); border-radius: 10px; background: none; padding: 2px; }
+  button { font: inherit; font-weight: 600; color: #1a1200; background: var(--accent); border: 0; border-radius: 10px; padding: 12px 20px; margin-top: 18px; cursor: pointer; }
+  button:disabled { opacity: 0.5; }
+  #note { margin-left: 12px; color: var(--dim); }
+  details { margin-top: 24px; }
+  pre { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px; font-size: 12px; overflow: auto; max-height: 50vh; white-space: pre-wrap; }
+  .hint { color: var(--dim); font-size: 13px; margin: 4px 0 0; }
+  .picker { max-height: 220px; overflow: auto; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; padding: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+  .picker button { margin: 0; padding: 6px 10px; font-size: 13px; font-weight: 500; color: var(--text); background: #2a2140; border: 1px solid var(--line); border-radius: 999px; }
+  .picker button.g { border-color: var(--accent); }
+  details.more { margin-top: 16px; border-top: 1px solid var(--line); }
+  details.more > summary { font-weight: 700; cursor: pointer; padding: 12px 0; color: var(--accent); }
+  .off { display: none !important; }
+  .hostBtns { display: flex; flex-wrap: wrap; gap: 10px; }
+  .hostBtns button { margin-top: 8px; }
+  .hostBtns button.ghost { color: var(--text); background: #2a2140; border: 1px solid var(--line); }
+  #h_draw { font-size: 20px; padding: 14px 26px; }
+  #h_info { font-weight: 600; margin-top: 10px; }
+  #h_note { color: var(--accent); min-height: 20px; margin-top: 4px; }
+  #h_nums { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+  #h_nums span { min-width: 30px; text-align: center; padding: 3px 4px; border-radius: 6px; background: #2a2140; font-weight: 700; font-size: 13px; }
+  #h_nums span.last { background: var(--accent); color: #1a1200; }
+  #h_past { max-height: 160px; overflow: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 14px; margin-top: 6px; }
+  #h_qr { background: #fff; padding: 10px; border-radius: 8px; width: 180px; height: 180px; image-rendering: pixelated; margin-top: 8px; }
+</style>
+</head>
+<body>
+<h1>🎱 Bingo settings</h1>
+<p class="hint">Bingo for hundreds of guests: open a game below, the guests read the QR code and join from their phone with their name, and each gets a card that marks itself. The numbers are drawn on the matrix (by themselves every few seconds, or each time you tap Draw a number) and said out loud. First a LINE wins, then BINGO; the winners go on the lights with a party. Pick the matrix, then Save.</p>
+<div id="matrixBlock">
+<h2>The matrix</h2>
+<label for="target">The matrix</label>
+<select id="target"><option value="">Loading models...</option></select>
+<p class="hint" id="targetsNote"></p>
+</div>
+<div class="row">
+  <div class="off"><label for="fps">Frames per second (5 to 30)</label><input id="fps" type="number" min="5" max="30" step="1" value="25"></div>
+  <div><label for="brightness">Brightness (%)</label><input id="brightness" type="number" min="10" max="100" step="5" value="100"></div>
+</div>
+<div id="fields"></div>
+<button id="save" disabled>Save</button><span id="note"></span>
+<details>
+  <summary>Current status (debug)</summary>
+  <pre id="status">No status yet.</pre>
+</details>
+<script>
+  const el = (id) => document.getElementById(id);
+  const MIN = { w: 16, h: 8 };
+  const FIELDS = [{"id": "title", "type": "text", "label": "The game's title, on the phones (empty: Christmas bingo)", "default": ""}, {"id": "format", "type": "select", "label": "🎱 The game", "options": [["b90", "90 balls: cards of 3 x 9, 15 numbers (Portugal, the UK)"], ["b75", "75 balls: cards of 5 x 5, B-I-N-G-O, the centre free (the USA)"], ["b30", "Quick bingo, 30 balls: cards of 3 x 3, 9 numbers"], ["custom", "Custom: the balls and the card below"]], "default": "b90"}, {"id": "customBalls", "type": "number", "label": "Custom: balls (numbers 1 to …)", "min": 4, "max": 99, "default": 50, "when": {"format": ["custom"]}}, {"id": "customRows", "type": "number", "label": "Custom: rows on a card", "min": 2, "max": 5, "default": 4, "when": {"format": ["custom"]}}, {"id": "customCols", "type": "number", "label": "Custom: columns on a card (each column takes its share of the numbers)", "min": 2, "max": 9, "default": 4, "when": {"format": ["custom"]}, "end": true}, {"id": "drawMode", "type": "select", "label": "The numbers are drawn", "options": [["auto", "By themselves, every few seconds (Pause on the panel below)"], ["manual", "Each time you tap Draw a number (or press a show button)"]], "default": "auto"}, {"id": "drawSecs", "type": "number", "label": "Seconds between two numbers", "min": 3, "max": 120, "default": 10, "when": {"drawMode": ["auto"]}, "end": true}, {"id": "prizes", "type": "select", "label": "Prizes", "options": [["both", "First a LINE, then BINGO (the whole card)"], ["full", "Only BINGO (the whole card)"]], "default": "both"}, {"id": "claim", "type": "select", "label": "Who finds the winners", "options": [["auto", "The app, the moment their number comes out (fairest: nobody misses it)"], ["press", "The guests: a LINE! / BINGO! button shows on their phone, the app checks it"]], "default": "auto", "end": true}, {"id": "callVoice", "type": "check", "text": "🗣️ Say each number out loud (the computer's voice, where the endings' sounds play)", "default": true}, {"id": "voices", "type": "voicepick", "label": "🗣️ The voice", "when": {"callVoice": true}}, {"id": "callVoiceName", "type": "text", "label": "The voice's name (picked in the list above; empty: the first voice in the language below)", "default": "", "when": {"callVoice": true}}, {"id": "callText", "type": "text", "label": "The words: {n} is the number (e.g. Número {n})", "default": "Number {n}", "when": {"callVoice": true}}, {"id": "callLang", "type": "text", "label": "The language, when no voice is picked (en, pt, es…)", "default": "en", "when": {"callVoice": true}}, {"id": "callVolume", "type": "number", "label": "Volume (5 to 100)", "min": 5, "max": 100, "default": 90, "when": {"callVoice": true}, "end": true}, {"section": "🔳 Joining"}, {"id": "qrUrl", "type": "text", "label": "The address the QR code opens (empty: this player's visitors' page, for phones on the same network; for phones outside, the show's cloud page)", "default": "", "placeholder": "http://192.168.1.10:3000/apps/bingo/"}, {"id": "qr", "type": "check", "text": "Show the QR code on the lights while the guests join (needs about 40 pixels of height and an address above)", "default": true}, {"id": "joinUntil", "type": "number", "label": "Late guests may still join until this many numbers are out (0: only before the first)", "min": 0, "max": 90, "default": 10}, {"id": "maxPlayers", "type": "number", "label": "Most players (up to 3000)", "min": 2, "max": 3000, "default": 1000}, {"id": "showSecs", "type": "number", "label": "Seconds the winners stay on the lights", "min": 3, "max": 60, "default": 10}, {"id": "badWords", "type": "textarea", "label": "Extra blocked words for the names, on top of the built-in list", "default": "", "end": true}, {"section": "🎉 When someone gets a LINE or BINGO", "fold": "🎉 When someone gets a LINE or BINGO"}, {"id": "endWin", "type": "check", "text": "🏆 Celebrate each LINE and BINGO", "default": true, "fold": "🎉 When someone gets a LINE or BINGO"}, {"id": "endSound", "type": "select", "label": "🔊 Sound", "options": [["off", "Off"], ["built", "Built in: a fanfare for a win, a \"wah wah\" for a loss"], ["files", "My own WAV files"]], "default": "off", "fold": "🎉 When someone gets a LINE or BINGO"}, {"id": "endVolume", "type": "number", "label": "Volume (5 to 100)", "min": 5, "max": 100, "default": 80, "fold": "🎉 When someone gets a LINE or BINGO"}, {"id": "endBus", "type": "select", "label": "Where it plays", "options": [["immediate", "The show's speakers (EZPlayer)"], ["main", "Mixed with the show's music (EZPlayer)"], ["local", "This computer's speaker"], ["pi", "A Raspberry Pi on the network (ShowPlay speaker)"]], "default": "immediate", "end": true, "fold": "🎉 When someone gets a LINE or BINGO"}, {"id": "endPi", "type": "text", "label": "Raspberry Pi: its IP address (add :port if not 8765)", "default": "", "placeholder": "192.168.1.70", "fold": "🎉 When someone gets a LINE or BINGO"}, {"id": "endPiKey", "type": "text", "label": "Raspberry Pi: its key (only if you set one)", "default": "", "end": true, "fold": "🎉 When someone gets a LINE or BINGO"}, {"id": "endWinWav", "type": "text", "label": "My own sound for a win (a WAV file on this computer)", "default": "", "placeholder": "C:\\Sounds\\win.wav", "fold": "🎉 When someone gets a LINE or BINGO"}, {"id": "endVoice", "type": "check", "text": "🗣️ Say the words out loud (the computer's own voice, after the sound)", "default": false, "fold": "🎉 When someone gets a LINE or BINGO"}, {"id": "endVoiceLang", "type": "text", "label": "Voice language (en, pt, es…; the computer must have that voice)", "default": "en", "placeholder": "en", "fold": "🎉 When someone gets a LINE or BINGO"}, {"id": "endBanner", "type": "check", "text": "🔤 Write the words across the lights", "default": false, "fold": "🎉 When someone gets a LINE or BINGO"}, {"id": "endWinText", "type": "text", "label": "Words for BINGO: {winner}, {score} (the numbers out)", "default": "BINGO! {winner}", "fold": "🎉 When someone gets a LINE or BINGO"}, {"id": "endRecordText", "type": "text", "label": "Words for a LINE: {winner}, {score} (the numbers out)", "default": "LINE! {winner}", "fold": "🎉 When someone gets a LINE or BINGO"}, {"id": "endMachine", "type": "check", "text": "🫧 A machine for a few seconds (bubbles, fog, snow, lights…)", "default": false, "fold": "🎉 When someone gets a LINE or BINGO"}, {"id": "endHow", "type": "select", "label": "How the app reaches the machine", "options": [["url", "Web address (smart plug, relay, Shelly, Tasmota)"], ["ezp", "DMX through EZPlayer (a model in the layout)"], ["ddp", "DMX by DDP (WLED or a board with a DMX output)"], ["artnet", "DMX by Art-Net (a DMX node)"], ["e131", "DMX by E1.31 / sACN (a DMX node)"]], "default": "url", "end": true, "fold": "🎉 When someone gets a LINE or BINGO"}, {"id": "endOnUrl", "type": "text", "label": "Web address: for on", "default": "", "placeholder": "http://192.168.1.50/relay/0?turn=on", "fold": "🎉 When someone gets a LINE or BINGO"}, {"id": "endOffUrl", "type": "text", "label": "Web address: for off", "default": "", "placeholder": "http://192.168.1.50/relay/0?turn=off", "fold": "🎉 When someone gets a LINE or BINGO"}, {"id": "endHost", "type": "text", "label": "DMX by DDP / Art-Net / E1.31: the board's IP address", "default": "", "placeholder": "192.168.1.60", "fold": "🎉 When someone gets a LINE or BINGO"}, {"id": "endUniverse", "type": "number", "label": "Art-Net / E1.31: universe", "min": 0, "max": 63999, "default": 1, "end": true, "fold": "🎉 When someone gets a LINE or BINGO"}, {"id": "endPicker", "type": "models", "for": "endModel", "single": true, "label": "DMX through EZPlayer: the show's models (tap the machine's model)", "fold": "🎉 When someone gets a LINE or BINGO"}, {"id": "endModel", "type": "text", "label": "DMX through EZPlayer: the model", "default": "", "placeholder": "BubbleMachine", "end": true, "fold": "🎉 When someone gets a LINE or BINGO"}, {"id": "endWinCh", "type": "text", "label": "DMX for a win: channel=value (e.g. 1=255, 2=180, 3=220, 5=255, 9=255)", "default": "1=255", "fold": "🎉 When someone gets a LINE or BINGO"}, {"id": "endWinSecs", "type": "number", "label": "Seconds for a win", "min": 1, "max": 60, "default": 5, "fold": "🎉 When someone gets a LINE or BINGO"}, {"id": "endGap", "type": "number", "label": "The machine rests between two (seconds)", "min": 0, "max": 600, "default": 20, "end": true, "hint": "Every other DMX channel is 0, and all go back to 0 at the end. The fun README explains each way of reaching a machine, and DMX channels.", "fold": "🎉 When someone gets a LINE or BINGO"}, {"section": "🎮 The game"}, {"id": "game", "type": "host", "label": "The game"}];
+  const TARGET = "required";   // 'required', 'optional' (a matrix is not needed) or 'none' (no matrix at all)
+  if (TARGET === 'none') el('matrixBlock').querySelectorAll('h2, label, select, .hint').forEach((x) => x.style.display = 'none');
+  let app;
+  // the host's buttons (bingo): the app reads the private "bingo" document twice a second; each press has a new n
+  const QR_M = [null, [26, 10, 1, 16, 0], [44, 16, 1, 28, 0], [70, 26, 1, 44, 0], [100, 18, 2, 32, 0], [134, 24, 2, 43, 0],
+      [172, 16, 4, 27, 0], [196, 18, 4, 31, 0], [242, 22, 2, 38, 2], [292, 22, 3, 36, 2], [346, 26, 4, 43, 1]];
+  const QR_ALIGN = [null, [], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34], [6, 22, 38], [6, 24, 42], [6, 26, 46], [6, 28, 50]];
+  
+  function qrMul(x, y) {      // multiplication in GF(256), polynomial 0x11D
+      let z = 0;
+      for (let i = 7; i >= 0; i--) { z = (z << 1) ^ ((z >>> 7) * 0x11d); z ^= ((y >>> i) & 1) * x; }
+      return z & 0xff;
+  }
+  
+  function qrDivisor(deg) {
+      const r = new Array(deg).fill(0); r[deg - 1] = 1;
+      let root = 1;
+      for (let i = 0; i < deg; i++) {
+          for (let j = 0; j < deg; j++) { r[j] = qrMul(r[j], root); if (j + 1 < deg) r[j] ^= r[j + 1]; }
+          root = qrMul(root, 2);
+      }
+      return r;
+  }
+  
+  function qrRemainder(data, div) {
+      const r = new Array(div.length).fill(0);
+      for (const b of data) {
+          const f = b ^ r.shift(); r.push(0);
+          for (let i = 0; i < div.length; i++) r[i] ^= qrMul(div[i], f);
+      }
+      return r;
+  }
+  
+  function qrCode(text) {
+      const bytes = [...new TextEncoder().encode(String(text))];
+      let ver = 0;
+      for (let v = 1; v <= 10; v++) {
+          const [total, ec, b1, d1, b2] = QR_M[v], cap = (b1 * d1 + b2 * (d1 + 1)) * 8;
+          if (4 + (v < 10 ? 8 : 16) + bytes.length * 8 <= cap) { ver = v; break; }
+          void total; void ec;
+      }
+      if (!ver) return null;
+      const [, ecLen, b1, d1, b2] = QR_M[ver], capBytes = b1 * d1 + b2 * (d1 + 1);
+      // the data bits: mode, count, bytes, end, padding
+      const bits = [];
+      const put = (v, n) => { for (let i = n - 1; i >= 0; i--) bits.push((v >>> i) & 1); };
+      put(4, 4); put(bytes.length, ver < 10 ? 8 : 16);
+      for (const b of bytes) put(b, 8);
+      put(0, Math.min(4, capBytes * 8 - bits.length));
+      while (bits.length % 8) bits.push(0);
+      const data = [];
+      for (let i = 0; i < bits.length; i += 8) data.push(bits.slice(i, i + 8).reduce((a, b) => (a << 1) | b, 0));
+      for (let p = 0; data.length < capBytes; p++) data.push(p % 2 ? 0x11 : 0xec);
+      // blocks, their error correction, interleaved
+      const div = qrDivisor(ecLen), blocks = [];
+      let k = 0;
+      for (let i = 0; i < b1 + b2; i++) { const n = i < b1 ? d1 : d1 + 1; const d = data.slice(k, k + n); k += n; blocks.push({ d, e: qrRemainder(d, div) }); }
+      const words = [];
+      for (let i = 0; i <= d1; i++) for (const b of blocks) if (i < b.d.length) words.push(b.d[i]);
+      for (let i = 0; i < ecLen; i++) for (const b of blocks) words.push(b.e[i]);
+      // the modules
+      const size = ver * 4 + 17;
+      const mod = Array.from({ length: size }, () => new Array(size).fill(false));
+      const fn = Array.from({ length: size }, () => new Array(size).fill(false));
+      const set = (x, y, d) => { mod[y][x] = d; fn[y][x] = true; };
+      for (let i = 0; i < size; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+      for (const [cx, cy] of [[3, 3], [size - 4, 3], [3, size - 4]])
+          for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) {
+              const x = cx + dx, y = cy + dy, dist = Math.max(Math.abs(dx), Math.abs(dy));
+              if (x >= 0 && x < size && y >= 0 && y < size) set(x, y, dist !== 2 && dist !== 4);
+          }
+      const al = QR_ALIGN[ver];
+      for (let i = 0; i < al.length; i++) for (let j = 0; j < al.length; j++) {
+          if ((i === 0 && j === 0) || (i === 0 && j === al.length - 1) || (i === al.length - 1 && j === 0)) continue;
+          for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) set(al[i] + dx, al[j] + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+      }
+      const format = (mask) => {      // level M (bits 00) and the mask, BCH coded
+          const d = mask; let r = d;
+          for (let i = 0; i < 10; i++) r = (r << 1) ^ ((r >>> 9) * 0x537);
+          const b = ((d << 10) | r) ^ 0x5412, bit = (i) => ((b >>> i) & 1) === 1;
+          for (let i = 0; i <= 5; i++) set(8, i, bit(i));
+          set(8, 7, bit(6)); set(8, 8, bit(7)); set(7, 8, bit(8));
+          for (let i = 9; i < 15; i++) set(14 - i, 8, bit(i));
+          for (let i = 0; i < 8; i++) set(size - 1 - i, 8, bit(i));
+          for (let i = 8; i < 15; i++) set(8, size - 15 + i, bit(i));
+          set(8, size - 8, true);
+      };
+      format(0);      // reserves the format areas (written again with the chosen mask)
+      if (ver >= 7) {
+          let r = ver;
+          for (let i = 0; i < 12; i++) r = (r << 1) ^ ((r >>> 11) * 0x1f25);
+          const b = (ver << 12) | r;
+          for (let i = 0; i < 18; i++) { const d = ((b >>> i) & 1) === 1, a = size - 11 + (i % 3), c = Math.floor(i / 3); set(a, c, d); set(c, a, d); }
+      }
+      let i = 0;
+      for (let right = size - 1; right >= 1; right -= 2) {
+          if (right === 6) right = 5;
+          for (let v = 0; v < size; v++) for (let j = 0; j < 2; j++) {
+              const x = right - j, y = ((right + 1) & 2) === 0 ? size - 1 - v : v;
+              if (!fn[y][x] && i < words.length * 8) { mod[y][x] = ((words[i >>> 3] >>> (7 - (i & 7))) & 1) === 1; i++; }
+          }
+      }
+      const MASKS = [(x, y) => (x + y) % 2 === 0, (x, y) => y % 2 === 0, (x) => x % 3 === 0, (x, y) => (x + y) % 3 === 0,
+          (x, y) => (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0, (x, y) => ((x * y) % 2) + ((x * y) % 3) === 0,
+          (x, y) => (((x * y) % 2) + ((x * y) % 3)) % 2 === 0, (x, y) => (((x + y) % 2) + ((x * y) % 3)) % 2 === 0];
+      const apply = (m) => { for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) if (!fn[y][x] && MASKS[m](x, y)) mod[y][x] = !mod[y][x]; };
+      const penalty = () => {
+          let p = 0, dark = 0;
+          for (let a = 0; a < 2; a++) for (let u = 0; u < size; u++) {
+              let run = 1, line = '';
+              for (let v = 0; v < size; v++) {
+                  const c = a ? mod[v][u] : mod[u][v]; line += c ? '1' : '0';
+                  if (v && c === (a ? mod[v - 1][u] : mod[u][v - 1])) { run++; if (run === 5) p += 3; else if (run > 5) p++; } else run = 1;
+              }
+              for (const pat of ['10111010000', '00001011101']) for (let s = line.indexOf(pat); s >= 0; s = line.indexOf(pat, s + 1)) p += 40;
+          }
+          for (let y = 0; y < size - 1; y++) for (let x = 0; x < size - 1; x++) {
+              const c = mod[y][x];
+              if (c === mod[y][x + 1] && c === mod[y + 1][x] && c === mod[y + 1][x + 1]) p += 3;
+          }
+          for (const row of mod) for (const c of row) if (c) dark++;
+          return p + Math.floor(Math.abs(dark * 20 - size * size * 10) / (size * size)) * 10;
+      };
+      let best = 0, bestP = Infinity;
+      for (let m = 0; m < 8; m++) { apply(m); format(m); const p = penalty(); if (p < bestP) { bestP = p; best = m; } apply(m); }
+      apply(best); format(best);
+      return { size, version: ver, dark: (x, y) => x >= 0 && y >= 0 && x < size && y < size && mod[y][x] };
+  }
+  let hostN = Date.now();
+  function hostSend(what, ask, extra) {
+    if (ask && !confirm(ask)) return;
+    if (!app) { if (el('h_note')) el('h_note').textContent = 'Not connected to the player yet.'; return; }
+    if (el('h_note')) el('h_note').textContent = 'Sent…';
+    app.put('private', 'bingo', Object.assign({ what, n: ++hostN }, extra || {})).catch((e) => { el('h_note').textContent = 'Could not reach the app: ' + e.message; });
+  }
+  // the voices of the show's computer (from the app's status), in the list next to "The voice"
+  let hostVoices = '';
+  function hostVoiceList(s) {
+    const sel = el('h_voice'), key = JSON.stringify(s.voices || []) + '|' + (el('f_callVoiceName') ? el('f_callVoiceName').value : '');
+    if (!sel || key === hostVoices || sel.dataset.touched) return;   // again when the saved voice has been read; never over a pick
+    hostVoices = key;
+    const cur = el('f_callVoiceName') ? el('f_callVoiceName').value : '';
+    const opts = [['', 'The first voice in the language below']].concat((s.voices || []).map(([n, l]) => [n, n + ' (' + l + ')']));
+    if (cur && !opts.some(([v]) => v === cur)) opts.push([cur, cur + ' (not on this computer now)']);
+    sel.replaceChildren(...opts.map(([v, t]) => { const o = document.createElement('option'); o.value = v; o.textContent = t; return o; }));
+    sel.value = cur;
+  }
+  let hostQrFor = null;
+  function hostStatus(s) {
+    if (el('f_qrUrl') && el('f_qrUrl').value !== hostQrFor) { hostQrFor = el('f_qrUrl').value; hostQr(); }   // the saved address, once the page has read it
+    if (s) hostVoiceList(s);
+    if (!el('h_info') || !s) return;
+    const ph = s.phase, on = ph === 'playing' || ph === 'paused' || ph === 'won';
+    el('h_start').disabled = ph !== 'lobby';
+    el('h_draw').disabled = !(ph === 'playing' || ph === 'paused' || ph === 'lobby');
+    el('h_pause').disabled = !(ph === 'playing' || ph === 'paused');
+    el('h_pause').textContent = ph === 'paused' ? '▶️ Resume' : '⏸️ Pause';
+    el('h_end').disabled = ph === 'idle' || ph === 'unconfigured';
+    const f = s.fmt || { balls: 90 };
+    el('h_info').textContent = (ph === 'idle' || ph === 'unconfigured' ? 'No game now. ' : ph === 'lobby' ? 'Open for joining. ' : on ? (s.stage === 'line' ? 'Playing for a LINE. ' : 'Playing for BINGO. ') : '')
+      + (s.game ? (s.players || 0) + ' joined · ' + (s.drawn || []).length + ' of ' + f.balls + ' numbers out' : '');
+    el('h_note').textContent = s.message || '';
+    const d = s.drawn || [];
+    el('h_nums').replaceChildren(...d.map((n, i) => { const sp = document.createElement('span'); sp.textContent = n; if (i === d.length - 1) sp.className = 'last'; return sp; }));
+    const W = s.winners || [];
+    el('h_past').replaceChildren(...W.map((w) => { const x = document.createElement('div'); x.textContent = (w.stage === 'line' ? 'LINE: ' : 'BINGO: ') + w.name; return x; }));
+    if (!W.length) el('h_past').textContent = 'No winners yet.';
+  }
+  function hostUrl() {
+    const typed = (el('f_qrUrl') && el('f_qrUrl').value.trim()) || '';
+    return typed || (location.origin + location.pathname.replace(/config\/?[^/]*$/, ''));
+  }
+  function hostQr() {
+    const url = hostUrl(), q = qrCode(url), c = el('h_qr');
+    if (!c || !q) return;
+    const s = 6; c.width = q.size * s; c.height = q.size * s;
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#000';
+    for (let y = 0; y < q.size; y++) for (let x = 0; x < q.size; x++) if (q.dark(x, y)) g.fillRect(x * s, y * s, s, s);
+  }
+  function hostPrint() {
+    hostQr();
+    const w = window.open('', '_blank');
+    if (!w) { el('h_note').textContent = 'The browser blocked the new window: allow pop-ups for this page.'; return; }
+    w.document.write('<!doctype html><title>Bingo</title><body style="font-family:system-ui,sans-serif;text-align:center;padding:40px">'
+      + '<h1 style="font-size:52px;margin:0 0 10px">🎱 Play BINGO!</h1><p style="font-size:24px;margin:0 0 30px">Point your phone\'s camera at the code to get your card</p>'
+      + '<img src="' + el('h_qr').toDataURL('image/png') + '" style="width:70vmin;height:70vmin;image-rendering:pixelated">'
+      + '<p style="font-size:16px;color:#555;word-break:break-all">' + hostUrl().replace(/[<>&]/g, '') + '</p></body>');
+    w.document.close(); setTimeout(() => w.print(), 400);
+  }
+  // a list of the show's models and groups: a click adds the name to the field it serves, at the cursor
+  async function fillPickers() {
+    const pk = FIELDS.filter((f) => f.type === 'models');
+    if (!pk.length) return;
+    let models = [], groups = {};
+    try {
+      if (app.apiBase !== null) { const r = await fetch(`${app.apiBase}/api/ezp/overlays/targets`); if (r.ok) models = ((await r.json()).targets || []).map((t) => t.model); }
+    } catch (e) { /* listed only on the home network */ }
+    try { groups = (await app.get('private', 'groups')) || {}; } catch (e) { /* the app writes the groups once it has read the show */ }
+    // a box of prop lines ("icon name | models | ..."): a tap on an empty line makes a whole prop line, with an icon and
+    // a name guessed from the model or group; a tap on a line that has one adds the model or group to it
+    const ICONS = [[/wing|butterfl/, '🦋'], [/\bbats?\b|bat \d|bat_/, '🦇'], [/spider|web|widow/, '🕷️'], [/ghost|boo\b/, '👻'], [/skull|tomb|grave/, '💀'],
+      [/pumpkin|jack|lantern/, '🎃'], [/dragon/, '🐉'], [/cane/, '🍭'], [/arch/, '🌈'], [/snow ?man/, '⛄'], [/flake|snow/, '❄️'], [/star|peace/, '⭐'],
+      [/tree|pine/, '🎄'], [/present|gift/, '🎁'], [/wreath/, '🎀'], [/bell/, '🔔'], [/sing|face|bulb|mouth/, '🎤'], [/spinner|spin|fan/, '🌀'],
+      [/icicle/, '🧊'], [/window|door/, '🪟'], [/roof|outline|house|trim|eave/, '🏠'], [/matrix|panel|screen/, '🟦'], [/candle/, '🕯️'],
+      [/deer|reindeer/, '🦌'], [/angel/, '👼'], [/santa/, '🎅'], [/hedge|bush|flower|bed/, '🌳'], [/firework|burst/, '🎆'], [/heart/, '❤️']];
+    const iconFor = (n) => (ICONS.find(([re]) => re.test(n.toLowerCase())) || [0, '✨'])[1];
+    const niceName = (n) => n.replace(/[_]+/g, ' ').replace(/^(all|ge|ppd|nsr|boscoyo|chromaglow)\s+/i, '').replace(/^(ge|ppd|nsr|boscoyo|chromaglow)\s+/i, '')
+      .replace(/\s*\/.*$/, '').replace(/\s+/g, ' ').trim().slice(0, 24) || n.slice(0, 24);
+    function addToLine(t, n) {
+      const v = t.value, at = Math.min(t.selectionStart ?? v.length, v.length);
+      const s0 = v.lastIndexOf('\n', at - 1) + 1, e0 = v.indexOf('\n', at) < 0 ? v.length : v.indexOf('\n', at);
+      const line = v.slice(s0, e0);
+      let nl;
+      if (!line.trim()) nl = iconFor(n) + ' ' + niceName(n) + ' | ' + n;
+      else if (!line.includes('|')) nl = line.trimEnd() + ' | ' + n;
+      else { const parts = line.split('|'); const ms = parts[1].trim(); if (ms.split(',').map((x) => x.trim()).includes(n)) return; parts[1] = ' ' + (ms ? ms + ', ' : '') + n + (parts.length > 2 ? ' ' : ''); nl = parts.join('|'); }
+      t.value = v.slice(0, s0) + nl + v.slice(e0); t.focus(); t.selectionStart = t.selectionEnd = s0 + nl.length;
+    }
+    for (const f of pk) {
+      const box = el('pk_' + f.id), q = el('pq_' + f.id);
+      if (f.lines && el('nl_' + f.id)) el('nl_' + f.id).addEventListener('click', () => {   // a new prop: an empty line at the end
+        const t = el('f_' + f.for); t.value = t.value.replace(/\s*$/, '') + (t.value.trim() ? '\n' : ''); t.focus(); t.selectionStart = t.selectionEnd = t.value.length;
+      });
+      const show = () => {
+        const s = q.value.trim().toLowerCase();
+        const items = [...Object.keys(groups).map((g) => [g, true]), ...models.map((m) => [m, false])].filter(([n]) => !s || n.toLowerCase().includes(s)).slice(0, 300);
+        box.replaceChildren(...items.map(([n, g]) => {
+          const b = document.createElement('button'); b.type = 'button'; b.textContent = (g ? '👥 ' : '') + n; if (g) b.className = 'g';
+          b.title = g ? 'Group: ' + groups[n].join(', ') : 'Model';
+          b.addEventListener('click', () => {
+            if (f.single) { el('f_' + f.for).value = n; return; }   // a box for one model: the name replaces what was there
+            if (f.lines) { addToLine(el('f_' + f.for), n); return; }
+            const t = el('f_' + f.for), at = t.selectionStart ?? t.value.length, before = t.value.slice(0, at), after = t.value.slice(at);
+            const sep = !before || /[|,\n]\s*$/.test(before) ? (/[|,]$/.test(before) ? ' ' : '') : ', ';
+            t.value = before + sep + n + after; t.focus(); t.selectionStart = t.selectionEnd = (before + sep + n).length;
+          });
+          return b;
+        }));
+        if (!items.length) box.textContent = app.apiBase === null ? 'The models are listed only on the home network.' : 'No model found.';
+      };
+      q.addEventListener('input', show); show();
+    }
+  }
+  // the settings shown at first ("basic" in the app's _src/config.json); every other one folds away under ⚙️ More settings
+  const BASIC = ["format","drawMode","drawSecs","prizes","callVoice","voices","callText","qrUrl","game"];
+  function build() {
+    const root = el('fields');
+    let box = root, row = null, more = null, sec = '', secIn = new Set(), last = root;
+    const folds = new Map();
+    const fold = (name) => {   // a closed box of its own (e.g. 🎉 When someone wins or loses), after the basic settings
+      if (!folds.has(name)) { const d = document.createElement('details'); d.className = 'more'; const sm = document.createElement('summary'); sm.textContent = name; d.append(sm); last.after(d); last = d; folds.set(name, d); }
+      return folds.get(name);
+    };
+    if (BASIC) {
+      more = document.createElement('details'); more.className = 'more';
+      const sm = document.createElement('summary'); sm.textContent = '⚙️ More settings'; more.append(sm);
+      root.after(more);
+      more.append(el('fps').closest('.row'));   // brightness (the frames per second are the app's own): rarely changed
+    }
+    for (const f of FIELDS) {
+      if (f.section) { sec = f.section; secIn = new Set(); row = null; if (!BASIC && !f.fold) { const h = document.createElement('h2'); h.textContent = f.section; box.append(h); } continue; }
+      const c = f.fold ? fold(f.fold) : BASIC ? (BASIC.includes(f.id) ? root : more) : root;
+      if (c !== box) { box = c; row = null; }
+      if (BASIC && !f.fold && sec && !secIn.has(c)) { const h = document.createElement('h2'); h.textContent = sec; c.append(h); secIn.add(c); row = null; }
+      if (f.type === 'checks' || f.type === 'check') {
+        const wrap = document.createElement('div');
+        if (f.label) { const l = document.createElement('label'); l.textContent = f.label; wrap.append(l); }
+        const c = document.createElement('div'); c.className = 'checks';
+        for (const [v, t] of f.type === 'check' ? [[f.id, f.text]] : f.options) {
+          const l = document.createElement('label'); const i = document.createElement('input'); i.type = 'checkbox';
+          i.dataset.f = f.id; i.value = v; l.append(i, ' ' + t); c.append(l);
+        }
+        wrap.append(c); box.append(wrap); row = null;
+        if (f.hint) { const p = document.createElement('p'); p.className = 'hint'; p.textContent = f.hint; wrap.append(p); }
+        if (f.when) WHEN.push([wrap, f.when]);
+        continue;
+      }
+      if (f.type === 'voicepick') {
+        // a list of the computer's voices (it fills the hidden "callVoiceName" field) and a button to hear one
+        const wrap = document.createElement('div');
+        const l = document.createElement('label'); l.textContent = f.label;
+        const line = document.createElement('div'); line.className = 'hostBtns'; line.style.alignItems = 'center';
+        const sel = document.createElement('select'); sel.id = 'h_voice'; sel.style.flex = '1';
+        const o = document.createElement('option'); o.value = ''; o.textContent = 'Waiting for the app to list the voices…'; sel.append(o);
+        sel.addEventListener('change', () => { sel.dataset.touched = '1'; if (el('f_callVoiceName')) el('f_callVoiceName').value = sel.value; });
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'ghost'; b.textContent = '▶️ Listen';
+        b.addEventListener('click', () => hostSend('say', '', { voice: sel.value, lang: el('f_callLang') ? el('f_callLang').value.trim() : '', text: el('f_callText') ? el('f_callText').value : '' }));
+        line.append(sel, b);
+        const h = document.createElement('p'); h.className = 'hint'; h.textContent = 'The voices of the computer the show runs on. To add more, on Windows: Settings, Time & language, Speech, Add voices (then restart the app). Listen says the number 42 on the show\'s speakers.';
+        wrap.append(l, line, h); box.append(wrap); row = null;
+        continue;
+      }
+      if (f.type === 'host') {
+        const wrap = document.createElement('div');
+        const l = document.createElement('label'); l.textContent = f.label;
+        const line = document.createElement('div'); line.className = 'hostBtns';
+        const mkB = (t, id, fn, ghost) => { const b = document.createElement('button'); b.type = 'button'; b.id = id; b.textContent = t; if (ghost) b.className = 'ghost'; b.addEventListener('click', fn); return b; };
+        line.append(mkB('🆕 New game', 'h_new', () => hostSend('new', 'Start a new game? Everyone joins again and gets a new card.')),
+          mkB('▶️ Start drawing', 'h_start', () => hostSend('start')),
+          mkB('🎱 Draw a number', 'h_draw', () => hostSend('draw')),
+          mkB('⏸️ Pause', 'h_pause', () => hostSend(el('h_pause').textContent.includes('Resume') ? 'resume' : 'pause'), true),
+          mkB('⏹️ End the game', 'h_end', () => hostSend('end', 'End this game now?'), true));
+        const info = document.createElement('div'); info.id = 'h_info'; info.textContent = 'Waiting for the app…';
+        const note = document.createElement('div'); note.id = 'h_note';
+        const nl = document.createElement('label'); nl.textContent = 'Numbers out (the last one highlighted)';
+        const nums = document.createElement('div'); nums.id = 'h_nums';
+        const pl = document.createElement('label'); pl.textContent = 'Winners';
+        const past = document.createElement('div'); past.id = 'h_past'; past.textContent = 'No winners yet.';
+        const ql = document.createElement('label'); ql.textContent = '🔳 The QR code for the guests (the address under "The QR code", or this player\'s visitors\' page)';
+        const qr = document.createElement('canvas'); qr.id = 'h_qr';
+        const qb = document.createElement('div'); qb.className = 'hostBtns'; qb.append(mkB('🖨️ Print the QR code', 'h_print', hostPrint, true));
+        const h = document.createElement('p'); h.className = 'hint'; h.textContent = 'A show button can draw too: map a show input to this app\'s input "draw" (Apps tile, inputs); before the first number it starts the game. Guests can never draw.';
+        wrap.append(l, line, info, note, nl, nums, pl, past, ql, qr, qb, h); box.append(wrap); row = null;
+        setTimeout(() => { hostQr(); if (el('f_qrUrl')) el('f_qrUrl').addEventListener('input', hostQr); }, 0);
+        continue;
+      }
+      if (f.type === 'models') {
+        const wrap = document.createElement('div');
+        const l = document.createElement('label'); l.textContent = f.label; l.htmlFor = 'pq_' + f.id;
+        const q = document.createElement('input'); q.type = 'text'; q.id = 'pq_' + f.id; q.placeholder = 'Search models and groups (👥)…';
+        const pkb = document.createElement('div'); pkb.className = 'picker'; pkb.id = 'pk_' + f.id; pkb.textContent = 'Loading…';
+        wrap.append(l, q, pkb);
+        if (f.lines) {   // a button for a new prop line, and how the taps work
+          const nb = document.createElement('button'); nb.type = 'button'; nb.id = 'nl_' + f.id; nb.textContent = '➕ New prop'; nb.style.marginTop = '8px';
+          const h = document.createElement('p'); h.className = 'hint'; h.textContent = 'Tap a group or model on an empty line: a whole prop line is made, with an icon and a name you can change. Tap more to add them to that prop. ➕ New prop starts the next one.';
+          wrap.append(nb, h);
+        }
+        box.append(wrap); row = null;
+        if (f.hint) { const p = document.createElement('p'); p.className = 'hint'; p.textContent = f.hint; wrap.append(p); }
+        if (f.when) WHEN.push([wrap, f.when]);
+        continue;
+      }
+      if (!row) { row = document.createElement('div'); row.className = 'row'; box.append(row); }
+      const cell = document.createElement('div');
+      const l = document.createElement('label'); l.textContent = f.label; l.htmlFor = 'f_' + f.id;
+      let i;
+      if (f.type === 'select') { i = document.createElement('select'); for (const [v, t] of f.options) i.append(new Option(t, v)); }
+      else if (f.type === 'textarea') { i = document.createElement('textarea'); if (f.placeholder) i.placeholder = f.placeholder; cell.style.gridColumn = '1 / -1'; }
+      else { i = document.createElement('input'); i.type = f.type; if (f.placeholder) i.placeholder = f.placeholder; if (f.type === 'text') cell.style.gridColumn = '1 / -1'; if (f.type === 'number') { i.min = f.min; i.max = f.max; i.step = f.step || 1; } }
+      i.id = 'f_' + f.id; i.dataset.f = f.id;
+      cell.append(l, i); row.append(cell);
+      if (f.hint) { const p = document.createElement('p'); p.className = 'hint'; p.textContent = f.hint; cell.append(p); }
+      if (f.when) WHEN.push([cell, f.when]);
+      if (f.end) row = null;
+    }
+    document.addEventListener('input', showWhen); document.addEventListener('change', showWhen);
+  }
+  // "when": { "other field": true (ticked / not empty) | false | ["value", ...] }: the field shows only then (all must hold);
+  // a list of such objects: when any of them holds
+  const WHEN = [];
+  function valueOf(id) {
+    const c = document.querySelectorAll(`[data-f="${id}"]`);
+    if (c.length && c[0].type === 'checkbox') return c.length === 1 && c[0].value === id ? c[0].checked : [...c].filter((x) => x.checked).map((x) => x.value);
+    return c.length ? c[0].value : undefined;
+  }
+  function showWhen() {
+    for (const [node, cond] of WHEN) {
+      const on = (Array.isArray(cond) ? cond : [cond]).some((c) => Object.entries(c).every(([id, want]) => { const v = valueOf(id); return Array.isArray(want) ? want.includes(v) : want ? !!(Array.isArray(v) ? v.length : v && String(v).trim()) : !(Array.isArray(v) ? v.length : v && String(v).trim()); }));
+      node.classList.toggle('off', !on);
+    }
+  }
+  // a saved value that fits its field (not null, a known option, no object in a text box…); otherwise the default is shown
+  function fitsSaved(f, saved) {
+    if (saved === null || saved === undefined) return false;
+    if (f.type === 'checks') return Array.isArray(saved);
+    if (f.type === 'check') return typeof saved === 'boolean';
+    if (f.type === 'number') return (typeof saved === 'number' || typeof saved === 'string') && saved !== '' && Number.isFinite(Number(saved));
+    if (f.type === 'color') return typeof saved === 'string' && /^#?[0-9a-fA-F]{6}$/.test(saved);
+    if (f.type === 'select') return typeof saved !== 'object' && f.options.some(([o]) => String(o) === String(saved));
+    return typeof saved === 'string' || (typeof saved === 'number' && Number.isFinite(saved));
+  }
+  function fill(s) {
+    if (typeof s.fps === 'number') el('fps').value = s.fps;
+    if (typeof s.brightness === 'number') el('brightness').value = s.brightness;
+    for (const f of FIELDS) {
+      if (f.section || f.type === 'models' || f.type === 'host' || f.type === 'voicepick') continue;
+      const v = s[f.id] !== undefined && fitsSaved(f, s[f.id]) ? s[f.id] : f.default;   // a value of the wrong type: the default
+      if (f.type === 'checks') for (const c of document.querySelectorAll(`[data-f="${f.id}"]`)) c.checked = Array.isArray(v) && v.includes(c.value);
+      else if (f.type === 'check') document.querySelector(`[data-f="${f.id}"]`).checked = !!v;
+      else if (f.type === 'color') el('f_' + f.id).value = '#' + String(v).replace('#', '');
+      else el('f_' + f.id).value = v;
+    }
+  }
+  function gather() {
+    const clamp = (i, lo, hi, st = 1) => { const n = i.value.trim() === '' ? NaN : Number(i.value), x = Math.min(hi, Math.max(lo, Number.isFinite(n) ? n : lo)), v = Math.round(Math.round(x / st) * st * 1000) / 1000; i.value = v; return v; };
+    const out = { target: el('target').value, fps: clamp(el('fps'), 5, 30), brightness: clamp(el('brightness'), 10, 100) };
+    for (const f of FIELDS) {
+      if (f.section || f.type === 'models' || f.type === 'host' || f.type === 'voicepick') continue;
+      if (f.type === 'checks') out[f.id] = [...document.querySelectorAll(`[data-f="${f.id}"]:checked`)].map((c) => c.value);
+      else if (f.type === 'check') out[f.id] = document.querySelector(`[data-f="${f.id}"]`).checked;
+      else if (f.type === 'color') out[f.id] = el('f_' + f.id).value.slice(1);
+      else if (f.type === 'number') out[f.id] = clamp(el('f_' + f.id), f.min, f.max, f.step || 1);
+      else out[f.id] = f.numeric ? Number(el('f_' + f.id).value) : el('f_' + f.id).value;
+    }
+    return out;
+  }
+  async function loadTargets(current) {
+    if (app.apiBase === null) {
+      el('target').replaceChildren(new Option(current || 'Open this page on the home network to pick a matrix', current || ''));
+      el('target').disabled = true;
+      el('targetsNote').textContent = 'The list of models is only available on the home network; the other settings can still be saved.';
+      return;
+    }
+    // detail=submodels also gives each model's render buffer, so a custom model drawn as a grid (a garage door, a panel)
+    // can be picked too: when its pixels fill at least half of its buffer (a star or an outline has a buffer too, but is no matrix)
+    const res = await fetch(`${app.apiBase}/api/ezp/overlays/targets?detail=submodels`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const { targets = [] } = await res.json();
+    const whole = targets.filter((t) => !t.subModel && t.model && (t.target ?? t.model) === t.model);
+    const dense = (t) => t.width || (t.buffer && t.nodeCount >= 0.5 * t.buffer.width * t.buffer.height);
+    const seen = new Set();
+    const rows = whole.filter((t) => dense(t) && !seen.has(t.model) && seen.add(t.model))
+      .map((t) => ({ name: t.model, width: t.width ?? t.buffer?.width, height: t.height ?? t.buffer?.height }))
+      .filter((t) => t.width >= MIN.w && t.height >= MIN.h)
+      .map((t) => ({ name: t.name, label: `${t.name} (${t.width} x ${t.height})` }))
+      .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+    const sel = el('target');
+    sel.replaceChildren(new Option(TARGET === 'optional' ? 'None' : 'Pick a matrix...', ''));
+    for (const r of rows) sel.append(new Option(r.label, r.name));
+    if (current && !rows.some((r) => r.name === current)) sel.append(new Option(`${current} (not in this layout)`, current));
+    sel.value = current || '';
+    if (!rows.length) el('targetsNote').textContent = `No matrix found: the show has no model at least ${MIN.w} x ${MIN.h} pixels.`;
+  }
+  async function init() {
+    build();
+    app = EZApp.connect();
+    try { await app.ready; } catch (e) { el('note').textContent = `Could not reach the player: ${e.message}`; return; }
+    app.onStatus((s) => { el('status').textContent = JSON.stringify(s, null, 2); hostStatus(s); });
+    let settings = null;
+    try { settings = await app.get('private', 'settings'); } catch (e) { /* not readable here; the form keeps its defaults */ }
+    fill(settings || {});
+    showWhen();
+    if (TARGET !== 'none') { try { await loadTargets(settings?.target); } catch (e) { el('note').textContent = `Could not list models: ${e.message}`; } }
+    fillPickers();
+    el('save').disabled = false;
+  }
+  el('save').addEventListener('click', async () => {
+    const body = gather();
+    if (!body.target && TARGET === 'required') { el('note').textContent = 'Pick a matrix first.'; return; }
+
+    el('save').disabled = true;
+    try {
+      await app.put('private', 'settings', body);
+      el('note').textContent = TARGET === 'required' ? 'Saved. The app picks it up within a few seconds (after the current game).' : 'Saved. The app picks it up within a few seconds.';
+    } catch (e) {
+      el('note').textContent = `Save failed: ${e.message}`;
+    }
+    el('save').disabled = false;
+  });
+  // The player serves the SDK next to every app page, on the LAN and through the cloud.
+  const sdk = document.createElement('script');
+  sdk.src = '_sdk.js';
+  sdk.onload = init;
+  sdk.onerror = () => { el('note').textContent = 'Could not load the app SDK.'; };
+  document.head.appendChild(sdk);
+</script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+# 🎱 Bingo
+
+*Made by Gregório Ribeiro (coristina).*
+
+Bingo for hundreds of guests (a wedding, a party, the street): everyone gets a card on their phone, the numbers are
+drawn on a matrix of the show and said out loud, the cards mark themselves, and the LINE and BINGO winners go on the
+lights with a party.
+
+## Install
+
+In the player, open the Apps tile and install from the contrib repository, or point it at this folder (the one
+holding `ezapp.json`). Open the instance's settings page (the gear on the Apps tile) on the home network so the
+models can be listed, pick the matrix and Save. Print the QR code from the bottom of the settings page.
+
+## Playing
+
+1. On the settings page, under **The game**, tap **🆕 New game**. The matrix shows BINGO, how many have joined and the
+   QR code.
+2. The guests read the QR code, write their name and tap **🎟️ Join the game**: each gets a card.
+3. Tap **▶️ Start drawing** (or press the show button mapped to the input "draw"). The numbers come out one at a time,
+   big in a ball of their column's colour, with the last ones beside it; each is said out loud and marked on every card.
+4. First a **LINE** wins, then **BINGO** (the whole card). The winners' names go on the lights and on every phone, with
+   the sound, the words and the machine of **When someone gets a LINE or BINGO**.
+
+**⏸️ Pause** stops the numbers (and **▶️ Resume** goes on), **🎱 Draw a number** draws one now, **⏹️ End the game** ends it.
+
+## The games
+
+- **90 balls:** cards of 3 rows of 9 columns, 15 numbers (5 in each row), each column its ten (1-9, 10-19 … 80-90), as
+  played in Portugal and the UK. A LINE is a whole row.
+- **75 balls:** cards of 5 x 5, B-I-N-G-O (1-15, 16-30 …), the centre free. A LINE is a whole row, column or diagonal;
+  the numbers are said with their letter (B 7).
+- **Quick bingo, 30 balls:** cards of 3 x 3, 9 numbers, for a short game.
+- **Custom:** the number of balls (up to 99) and the card's rows and columns; each column takes its share of the numbers.
+
+## How many can play
+
+The phones send only two things: joining (once) and, when the guests press BINGO themselves, a claim. The card is made
+on the phone, from the game's seed and the phone's id, and the app works out the same card to check it; the numbers go
+to every phone in the status (a few hundred bytes). So the player is not the limit: hundreds of guests, up to the
+**Most players** setting (3000). The limit is the network: a home router copes with a few dozen phones; at a wedding use
+the venue's Wi-Fi, or the show's cloud page (each guest on their own mobile data).
+
+## Configure
+
+- **The game** (above), how the numbers are drawn (**by themselves** every few seconds, or **each time you tap** Draw a
+  number or press a show button), **prizes** (a LINE then BINGO, or only BINGO), and **who finds the winners**: the app,
+  the moment their number comes out (fairest: nobody misses it), or the guests, with a LINE! / BINGO! button the app checks.
+- **🗣️ Say each number out loud**, with your words ({n} is the number, e.g. "Número {n}") and the voice's language.
+- **🔳 Joining:** the address the QR code opens (empty: this player's visitors' page; for phones outside the home
+  network, the show's cloud page), the QR code on the lights while the guests join, how many numbers late guests may
+  still join, the most players, how long the winners stay on the lights, extra blocked words for the names.
+- **🎉 When someone gets a LINE or BINGO:** a sound, the words said out loud and/or written on the lights, a machine.
+
+## Fair play
+
+Each number is drawn with `crypto.randomInt` among the ones not out yet. A card cannot change once the game has
+started: it comes from the game's seed, which is new for every game, and the guests join before the numbers (or within
+the first few). When the app finds the winners, everyone who has the LINE or BINGO with the same number wins together.
+
+## How it is built
+
+Plain Node (22+), no dependencies, like the other ShowPlay apps: `game.mjs` (the game, the draws, the winners, the
+drawing), `card.mjs` (the cards, the same on the phone and in the app), `qr.mjs` (the QR code), `player.mjs` (talking to
+EZPlayer, with the settings page's buttons and the show input), `ending.mjs` and `audio.mjs` (the voice and the sounds),
+`_src/host.mjs` (the settings page's game panel).
+
+## Changes
+
+- **Version 1:** the first version.

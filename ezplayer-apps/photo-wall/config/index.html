@@ -250,7 +250,7 @@
     } finally { hostBusy = false; }
   }
   function hostUrl() {
-    const typed = (el('qrUrl') && el('qrUrl').value.trim()) || '';
+    const typed = (el('f_qrUrl') && el('f_qrUrl').value.trim()) || '';
     return typed || (location.origin + location.pathname.replace(/config\/?[^/]*$/, ''));
   }
   function hostQr() {
@@ -273,7 +273,9 @@
       + '<p style="font-size:16px;color:#555;word-break:break-all">' + hostUrl().replace(/[<>&]/g, '') + '</p></body>');
     w.document.close(); setTimeout(() => w.print(), 400);
   }
+  let hostQrFor = null;
   function hostStatus(s) {
+    if (el('f_qrUrl') && el('f_qrUrl').value !== hostQrFor) { hostQrFor = el('f_qrUrl').value; hostQr(); }   // the saved address, once the page has read it
     if (!el('h_info') || !s) return;
     el('h_info').textContent = (s.stored || 0) + ' of ' + (s.max || '?') + ' photos kept' + (s.waiting ? ', ' + s.waiting + ' waiting for approval' : '') + (s.closed ? ' · the wall is closed (the day to keep them until has passed)' : '');
     el('h_note').textContent = s.storeError ? 'Could not save the photos: ' + s.storeError : '';
@@ -385,7 +387,7 @@
         const qrB = mk('div', '', 'hostBtns'); qrB.append(mkB('🖨️ Print the QR code', 'h_print', hostPrint));
         const h = mk('p', '', 'hint', 'Photos are shown in public: put up a small sign by the code, and delete any photo you do not want on the wall here.');
         wrap.append(info, note, waitL, wait, all, okL, ok, btns, qrL, qr, qrUrl, qrB, h); box.append(wrap); row = null;
-        setTimeout(() => { hostQr(); if (el('qrUrl')) el('qrUrl').addEventListener('input', hostQr); hostLoad(); }, 0);
+        setTimeout(() => { hostQr(); if (el('f_qrUrl')) el('f_qrUrl').addEventListener('input', hostQr); hostLoad(); }, 0);
         continue;
       }
       if (f.type === 'models') {

@@ -13,6 +13,11 @@ import { THEME } from './theme.mjs';
 
 export const CATS = THEME.cats ?? [['christmas', '🎄 Christmas'], ['animals', '🐾 Animals'], ['food', '🍪 Food'], ['silly', '🤪 Silly']];
 export const OWN = ['own', '⭐ Our jokes'];
+// in Portuguese: the general categories (a theme pack has no Portuguese jokes of its season: the general ones)
+const CATS_PT_ALL = [['christmas', '🎄 Natal'], ['animals', '🐾 Animais'], ['food', '🍪 Comida'], ['silly', '🤪 Disparates']];
+export const LANGS = ['en', 'pt'];
+/** the categories in a language (the keys stay the same: the settings keep working when the language changes) */
+export const catsFor = (lang) => (lang === 'pt' ? (THEME.jokes ? CATS_PT_ALL.filter(([k]) => k !== 'christmas') : CATS_PT_ALL) : CATS);
 export const MAX_LINE = 120;
 
 // q: a question and its answer; kk: a knock-knock joke [name, punchline]; lines: a scene written out; xm: about Christmas
@@ -95,20 +100,77 @@ const ALL = [
     { c: 'silly', kk: ['Lights', 'Lights on, nobody home!'] },
     { c: 'silly', lines: [['A', 'Knock knock!'], ['B', 'Who\'s there?'], ['A', 'Interrupting cow.'], ['B', 'Interrupting c...'], ['A', 'MOOOO!']] },
 ];
+// in Portuguese (family-friendly riddles and puns; kk: "Truz truz!")
+const ALL_PT = [
+    // ---- Natal
+    { c: 'christmas', q: 'Qual é o prato preferido do Pai Natal?', a: 'Bacalhau com natas... de Natal!' },
+    { c: 'christmas', q: 'Onde é que os bonecos de neve guardam o dinheiro?', a: 'No banco de neve!' },
+    { c: 'christmas', q: 'Como se chama um boneco de neve no verão?', a: 'Uma poça!' },
+    { c: 'christmas', q: 'Porque é que a árvore de Natal não sabe tricotar?', a: 'Porque deixa sempre cair as agulhas!' },
+    { c: 'christmas', q: 'O que é que o Pai Natal faz no jardim?', a: 'Ho, ho, horta!' },
+    { c: 'christmas', q: 'Porque é que o peru não quis sobremesa no Natal?', a: 'Porque já estava recheado!' },
+    { c: 'christmas', q: 'O que é que uma árvore de Natal disse à outra?', a: 'Hoje estás mesmo iluminada!' },
+    { c: 'christmas', q: 'Porque é que o Pai Natal anda sempre de trenó?', a: 'Porque as renas ainda não tiraram a carta!' },
+    { c: 'christmas', q: 'O que é que o boneco de neve disse ao outro?', a: 'Cheira-me a cenoura!' },
+    { c: 'christmas', q: 'Qual é o cúmulo do Pai Natal?', a: 'Ter medo de chaminés!' },
+    { c: 'christmas', q: 'Porque é que o duende não foi à escola?', a: 'Porque estava a embrulhar a matéria!' },
+    { c: 'christmas', q: 'O que é que as renas dizem antes de contar uma piada?', a: 'Esta vai ser de renas... de rir!' },
+    // ---- animais
+    { c: 'animals', q: 'Qual é o animal que anda com uma pata?', a: 'O pato!' },
+    { c: 'animals', q: 'O que é que o pato disse à pata?', a: 'Vem quá!' },
+    { c: 'animals', q: 'Qual é o peixe que caiu do décimo andar?', a: 'Aaaaatum!' },
+    { c: 'animals', q: 'O que é um pontinho amarelo a voar?', a: 'Um amarelicóptero!' },
+    { c: 'animals', q: 'Porque é que o elefante não usa computador?', a: 'Porque tem medo do rato!' },
+    { c: 'animals', q: 'O que é que a vaca disse ao boi?', a: 'Muuuito prazer!' },
+    { c: 'animals', q: 'Qual é o cão que sabe fazer magia?', a: 'O labracadabrador!' },
+    { c: 'animals', q: 'Qual é o animal mais antigo?', a: 'A zebra, porque é a preto e branco!' },
+    { c: 'animals', q: 'O que é que o caracol disse quando montou numa tartaruga?', a: 'Uau, que velocidade!' },
+    { c: 'animals', q: 'Porque é que a galinha atravessou a estrada?', a: 'Para chegar ao outro lado!' },
+    { c: 'animals', q: 'Como se chama um dinossauro a dormir?', a: 'Um dino-ronco!' },
+    { c: 'animals', q: 'O que é que o gato disse quando viu o peixe no aquário?', a: 'Isto é que é televisão!' },
+    // ---- comida
+    { c: 'food', q: 'O que é que o tomate foi fazer ao banco?', a: 'Tirar extrato!' },
+    { c: 'food', q: 'Porque é que a banana foi ao médico?', a: 'Porque não se sentia bem na pele!' },
+    { c: 'food', q: 'O que é que o pão disse à manteiga?', a: 'Contigo, até derreto!' },
+    { c: 'food', q: 'O que é que o leite disse ao café?', a: 'És mesmo forte!' },
+    { c: 'food', q: 'O que é que a cenoura disse ao coelho?', a: 'Não me comas, que eu faço bem à vista!' },
+    { c: 'food', q: 'Qual é o cúmulo da pipoca?', a: 'Estar sempre aos saltos!' },
+    { c: 'food', q: 'Porque é que o ovo não conta piadas?', a: 'Porque tem medo de se partir a rir!' },
+    { c: 'food', q: 'Qual é a fruta mais paciente?', a: 'A pera, porque espera!' },
+    { c: 'food', q: 'O que é que a sopa disse à colher?', a: 'Ai, que me mexes com o coração!' },
+    { c: 'food', q: 'Porque é que o bolo foi ao ginásio?', a: 'Para ficar com mais camadas de músculo!' },
+    // ---- disparates
+    { c: 'silly', q: 'Qual é o cúmulo da rapidez?', a: 'Fechar a gaveta e entalar o fumo!' },
+    { c: 'silly', q: 'Qual é o cúmulo da paciência?', a: 'Dar corda a um relógio de sol!' },
+    { c: 'silly', q: 'O que é que tem dentes mas não morde?', a: 'O pente!' },
+    { c: 'silly', q: 'O que é que tem pescoço mas não tem cabeça?', a: 'A garrafa!' },
+    { c: 'silly', q: 'O que é que quanto mais se tira, maior fica?', a: 'O buraco!' },
+    { c: 'silly', q: 'Porque é que o livro de matemática estava triste?', a: 'Porque tinha muitos problemas!' },
+    { c: 'silly', q: 'O que é que o zero disse ao oito?', a: 'Que cinto tão giro!' },
+    { c: 'silly', q: 'O que é que o lápis disse à borracha?', a: 'Estás sempre a apagar o que eu digo!' },
+    { c: 'silly', q: 'O que é que está sempre a subir e nunca desce?', a: 'A idade!' },
+    { c: 'silly', q: 'Qual é o cúmulo do jardineiro?', a: 'Plantar uma bananeira... de pernas para o ar!' },
+    { c: 'silly', kk: ['A Ana', 'Ananás, a fruta tropical!'] },
+    { c: 'silly', kk: ['O Zé', 'Zé-bra às riscas, abre a porta!'] },
+    { c: 'silly', kk: ['A Lua', 'Lua-luz, acende a árvore!'] },
+];
 // the Christmas app: all but the pack-only ones (pk); a pack: its own jokes and the general ones not about Christmas
 const BUILT_IN = THEME.jokes ? [...THEME.jokes, ...ALL.filter((j) => j.c !== 'christmas' && !j.xm)] : ALL.filter((j) => !j.pk);
+const BUILT_IN_PT = THEME.jokes ? ALL_PT.filter((j) => j.c !== 'christmas') : ALL_PT;
 const XMAS_WORDS = /christmas|xmas|santa|reindeer|rudolph|sleigh|elves|elf|snowm[ae]n|mistletoe|north pole/i;
 
 const GUESS = ['I don\'t know. What?', 'Hmm... I give up!', 'No idea! Tell me!', 'Ooh, what?', 'I don\'t know!'];
+const GUESS_PT = ['Não sei. O quê?', 'Hmm... desisto!', 'Não faço ideia! Diz lá!', 'Ui, o quê?', 'Não sei!'];
 const pickOne = (l) => l[Math.floor(Math.random() * l.length)];
 const tidy = (s) => plain(String(s ?? '')).replace(/\s+/g, ' ').trim().slice(0, MAX_LINE);
 
 /** a joke -> its lines; swap = B tells it and A answers */
-export function scene(j, swap = Math.random() < 0.5) {
+export function scene(j, swap = Math.random() < 0.5, lang = 'en') {
     const T = swap ? 'B' : 'A', L = swap ? 'A' : 'B';
     if (j.lines) return j.lines.map(([w, t]) => [w, t]);
+    if (j.kk && lang === 'pt') return [[T, 'Truz truz!'], [L, 'Quem é?'], [T, j.kk[0] + '.'], [L, 'Qual ' + j.kk[0].replace(/^(A|O) /, '') + '?'], [T, j.kk[1]]];
     if (j.kk) return [[T, 'Knock knock!'], [L, 'Who\'s there?'], [T, j.kk[0] + '.'], [L, j.kk[0] + ' who?'], [T, j.kk[1]]];
-    return [[T, j.q], [L, pickOne(GUESS)], [T, j.a]];
+    return [[T, j.q], [L, pickOne(lang === 'pt' ? GUESS_PT : GUESS)], [T, j.a]];
 }
 
 /**
@@ -133,7 +195,7 @@ export function ownJokes(text) {
     return out;
 }
 
-export const builtIn = () => BUILT_IN;
+export const builtIn = (lang = 'en') => (lang === 'pt' ? BUILT_IN_PT : BUILT_IN);
 
 /** a deck per category: every joke once, in a random order, before any comes back */
 export class Decks {
@@ -156,7 +218,7 @@ export class Decks {
 // ---- jokes from the internet: JokeAPI (https://v2.jokeapi.dev), safe mode, two-part jokes only
 export const ONLINE_NAME = 'JokeAPI (v2.jokeapi.dev), safe mode';
 const FLAGS = 'nsfw,religious,political,racist,sexist,explicit';
-export const onlineUrl = (cat) => `https://v2.jokeapi.dev/joke/${cat === 'christmas' ? 'Christmas' : 'Pun,Misc'}?safe-mode&type=twopart&lang=en&amount=10&blacklistFlags=${FLAGS}`;
+export const onlineUrl = (cat, lang = 'en') => `https://v2.jokeapi.dev/joke/${cat === 'christmas' ? 'Christmas' : 'Pun,Misc'}?safe-mode&type=twopart&lang=${lang === 'pt' ? 'pt' : 'en'}&amount=10&blacklistFlags=${FLAGS}`;
 
 /** JokeAPI's answer -> jokes that pass the word filter, as { c, q, a } (none when anything looks wrong) */
 export function fromOnline(body, cat) {

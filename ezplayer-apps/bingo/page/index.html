@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0d0a16">
+<title>Bingo</title>
+<style>
+  :root { color-scheme: dark; --bg: #0d0a16; --panel: #1a1428; --raise: #261d3a; --line: #3a2d52; --text: #fff; --dim: #bfb3d4; --accent: #ffc83c; --c1: #ff2a2a; --c2: #2a7bff; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--text); font: 16px/1.4 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+  body { display: flex; flex-direction: column; align-items: center; padding: 12px 14px 24px; gap: 12px; min-height: 100dvh; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+  h1 { margin: 4px 0 0; font-size: 24px; text-align: center; }
+  .panel { width: 100%; max-width: 420px; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+  label { color: var(--dim); font-size: 14px; }
+  input[type=text] { width: 100%; font: inherit; font-size: 18px; color: var(--text); background: var(--raise); border: 1px solid var(--line); border-radius: 12px; padding: 12px; user-select: text; -webkit-user-select: text; }
+  .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
+  .seg button, .grid button { min-height: 48px; border-radius: 12px; border: 2px solid var(--line); background: var(--raise); color: var(--text); font: 700 15px/1.2 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; cursor: pointer; }
+  .seg button[aria-pressed="true"] { border-color: var(--accent); background: #3a2f12; }
+  .btn { min-height: 54px; border-radius: 14px; border: 0; background: var(--accent); color: #1a1200; font: 800 18px/1 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; cursor: pointer; width: 100%; }
+  .btn.ghost { background: var(--raise); color: var(--text); border: 1px solid var(--line); min-height: 44px; font-size: 15px; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  #msg { text-align: center; font-weight: 700; font-size: 18px; min-height: 26px; max-width: 420px; }
+  #note { text-align: center; color: #ff9a9a; min-height: 20px; font-size: 15px; max-width: 420px; }
+  #timer { text-align: center; color: var(--dim); font-size: 14px; min-height: 18px; }
+  .players { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; }
+  .players span { flex: 1; text-align: center; padding: 6px; border-radius: 10px; border: 2px solid transparent; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .players span.turn { border-color: var(--accent); }
+  .big { text-align: center; font: 900 34px/1.1 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+  .hidden { display: none !important; }
+  .lastrow { display: flex; align-items: center; justify-content: center; gap: 14px; }
+  .ball { width: 74px; height: 74px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font: 900 30px system-ui, sans-serif; color: #fff;
+    box-shadow: inset -6px -8px 0 rgba(0,0,0,.25), 0 0 0 3px #fff; text-shadow: 0 2px 2px rgba(0,0,0,.4); }
+  .ball.small { width: 34px; height: 34px; font-size: 14px; box-shadow: inset -3px -4px 0 rgba(0,0,0,.25), 0 0 0 2px #fff; }
+  .prev { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+  .card { display: grid; gap: 4px; background: #fff; padding: 6px; border-radius: 12px; }
+  .card div { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border-radius: 6px; font: 800 17px system-ui, sans-serif; color: #1b1530; background: #f1ecff; }
+  .card div.empty { background: #d9d2f0; }
+  .card div.hit { color: #fff; }
+  .card div.free { background: #ffd23f; font-size: 13px; }
+  .card div.head { background: none; color: #1b1530; font-size: 15px; aspect-ratio: auto; }
+  .stage { text-align: center; font: 800 18px system-ui, sans-serif; color: var(--accent); }
+  .meta { text-align: center; color: var(--dim); font-size: 14px; }
+  .board { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; }
+  .board span { font: 700 11px system-ui, sans-serif; text-align: center; padding: 3px 0; border-radius: 4px; background: var(--raise); color: var(--dim); }
+  .board span.on { background: var(--accent); color: #1a1200; }
+  .bingo { font-size: 26px; padding: 18px; }
+  .won { text-align: center; font: 900 26px system-ui, sans-serif; color: var(--accent); }
+  .winners { text-align: center; font-size: 16px; }
+
+</style>
+</head>
+<body>
+<h1>🎱 Bingo</h1>
+<div class="panel" id="namePanel">
+  <label for="name">Your name</label>
+  <input type="text" id="name" maxlength="16" placeholder="Your name" autocomplete="off">
+</div>
+<div class="panel" id="headP">
+  <div class="stage" id="stage"></div>
+  <div class="lastrow"><div class="ball" id="last">?</div><div class="prev" id="prev"></div></div>
+  <div class="meta" id="meta"></div>
+</div>
+<button class="btn" id="join" disabled>🎟️ Join the game</button>
+<div class="panel hidden" id="cardP">
+  <div class="card" id="card"></div>
+  <button class="btn bingo hidden" id="claim">🎉 BINGO!</button>
+</div>
+<div class="panel hidden" id="wonP">
+  <div class="won" id="wonTitle"></div>
+  <div class="winners" id="winners"></div>
+</div>
+<details class="panel hidden" id="boardP"><summary>All the numbers drawn</summary><div class="board" id="board"></div></details>
+
+<div id="timer"></div>
+<div id="msg">Connecting...</div>
+<div id="note"></div>
+<script>
+  const el = (id) => document.getElementById(id);
+  let app = null, status = { phase: 'idle', players: [] }, skew = 0, lastNoteText = '', lastNoteAt = 0;
+  try { el('name').value = localStorage.getItem('spName') || ''; } catch (e) {}
+  el('name').addEventListener('input', () => { try { localStorage.setItem('spName', el('name').value); } catch (e) {} });
+  const myName = () => el('name').value.trim();
+  const me = () => (app && (status.players || []).find((p) => p.id === app.clientId)) || null;
+  const meIndex = () => (app ? (status.players || []).findIndex((p) => p.id === app.clientId) : -1);
+  const nowMs = () => Date.now() + skew;
+  const say = (t) => { el('msg').textContent = t; };
+  const send = (o) => (app ? app.send(o).catch((e) => { el('note').textContent = 'Could not send: ' + e.message; lastNoteAt = Date.now(); }) : Promise.resolve());
+  function seg(box, list, cur, set) {
+    box.replaceChildren(...list.map(([v, t]) => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-pressed', String(v === cur));
+      b.addEventListener('click', () => { set(v); render(); }); return b;
+    }));
+  }
+  const secsLeft = (at) => Math.max(0, Math.ceil((at - nowMs()) / 1000));
+  let draw = () => {}, tickGame = () => '', onStatus = () => {};
+  // The visitors' page of the bingo: join with a name, the card (made here from the game's seed and this phone's id,
+  // the same as the app's: card.mjs), marked by itself as the numbers come out, the last numbers, the winners.
+// This code is copyrighted.  The copyright holder is determined as documented in the Github repository history.
+// This code is licensed under the Affero General Public License, version 3.0 or later.  Other licenses may be available from the copyright holders.
+
+/**
+ * A 90-ball bingo card, the same on the phone and in the app: 3 rows of 9 columns, 5 numbers in each row (15 in all),
+ * column 1 holds 1-9, column 2 10-19 … column 9 80-90, each column 1 to 3 numbers, top to bottom in order. The card
+ * comes from the game's seed and the phone's id, so the app can work out every player's card to check a line or a bingo.
+ * bingoCard(seed, id, format) -> rows of numbers (0: an empty cell on 90 balls, -1: the free centre on 75 balls)
+ */
+
+function seedHash(str) {        // FNV-1a, 32 bits
+    let h = 0x811c9dc5;
+    for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+    return h >>> 0;
+}
+
+function rng(seed) {            // mulberry32
+    let a = seed >>> 0;
+    return () => {
+        a = (a + 0x6d2b79f5) >>> 0;
+        let t = a;
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+}
+
+/** the formats: 90 balls (3 x 9, 15 numbers, 5 in each row), 75 balls (5 x 5 B-I-N-G-O, the centre free), a quick game of
+ * 30 balls (3 x 3), or a custom one (balls, rows, columns: each column takes its share of the numbers) */
+function bingoFormat(kind, balls, rows, cols) {
+    if (kind === 'b75') return { kind, balls: 75, rows: 5, cols: 5, free: true };
+    if (kind === 'b30') return { kind, balls: 30, rows: 3, cols: 3 };
+    if (kind === 'custom') {
+        const c = Math.max(2, Math.min(9, cols | 0 || 4)), r = Math.max(2, Math.min(5, rows | 0 || 4));
+        return { kind, balls: Math.max(c * r, Math.min(99, balls | 0 || 50)), rows: r, cols: c };
+    }
+    return { kind: 'b90', balls: 90, rows: 3, cols: 9 };
+}
+
+/** the numbers column c may hold, from lo to hi (90 balls: 1-9, 10-19 … 80-90; the others: equal shares of 1..balls) */
+function columnRange(f, c) {
+    if (f.kind === 'b90') return [c === 0 ? 1 : c * 10, c === 8 ? 90 : c * 10 + 9];
+    const size = f.balls / f.cols;
+    return [Math.floor(c * size) + 1, Math.floor((c + 1) * size)];
+}
+
+/** the column of a number (its colour on the lights and the phones) */
+function columnOf(f, n) {
+    for (let c = 0; c < f.cols; c++) { const [lo, hi] = columnRange(f, c); if (n >= lo && n <= hi) return c; }
+    return 0;
+}
+
+function bingoCard(seed, id, f = bingoFormat('b90')) {
+    const r = rng(seedHash(String(seed) + '|' + String(id) + '|' + f.kind + f.balls + 'x' + f.rows + 'x' + f.cols));
+    const pick = (n) => Math.floor(r() * n);
+    const fill = (c, k) => {              // k different numbers of column c, smallest first
+        const [lo, hi] = columnRange(f, c), pool = [];
+        for (let n = lo; n <= hi; n++) pool.push(n);
+        const chosen = [];
+        for (let i = 0; i < k && pool.length; i++) chosen.push(pool.splice(pick(pool.length), 1)[0]);
+        return chosen.sort((a, b) => a - b);
+    };
+    if (f.kind !== 'b90') {               // every cell has a number (the free centre of 75 balls is -1)
+        const grid = Array.from({ length: f.rows }, () => new Array(f.cols).fill(0));
+        for (let c = 0; c < f.cols; c++) { const v = fill(c, f.rows); for (let x = 0; x < f.rows; x++) grid[x][c] = v[x]; }
+        if (f.free) grid[2][2] = -1;
+        return grid;
+    }
+    for (let attempt = 0; attempt < 200; attempt++) {
+        // how many numbers in each column: 1 each, then 6 more where there is room (at most 3)
+        const count = new Array(9).fill(1);
+        let extra = 6;
+        while (extra > 0) { const c = pick(9); if (count[c] < 3) { count[c]++; extra--; } }
+        // which rows: the fullest columns first, each into the rows with the fewest numbers so far
+        const grid = [new Array(9).fill(0), new Array(9).fill(0), new Array(9).fill(0)];
+        const inRow = [0, 0, 0];
+        const order = [...Array(9).keys()].sort((a, b) => count[b] - count[a] || r() - 0.5);
+        let ok = true;
+        for (const c of order) {
+            const rows = [0, 1, 2].filter((x) => inRow[x] < 5).sort((a, b) => inRow[a] - inRow[b] || r() - 0.5).slice(0, count[c]);
+            if (rows.length < count[c]) { ok = false; break; }
+            for (const x of rows) { grid[x][c] = -1; inRow[x]++; }
+        }
+        if (!ok || inRow.some((n) => n !== 5)) continue;
+        // the numbers of each column, smallest at the top
+        for (let c = 0; c < 9; c++) {
+            const chosen = fill(c, count[c]);
+            let k = 0;
+            for (let x = 0; x < 3; x++) if (grid[x][c] === -1) grid[x][c] = chosen[k++];
+        }
+        return grid;
+    }
+    return null;
+}
+
+/** what the card has with these numbers drawn: { lines: lines complete, full: every number }. A line is a row; on
+ * 75 balls also a column or a diagonal (the free centre counts as drawn) */
+function cardScore(card, drawnSet, f = bingoFormat('b90')) {
+    if (!card) return { lines: 0, full: false };
+    const ok = (n) => !n || n === -1 || drawnSet.has(n);
+    let lines = 0;
+    for (const row of card) if (row.every(ok)) lines++;
+    if (f.kind === 'b75') {
+        for (let c = 0; c < 5; c++) if (card.every((row) => ok(row[c]))) lines++;
+        if ([0, 1, 2, 3, 4].every((i) => ok(card[i][i]))) lines++;
+        if ([0, 1, 2, 3, 4].every((i) => ok(card[i][4 - i]))) lines++;
+    }
+    return { lines, full: card.every((row) => row.every(ok)) };
+}
+
+  let joinedFor = 0, joining = false;
+  const KEY = 'bingoJoined';
+  try { joinedFor = +localStorage.getItem(KEY) || 0; } catch (e) {}
+  const amIn = () => status.game && joinedFor === status.game;
+  const colOf = (n) => { const c = status.cols || ['ff2a2a', '39d353', 'ffc83c', '2bb7ff', 'ff4fd8']; return '#' + c[columnOf(status.fmt || bingoFormat('b90'), n) % c.length]; };
+  const ballEl = (n, small) => { const d = document.createElement('div'); d.className = 'ball' + (small ? ' small' : ''); d.textContent = n || '?'; d.style.background = n ? colOf(n) : '#555'; return d; };
+  let cardKey = '', card = null;
+  draw = () => {
+    const s = status, f = s.fmt || bingoFormat('b90'), drawn = s.drawn || [], set = new Set(drawn);
+    el('title') && (el('title').textContent = s.title || 'Bingo');
+    // the last number and the ones before it
+    const last = el('last'); last.textContent = s.last || '?'; last.style.background = s.last ? colOf(s.last) : '#555';
+    el('prev').replaceChildren(...drawn.slice(-5, -1).reverse().map((n) => ballEl(n, true)));
+    const playing = ['playing', 'paused', 'won'].includes(s.phase);
+    el('stage').textContent = s.phase === 'lobby' ? '🎟️ Join now: the game starts soon!' : s.phase === 'paused' ? '⏸️ Paused' : playing ? (s.stage === 'line' ? 'Playing for a LINE' : 'Playing for BINGO!') : s.phase === 'unconfigured' ? '' : 'No game right now';
+    const next = s.nextAt ? Math.max(0, Math.ceil((s.nextAt - (Date.now() + skew)) / 1000)) : 0;
+    el('meta').textContent = (s.game ? drawn.length + ' of ' + f.balls + ' numbers out · ' + (s.players || 0) + ' player' + (s.players === 1 ? '' : 's') : '') + (next ? ' · next number in ' + next + ' s' : '');
+    // joining: in once the app says so (its answer to this phone)
+    const nt = app && s.notices && s.notices[app.clientId];
+    if (nt && nt.startsWith('🎟️ You are in') && s.game && joinedFor !== s.game) { joinedFor = s.game; try { localStorage.setItem(KEY, String(joinedFor)); } catch (e) {} }
+    const inGame = amIn();
+    el('join').classList.toggle('hidden', inGame || !s.canJoin);
+    el('join').disabled = !app || joining || !s.canJoin;
+    el('namePanel').classList.toggle('hidden', inGame || !s.canJoin);
+    // the card, marked by itself
+    el('cardP').classList.toggle('hidden', !inGame);
+    if (inGame && app) {
+      const key = s.seed + '|' + app.clientId + '|' + JSON.stringify(f);
+      if (key !== cardKey) { cardKey = key; card = bingoCard(s.seed, app.clientId, f); }
+      const box = el('card'); box.style.gridTemplateColumns = 'repeat(' + f.cols + ', 1fr)';
+      const cells = [];
+      if (f.kind === 'b75') for (const ch of 'BINGO') { const d = document.createElement('div'); d.className = 'head'; d.textContent = ch; cells.push(d); }
+      for (const row of card) for (const n of row) {
+        const d = document.createElement('div');
+        if (n === -1) { d.className = 'free'; d.textContent = 'FREE'; }
+        else if (!n) d.className = 'empty';
+        else { d.textContent = n; if (set.has(n)) { d.className = 'hit'; d.style.background = colOf(n); } }
+        cells.push(d);
+      }
+      box.replaceChildren(...cells);
+      const sc = cardScore(card, set, f), have = s.stage === 'line' ? sc.lines >= 1 : sc.full;
+      el('claim').classList.toggle('hidden', !(s.claim === 'press' && (s.phase === 'playing' || s.phase === 'paused') && have));
+      el('claim').textContent = s.stage === 'line' ? '🎉 LINE!' : '🎉 BINGO!';
+    }
+    // the winners
+    const W = s.winners || [];
+    el('wonP').classList.toggle('hidden', !W.length);
+    if (W.length) {
+      const mine = inGame && (s.phase === 'won' || s.phase === 'over' || s.phase === 'idle') && W.some((w) => w.name === myName());
+      el('wonTitle').textContent = mine ? '🎉 You won!' : s.phase === 'won' ? (W.at(-1).stage === 'line' ? '🎉 LINE!' : '🎉 BINGO!') : 'The winners';
+      el('winners').replaceChildren(...W.map((w) => { const d = document.createElement('div'); d.textContent = (w.stage === 'line' ? 'LINE: ' : 'BINGO: ') + w.name; return d; }));
+    }
+    // every number drawn
+    el('boardP').classList.toggle('hidden', !drawn.length);
+    if (drawn.length) {
+      const b = el('board'); b.style.gridTemplateColumns = 'repeat(10, 1fr)';
+      b.replaceChildren(...Array.from({ length: f.balls }, (_, i) => { const sp = document.createElement('span'); sp.textContent = i + 1; if (set.has(i + 1)) sp.className = 'on'; return sp; }));
+    }
+    let t = s.message || '';
+    if (s.phase === 'lobby' && !inGame) t = 'Write your name and join!';
+    else if (inGame && s.phase === 'lobby') t = '🎟️ You are in! Wait for the first number.';
+    say(t);
+  };
+  el('join').addEventListener('click', () => {
+    if (!app) return;
+    joining = true; render();
+    send({ type: 'join', name: myName() });
+    setTimeout(() => { joining = false; render(); }, 1500);
+  });
+  el('claim').addEventListener('click', () => { send({ type: 'claim' }); el('claim').classList.add('hidden'); });
+  setInterval(() => { if (status.nextAt) render(); }, 1000);
+
+  function render() {
+    draw();
+    el('timer').textContent = tickGame() || '';
+    const n = app && status.notices && status.notices[app.clientId];
+    if (n && n !== lastNoteText) { lastNoteText = n; lastNoteAt = Date.now(); el('note').textContent = n; }
+    if (!n) lastNoteText = '';
+    if (Date.now() - lastNoteAt > 5000) el('note').textContent = '';
+  }
+  function init() {
+    app = EZApp.connect();
+    app.onStatus((s, snap) => {
+      if (!s) return;
+      if (snap && typeof snap.at === 'number') skew = snap.at - Date.now();
+      const old = status; status = s; onStatus(old, s);
+      render();
+    });
+    app.ready.then(render).catch((e) => say('Could not reach the player: ' + e.message));
+    setInterval(() => { el('timer').textContent = tickGame() || ''; }, 250);
+    render();
+  }
+  // The player serves the SDK next to every app page, on the LAN and through the cloud.
+  const sdk = document.createElement('script');
+  sdk.src = '_sdk.js';
+  sdk.onload = init;
+  sdk.onerror = () => say('Could not load the app SDK.');
+  document.head.appendChild(sdk);
+</script>
+</body>
+</html>

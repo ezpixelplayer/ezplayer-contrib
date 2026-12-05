@@ -18,7 +18,7 @@ import { num, cleanName } from './multi-helpers.mjs';
 import { geomsFor, showXml, xmlAttr } from './models.mjs';
 import { plain, isBad, setBadExtra } from './lights.mjs';
 import { THEME } from './theme.mjs';
-import { CATS, OWN, Decks, builtIn, ownJokes, scene, onlineUrl, fromOnline, ONLINE_NAME } from './jokes.mjs';
+import { CATS, OWN, Decks, builtIn, ownJokes, scene, onlineUrl, fromOnline, ONLINE_NAME, catsFor, LANGS } from './jokes.mjs';
 import { MOUTHS, speech, laughShape, openOf, drawCharacter, layout, Line } from './draw.mjs';
 import { speakAll, jokeClip, mouthTrack, VOICE_KEYS, ACCENT_KEYS, kindOf, FPS } from './voice.mjs';
 import { playSound, busFor, closeAudio } from './audio.mjs';
@@ -30,11 +30,15 @@ const SOURCES = { builtin: 'The built-in jokes and yours', own: 'Only yours', on
 const INTROS = ['Joke time!', 'Here comes a joke!', 'Get ready to laugh!', 'Listen to this one!', 'Are you ready? A joke!'];
 const INTROS_FOR = ['A joke for {name}!', '{name} asked for a joke!', 'This one is for {name}!'];
 const CLOSERS = ['Ba-dum-tss!', 'Ha ha ha!', 'Good one!', 'Oh no, that was terrible!', THEME.laugh ?? 'Ho ho ho!', 'I laughed so hard!'];
+// the narrator in Portuguese (the jokes' language)
+const INTROS_PT = ['Hora da piada!', 'Aí vem uma piada!', 'Preparem-se para rir!', 'Ouçam esta!', 'Prontos? Uma piada!'];
+const INTROS_FOR_PT = ['Uma piada para {name}!', '{name} pediu uma piada!', 'Esta é para {name}!'];
+const CLOSERS_PT = ['Ba-dum-tss!', 'Ah ah ah!', 'Boa!', 'Ai, esta foi mesmo má!', 'Ho ho ho!', 'Ri-me tanto!'];
 const NAMES = THEME.names ?? ['Jingle', 'Jangle'], COLS = THEME.cols ?? ['ff3b3b', '39d353', 'ffd23f'];
 const DEFAULTS = { target: '', fps: 20, brightness: 100, propN: '', propA: '', propB: '', source: 'builtin', own: '', cats: CATS.map(([k]) => k), pickCat: true,
     nameN: 'Narrator', nameA: NAMES[0], nameB: NAMES[1], colN: COLS[2], colA: COLS[0], colB: COLS[1], speed: 'normal', intro: true, laugh: true,
     waitSecs: 60, queueMax: 5, everyMins: 0, badWords: '',
-    voice: true, voiceN: 'woman', voiceA: 'man', voiceB: 'girl', accentN: 'gb', accentA: 'us', accentB: 'us', voiceBus: 'immediate', piHost: '', piKey: '', volume: 100, voiceLang: 'en', voiceEngine: 'auto', piperDir: '' };
+    voice: true, voiceN: 'woman', voiceA: 'man', voiceB: 'girl', accentN: 'gb', accentA: 'us', accentB: 'us', voiceBus: 'immediate', piHost: '', piKey: '', volume: 100, voiceLang: 'en', voiceEngine: 'auto', piperDir: '', jokesLang: 'en' };
 const ENGINES = { auto: 1, system: 1 };
 const BUSES = { immediate: 1, main: 1, local: 1, pi: 1 };
 
@@ -58,6 +62,7 @@ export function cleanSettings(raw) {
     if (typeof raw.piHost === 'string' && (raw.piHost.trim() === '' || /^[\w.-]{1,253}(:\d{1,5})?$/.test(raw.piHost.trim()))) s.piHost = raw.piHost.trim();
     if (typeof raw.piKey === 'string') s.piKey = raw.piKey.trim().slice(0, 64);
     if (typeof raw.voiceLang === 'string' && /^[a-zA-Z-]{0,10}$/.test(raw.voiceLang.trim())) s.voiceLang = raw.voiceLang.trim() || 'en';
+    if (LANGS.includes(raw.jokesLang)) s.jokesLang = raw.jokesLang;
     if (typeof raw.source === 'string' && Object.hasOwn(SOURCES, raw.source)) s.source = raw.source;
     if (typeof raw.speed === 'string' && Object.hasOwn(SPEEDS, raw.speed)) s.speed = raw.speed;
     if (Array.isArray(raw.cats)) s.cats = CATS.map(([k]) => k).filter((k) => raw.cats.includes(k));
@@ -195,15 +200,16 @@ export class App {
     /** the categories visitors can pick */
     cats() {
         const s = this.s, own = ownJokes(s.own).length > 0;
-        if (s.source === 'own') return own ? [OWN] : CATS.filter(([k]) => s.cats.includes(k));
-        return [...CATS.filter(([k]) => s.cats.includes(k)), ...(own ? [OWN] : [])];
+        const C = catsFor(s.jokesLang);
+        if (s.source === 'own') return own ? [OWN] : C.filter(([k]) => s.cats.includes(k));
+        return [...C.filter(([k]) => s.cats.includes(k)), ...(own ? [OWN] : [])];
     }
 
     /** a joke of that category ('any': any of them) */
     pick(cat) {
         const s = this.s, own = ownJokes(s.own);
         const allowed = new Set(s.cats.length ? s.cats : CATS.map(([k]) => k));
-        const built = builtIn().filter((j) => allowed.has(j.c));
+        const built = builtIn(s.jokesLang).filter((j) => allowed.has(j.c));
         let list;
         if (cat === 'own' || (s.source === 'own' && own.length)) list = own;
         else if (cat !== 'any') list = built.filter((j) => j.c === cat);
@@ -213,19 +219,19 @@ export class App {
             const j = pool?.shift();
             if (j && !isBad(j.q) && !isBad(j.a)) return j;
         }
-        return this.decks.draw(cat + ':' + s.source + ':' + list.length, list) ?? this.decks.draw('all', builtIn());
+        return this.decks.draw(cat + ':' + s.source + ':' + list.length, list) ?? this.decks.draw('all:' + s.jokesLang, builtIn(s.jokesLang));
     }
 
     /** a joke picked and its lines; with the voice on, the lines are said first (a second or two), then the joke begins */
     start(item, now) {
-        const s = this.s, j = this.pick(item.cat), lines = scene(j).map(([who, text]) => ({ who, text }));
-        if (s.intro && lines[0]?.who !== 'N') lines.unshift({ who: 'N', text: item.name ? pickOne(INTROS_FOR).replace('{name}', item.name) : pickOne(INTROS) });
-        if (s.laugh) lines.push({ who: 'N', text: pickOne(CLOSERS), laugh: true });
+        const s = this.s, j = this.pick(item.cat), pt = s.jokesLang === 'pt', lines = scene(j, undefined, s.jokesLang).map(([who, text]) => ({ who, text }));
+        if (s.intro && lines[0]?.who !== 'N') lines.unshift({ who: 'N', text: item.name ? pickOne(pt ? INTROS_FOR_PT : INTROS_FOR).replace('{name}', item.name) : pickOne(pt ? INTROS_PT : INTROS) });
+        if (s.laugh) lines.push({ who: 'N', text: pickOne(pt ? CLOSERS_PT : CLOSERS), laugh: true });
         console.log(`joke (${item.cat}${j.online ? ', from the internet' : ''}): ${lines.map((l) => l.who + ': ' + l.text).join(' / ')}`);
         if (!s.voice) return this.begin(item, j, lines, null, now);
         this.preparing = item;
         const late = new Promise((r) => setTimeout(() => r(null), 20000));   // a voice that hangs: the joke is told without it
-        Promise.race([Promise.resolve().then(() => this.say(lines.map((l) => ({ text: l.text, type: s['voice' + l.who], accent: s['accent' + l.who] })), s.voiceLang, s.voiceEngine, s.piperDir)), late])
+        Promise.race([Promise.resolve().then(() => this.say(lines.map((l) => ({ text: l.text, type: s['voice' + l.who], accent: s['accent' + l.who] })), (s.jokesLang === 'pt' && /^en/i.test(s.voiceLang) ? 'pt' : s.voiceLang), s.voiceEngine, s.piperDir)), late])   // Portuguese jokes: a Portuguese voice
             .catch((e) => { console.log('voice:', e.message); return null; })
             .then((voices) => {
                 if (voices && !voices.some(Boolean) && !this.warnedVoice) { this.warnedVoice = true; console.log('voice: this computer has no voice to say the jokes (on Linux install espeak-ng)'); }
@@ -239,7 +245,7 @@ export class App {
         const s = this.s, box = this.lay.text, px = SPEEDS[s.speed] ?? 22, steps = [], parts = [];
         let t = 0.3;
         lines.forEach((l, i) => {
-            const v = voices?.[i] ?? null, vs = v ? v.samples.length / v.rate : 0, L = new Line(l.text, rgb(s['col' + l.who]), box, px, vs);
+            const v = voices?.[i] ?? null, vs = v ? v.samples.length / v.rate : 0, L = new Line(plain(l.text), rgb(s['col' + l.who]), box, px, vs);   // the lights' font has no accents (the voice and the phones keep them)
             const secs = Math.max(l.laugh ? LAUGH : 0, L.secs, v ? vs + 0.35 : 0);
             const shapes = v ? mouthTrack(v.rate, v.samples) : null;
             steps.push({ who: l.who, text: l.text, line: L, t0: t, secs, laugh: !!l.laugh,
@@ -272,12 +278,13 @@ export class App {
 
     /** keeps a few jokes from the internet ready; offline or refused: tried again later, the built-in list is used meanwhile */
     fetchOnline(now) {
+        if (this.onlineLang !== this.s.jokesLang) { this.onlineLang = this.s.jokesLang; this.online = { christmas: [], general: [] }; this.fetchAt = {}; }   // another language: the jokes kept are not used
         for (const pool of ['christmas', 'general']) {
             if (pool === 'christmas' && !this.s.cats.includes('christmas')) continue;
             if (this.fetching[pool] || this.online[pool].length >= 4 || now < (this.fetchAt[pool] ?? 0)) continue;
             this.fetching[pool] = true;
             this.fetchAt[pool] = now + 60000;
-            fetch(onlineUrl(pool), { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(8000) })
+            fetch(onlineUrl(pool, this.s.jokesLang), { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(8000) })
                 .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
                 .then((body) => {
                     const got = fromOnline(body, pool === 'christmas' ? 'christmas' : 'silly').filter((j) => !this.seenOnline.has(j.q));

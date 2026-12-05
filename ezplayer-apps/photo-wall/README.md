@@ -72,3 +72,4 @@ its commands in "wall-cmd".
 ## Changes
 
 - **Version 1:** the first version.
+- **Version 2:** the QR code printed from the settings page opens the address typed under "The QR code" (it always took this player's own visitors' page); in "round the edge" a photo size typed bigger than the matrix allows is made smaller, so the photos and the picture in the middle always show (it stayed black).
