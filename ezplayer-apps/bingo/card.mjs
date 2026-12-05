@@ -53,6 +53,10 @@ export function columnOf(f, n) {
 export function bingoCard(seed, id, f = bingoFormat('b90')) {
     const r = rng(seedHash(String(seed) + '|' + String(id) + '|' + f.kind + f.balls + 'x' + f.rows + 'x' + f.cols));
     const pick = (n) => Math.floor(r() * n);
+    // the same on every phone and in the app: a shuffle that takes the random numbers in a fixed order, then a sort with
+    // no ties (a sort with a random comparer gives other results in Safari, Chrome and Node)
+    const shuffled = (list) => { const a = [...list]; for (let i = a.length - 1; i > 0; i--) { const j = pick(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const byThen = (list, key) => list.map((v, i) => [v, i]).sort((x, y) => key(x[0]) - key(y[0]) || x[1] - y[1]).map((x) => x[0]);
     const fill = (c, k) => {              // k different numbers of column c, smallest first
         const [lo, hi] = columnRange(f, c), pool = [];
         for (let n = lo; n <= hi; n++) pool.push(n);
@@ -74,10 +78,10 @@ export function bingoCard(seed, id, f = bingoFormat('b90')) {
         // which rows: the fullest columns first, each into the rows with the fewest numbers so far
         const grid = [new Array(9).fill(0), new Array(9).fill(0), new Array(9).fill(0)];
         const inRow = [0, 0, 0];
-        const order = [...Array(9).keys()].sort((a, b) => count[b] - count[a] || r() - 0.5);
+        const order = byThen(shuffled([...Array(9).keys()]), (c) => -count[c]);
         let ok = true;
         for (const c of order) {
-            const rows = [0, 1, 2].filter((x) => inRow[x] < 5).sort((a, b) => inRow[a] - inRow[b] || r() - 0.5).slice(0, count[c]);
+            const rows = byThen(shuffled([0, 1, 2].filter((x) => inRow[x] < 5)), (x) => inRow[x]).slice(0, count[c]);
             if (rows.length < count[c]) { ok = false; break; }
             for (const x of rows) { grid[x][c] = -1; inRow[x]++; }
         }

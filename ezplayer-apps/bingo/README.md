@@ -68,3 +68,4 @@ EZPlayer, with the settings page's buttons and the show input), `ending.mjs` and
 ## Changes
 
 - **Version 1:** the first version.
+- **Version 2:** the cards are the same on every phone: they were shuffled with a random sort, which Safari (iPhones), Chrome and Node do each in their own way, so an iPhone could show a card that was not the one the app checked. Now a shuffle that takes the random numbers in a fixed order, the same everywhere (and in ShowPlay). Cards of a game started with version 1 change.

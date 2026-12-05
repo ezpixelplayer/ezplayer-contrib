@@ -31,7 +31,7 @@ settings page on the home network.
 | 🪢 **tug-of-war** | 11 | Two teams of phones tap as fast as they can; the rope moves to the side that pulls harder (alone: against the computer) | 👆 tap |
 | 📸 **photo-pixels** | 9 | Take a selfie and see it on a matrix in pixels, in a frame of the season; nothing is saved | 📸 camera |
 | 🖼️ **photo-wall** | 2 | Visitors read a QR code and take a photo on their phone; it joins a wall of everyone's photos sliding across a matrix or LED screen, in Christmas frames, kept until the end of the season | 📸 camera |
-| 🎱 **bingo** | 1 | Bingo for hundreds of guests: a card on each phone that marks itself, the numbers drawn on a matrix and said out loud, the LINE and BINGO winners on the lights (90, 75, 30 balls or custom) | 👆 tap |
+| 🎱 **bingo** | 2 | Bingo for hundreds of guests: a card on each phone that marks itself, the numbers drawn on a matrix and said out loud, the LINE and BINGO winners on the lights (90, 75, 30 balls or custom) | 👆 tap |
 | 📝 **guestbook** | 9 | Leave your name and a short note; new notes scroll on a matrix and the book is read every few minutes | — |
 | 🥁 **rhythm** | 9 | Notes fall down a matrix in 4 coloured lanes to a beat the app makes itself; up to 4 phones tap the pads in time (judged on the phone, to the millisecond) | 👆 tap |
 | 🗽 **statue** | 9 | Musical statues: dance while the lights are green, freeze when they turn red; whoever moves is out (the body sensor or the phone in the hand sees it) | 🧍 body · 📱 phone |
