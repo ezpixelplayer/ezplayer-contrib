@@ -160,13 +160,15 @@
    "end": true
   },
   {
-   "section": "🎉 When a winner is drawn"
+   "section": "🎉 When a winner is drawn",
+   "fold": "🎉 When a winner is drawn"
   },
   {
    "id": "endWin",
    "type": "check",
    "text": "🏆 Celebrate each winner",
-   "default": true
+   "default": true,
+   "fold": "🎉 When a winner is drawn"
   },
   {
    "id": "endSound",
@@ -186,7 +188,8 @@
      "My own WAV file"
     ]
    ],
-   "default": "off"
+   "default": "off",
+   "fold": "🎉 When a winner is drawn"
   },
   {
    "id": "endVolume",
@@ -200,7 +203,8 @@
      "built",
      "files"
     ]
-   }
+   },
+   "fold": "🎉 When a winner is drawn"
   },
   {
    "id": "endBus",
@@ -231,7 +235,8 @@
      "built",
      "files"
     ]
-   }
+   },
+   "fold": "🎉 When a winner is drawn"
   },
   {
    "id": "endPi",
@@ -247,7 +252,8 @@
     "endBus": [
      "pi"
     ]
-   }
+   },
+   "fold": "🎉 When a winner is drawn"
   },
   {
    "id": "endPiKey",
@@ -263,7 +269,8 @@
     "endBus": [
      "pi"
     ]
-   }
+   },
+   "fold": "🎉 When a winner is drawn"
   },
   {
    "id": "endWinWav",
@@ -276,13 +283,15 @@
     "endSound": [
      "files"
     ]
-   }
+   },
+   "fold": "🎉 When a winner is drawn"
   },
   {
    "id": "endVoice",
    "type": "check",
    "text": "🗣️ Say the words out loud (the computer's own voice, after the sound)",
-   "default": false
+   "default": false,
+   "fold": "🎉 When a winner is drawn"
   },
   {
    "id": "endVoiceLang",
@@ -292,13 +301,15 @@
    "placeholder": "en",
    "when": {
     "endVoice": true
-   }
+   },
+   "fold": "🎉 When a winner is drawn"
   },
   {
    "id": "endBanner",
    "type": "check",
    "text": "🔤 Write the words across the lights",
-   "default": false
+   "default": false,
+   "fold": "🎉 When a winner is drawn"
   },
   {
    "id": "endWinText",
@@ -313,13 +324,15 @@
     {
      "endBanner": true
     }
-   ]
+   ],
+   "fold": "🎉 When a winner is drawn"
   },
   {
    "id": "endMachine",
    "type": "check",
    "text": "🫧 A machine for a few seconds (confetti, bubbles, fog, lights…)",
-   "default": false
+   "default": false,
+   "fold": "🎉 When a winner is drawn"
   },
   {
    "id": "endHow",
@@ -351,7 +364,8 @@
    "end": true,
    "when": {
     "endMachine": true
-   }
+   },
+   "fold": "🎉 When a winner is drawn"
   },
   {
    "id": "endOnUrl",
@@ -364,7 +378,8 @@
     "endHow": [
      "url"
     ]
-   }
+   },
+   "fold": "🎉 When a winner is drawn"
   },
   {
    "id": "endOffUrl",
@@ -378,7 +393,8 @@
     "endHow": [
      "url"
     ]
-   }
+   },
+   "fold": "🎉 When a winner is drawn"
   },
   {
    "id": "endHost",
@@ -393,7 +409,8 @@
      "artnet",
      "e131"
     ]
-   }
+   },
+   "fold": "🎉 When a winner is drawn"
   },
   {
    "id": "endUniverse",
@@ -409,7 +426,8 @@
      "artnet",
      "e131"
     ]
-   }
+   },
+   "fold": "🎉 When a winner is drawn"
   },
   {
    "id": "endPicker",
@@ -422,7 +440,8 @@
     "endHow": [
      "ezp"
     ]
-   }
+   },
+   "fold": "🎉 When a winner is drawn"
   },
   {
    "id": "endModel",
@@ -436,7 +455,8 @@
     "endHow": [
      "ezp"
     ]
-   }
+   },
+   "fold": "🎉 When a winner is drawn"
   },
   {
    "id": "endWinCh",
@@ -451,7 +471,8 @@
      "artnet",
      "e131"
     ]
-   }
+   },
+   "fold": "🎉 When a winner is drawn"
   },
   {
    "id": "endWinSecs",
@@ -462,7 +483,8 @@
    "default": 5,
    "when": {
     "endMachine": true
-   }
+   },
+   "fold": "🎉 When a winner is drawn"
   },
   {
    "id": "endGap",
@@ -475,11 +497,13 @@
    "hint": "Every other DMX channel is 0, and all go back to 0 at the end. The fun README explains each way of reaching a machine, and DMX channels. With several winners in one draw, the machine runs for the first (then it rests).",
    "when": {
     "endMachine": true
-   }
+   },
+   "fold": "🎉 When a winner is drawn"
   }
  ],
  "afterBuild": "raffle/_src/host.mjs",
  "basic": [
+  "host",
   "entries",
   "names",
   "numFrom",

@@ -181,7 +181,10 @@ export function cleanSettings(raw) {
     if (raw.bg === 'green' || raw.bg === 'off') s.bg = raw.bg;
     if (raw.shape === 'tree' || raw.shape === 'fill') s.shape = raw.shape;
     if (raw.view === 'front' || raw.view === 'all') s.view = raw.view;
-    if (Number.isFinite(raw.frontDeg)) s.frontDeg = ((Math.round(raw.frontDeg / 15) * 15) % 360 + 360) % 360;
+    if (Number.isFinite(raw.frontDeg)) {   // an absurd angle (over a million degrees) is taken as 0; then within 0..359 on the 15-degree grid
+        const d = Math.abs(raw.frontDeg) <= 1e6 ? (raw.frontDeg % 360 + 360) % 360 : 0;
+        s.frontDeg = (Math.round(d / 15) * 15) % 360;
+    }
     for (const k of ['mirror', 'lookGuide']) if (typeof raw[k] === 'boolean') s[k] = raw[k];
     return s;
 }

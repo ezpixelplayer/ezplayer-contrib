@@ -270,21 +270,31 @@
       node.classList.toggle('off', !on);
     }
   }
+  // a saved value that fits its field (not null, a known option, no object in a text box…); otherwise the default is shown
+  function fitsSaved(f, saved) {
+    if (saved === null || saved === undefined) return false;
+    if (f.type === 'checks') return Array.isArray(saved);
+    if (f.type === 'check') return typeof saved === 'boolean';
+    if (f.type === 'number') return (typeof saved === 'number' || typeof saved === 'string') && saved !== '' && Number.isFinite(Number(saved));
+    if (f.type === 'color') return typeof saved === 'string' && /^#?[0-9a-fA-F]{6}$/.test(saved);
+    if (f.type === 'select') return typeof saved !== 'object' && f.options.some(([o]) => String(o) === String(saved));
+    return typeof saved === 'string' || (typeof saved === 'number' && Number.isFinite(saved));
+  }
   function fill(s) {
     if (typeof s.fps === 'number') el('fps').value = s.fps;
     if (typeof s.brightness === 'number') el('brightness').value = s.brightness;
     for (const f of FIELDS) {
       if (f.section || f.type === 'models' || f.type === 'ctest') continue;
       if (f.type === 'front') { front.deg = Number.isFinite(s.frontDeg) ? s.frontDeg : 0; front.mirror = !!s.mirror; frontShow(); continue; }
-      const v = s[f.id] !== undefined ? s[f.id] : f.default;
+      const v = s[f.id] !== undefined && fitsSaved(f, s[f.id]) ? s[f.id] : f.default;   // a value of the wrong type: the default
       if (f.type === 'checks') for (const c of document.querySelectorAll(`[data-f="${f.id}"]`)) c.checked = Array.isArray(v) && v.includes(c.value);
       else if (f.type === 'check') document.querySelector(`[data-f="${f.id}"]`).checked = !!v;
-      else if (f.type === 'color') el('f_' + f.id).value = '#' + v;
+      else if (f.type === 'color') el('f_' + f.id).value = '#' + String(v).replace('#', '');
       else el('f_' + f.id).value = v;
     }
   }
   function gather() {
-    const clamp = (i, lo, hi, st = 1) => { const x = Math.min(hi, Math.max(lo, Number(i.value) || lo)), v = Math.round(Math.round(x / st) * st * 1000) / 1000; i.value = v; return v; };
+    const clamp = (i, lo, hi, st = 1) => { const n = i.value.trim() === '' ? NaN : Number(i.value), x = Math.min(hi, Math.max(lo, Number.isFinite(n) ? n : lo)), v = Math.round(Math.round(x / st) * st * 1000) / 1000; i.value = v; return v; };
     const out = { target: el('target').value, fps: clamp(el('fps'), 5, 30), brightness: clamp(el('brightness'), 10, 100) };
     for (const f of FIELDS) {
       if (f.section || f.type === 'models' || f.type === 'ctest') continue;

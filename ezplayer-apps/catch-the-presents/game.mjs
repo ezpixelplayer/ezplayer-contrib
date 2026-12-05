@@ -119,6 +119,15 @@ export class Game {
         if (this.players.length > 1) { this.pos = [0.3, 0.7]; this.goal = [0.3, 0.7]; } else { this.pos = [0.5, 0.5]; this.goal = [0.5, 0.5]; }
     }
 
+    /** how bright the game still is on the lights, 0 to 1 (player.mjs gives the lights back to the show at 0, and the phones
+     * still show the result until the end): a player who left or nobody playing gives the lights back at once; a win shows its party and fades out in its last second. */
+    lights(now) {
+        if (this.phase !== 'over') return 1;
+        if (!this.winner) return 0;
+        const end = this.until;
+        return Math.max(0, Math.min(1, (end - now) / 1000));
+    }
+
     finish(winner, reason, now) {
         this.phase = 'over'; this.winner = winner; this.reason = reason; this.until = now + this.s.partySecs * 1000; this.drops = [];
         // the best scores of the day (5); a new day starts the list again

@@ -36,7 +36,7 @@ export function cleanEnd(raw, s, texts = {}) {
     if (typeof raw.endPi === 'string' && (raw.endPi.trim() === '' || /^[\w.-]{1,253}(:\d{1,5})?$/.test(raw.endPi.trim()))) s.endPi = raw.endPi.trim();
     if (typeof raw.endPiKey === 'string') s.endPiKey = raw.endPiKey.trim().slice(0, 64);
     if (MACHINE_HOWS.includes(raw.endHow)) s.endHow = raw.endHow;
-    const num = (k, lo, hi) => { if (raw[k] !== '' && raw[k] !== null && Number.isFinite(+raw[k])) s[k] = Math.max(lo, Math.min(hi, Math.round(+raw[k]))); };
+    const num = (k, lo, hi) => { const v = raw[k]; const n = typeof v === 'number' ? v : typeof v === 'string' && v.trim() !== '' ? +v : NaN; if (Number.isFinite(n)) s[k] = Math.max(lo, Math.min(hi, Math.round(n))); };
     num('endVolume', 5, 100); num('endUniverse', 0, 63999); num('endWinSecs', 1, 60); num('endLoseSecs', 1, 60); num('endGap', 0, 600);
     for (const k of ['endWinWav', 'endLoseWav', 'endModel']) if (typeof raw[k] === 'string') s[k] = raw[k].trim().slice(0, 300);
     for (const k of ['endWinText', 'endLoseText', 'endRecordText']) if (typeof raw[k] === 'string') s[k] = raw[k].trim().slice(0, 60);

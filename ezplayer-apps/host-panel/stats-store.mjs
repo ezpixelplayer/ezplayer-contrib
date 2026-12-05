@@ -34,7 +34,7 @@ export function cleanStats(o, now = Date.now()) {
         for (const [id, a] of Object.entries(nt.apps)) {
             if (!appOk(id) || !a || typeof a !== 'object') continue;
             const usesBy = {};
-            if (a.usesBy && typeof a.usesBy === 'object') for (const [w, n] of Object.entries(a.usesBy)) if (typeof w === 'string' && w.length <= 30) usesBy[w] = num(n);
+            if (a.usesBy && typeof a.usesBy === 'object') for (const [w, n] of Object.entries(a.usesBy)) if (typeof w === 'string' && w.length <= 30 && w !== '__proto__') usesBy[w] = num(n);
             const top = a.top && typeof a.top === 'object' && Number.isFinite(a.top.score) ? { score: a.top.score, name: cleanName(a.top.name) } : null;
             const hours = Array.isArray(a.hours) && a.hours.length === 24 ? a.hours.map(num) : Array(24).fill(0);
             apps[id] = { games: num(a.games), players: num(a.players), uses: num(a.uses), usesBy, wins: num(a.wins), cpuWins: num(a.cpuWins), top, hours };
@@ -47,6 +47,8 @@ export function cleanStats(o, now = Date.now()) {
 }
 
 const appOk = (s) => typeof s === 'string' && /^[a-z0-9][a-z0-9-]{0,39}$/.test(s);
+// own keys only: an app id or a "what" like "constructor" or "toString" must not find what every object inherits
+const own = (o, k) => (Object.hasOwn(o, k) ? o[k] : undefined);
 const cleanName = (s) => String(s ?? '').replace(/[\u0000-\u001f]/g, '').trim().slice(0, 24);
 
 /**
@@ -62,14 +64,14 @@ export function addEvent(stats, d, opts = {}, receivedAt = Date.now()) {
         const keys = Object.keys(stats.nights).sort();
         for (const k of keys.slice(0, Math.max(0, keys.length - MAX_NIGHTS + 1))) delete stats.nights[k];
     }
-    const nt = (stats.nights[night] ??= { apps: {} });
-    const a = (nt.apps[d.app] ??= { games: 0, players: 0, uses: 0, usesBy: {}, wins: 0, cpuWins: 0, top: null, hours: Array(24).fill(0) });
+    const nt = own(stats.nights, night) ?? (stats.nights[night] = { apps: {} });
+    const a = own(nt.apps, d.app) ?? (nt.apps[d.app] = { games: 0, players: 0, uses: 0, usesBy: {}, wins: 0, cpuWins: 0, top: null, hours: Array(24).fill(0) });
     const named = (s) => (opts.keepNames === false ? '' : cleanName(s));
     if (d.kind === 'use') {
         const n = Math.max(1, Math.min(1000, Math.round(Number(d.n) || 1)));
         a.uses += n; a.hours[hour] += n;
-        const w = typeof d.what === 'string' && /^[\w -]{1,24}$/.test(d.what) ? d.what : '';
-        if (w) a.usesBy[w] = (a.usesBy[w] ?? 0) + n;
+        const w = typeof d.what === 'string' && /^[\w -]{1,24}$/.test(d.what) && d.what !== '__proto__' ? d.what : '';
+        if (w) a.usesBy[w] = (own(a.usesBy, w) ?? 0) + n;
         return true;
     }
     const people = (Array.isArray(d.players) ? d.players : []).slice(0, 12);
@@ -79,7 +81,7 @@ export function addEvent(stats, d, opts = {}, receivedAt = Date.now()) {
     for (const p of people) if (Number.isFinite(p?.score) && (!best || p.score > best.score)) best = { score: Math.round(p.score), name: named(p.name), at };
     if (best) {
         if (!a.top || best.score > a.top.score) a.top = best;
-        const b = stats.best[d.app];
+        const b = own(stats.best, d.app);
         if (!b || best.score > b.score) stats.best[d.app] = { ...best, night };
     }
     stats.recent.push({ at, app: d.app, players: people.length, winner: named(d.winner), cpuWon: !!d.cpuWon, ...(best ? { top: best.score } : {}) });
@@ -94,9 +96,9 @@ export function addEvent(stats, d, opts = {}, receivedAt = Date.now()) {
 export function seasonOf(stats) {
     const out = {};
     for (const nt of Object.values(stats.nights)) for (const [app, a] of Object.entries(nt.apps)) {
-        const s = (out[app] ??= { games: 0, players: 0, uses: 0, nights: 0 });
+        const s = own(out, app) ?? (out[app] = { games: 0, players: 0, uses: 0, nights: 0 });
         s.games += a.games; s.players += a.players; s.uses += a.uses; s.nights += 1;
     }
-    for (const [app, b] of Object.entries(stats.best)) if (out[app]) out[app].best = b;
+    for (const [app, b] of Object.entries(stats.best)) if (own(out, app)) out[app].best = b;
     return out;
 }

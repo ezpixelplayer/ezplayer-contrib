@@ -110,6 +110,15 @@ export class Game {
         return Math.max(L.minStep, L.step * 0.92 ** (this.wave - 1) * (0.3 + 0.7 * frac)) * 1000;
     }
 
+    /** how bright the game still is on the lights, 0 to 1 (player.mjs gives the lights back to the show at 0, and the phones
+     * still show the result until the end): a game stopped (or nobody playing) gives the lights back at once; a crash or the end of the time blinks 3 s and fades out. */
+    lights(now) {
+        if (this.phase !== 'over') return 1;
+        if (/stopped|nobody was playing/i.test(this.reason)) return 0;
+        const end = Math.min(this.until, this.died + 4000);
+        return Math.max(0, Math.min(1, (end - now) / 1000));
+    }
+
     finish(reason, now) {
         this.phase = 'over'; this.reason = reason; this.died = now; this.until = now + this.s.partySecs * 1000;
         this.best = Math.max(this.best, this.score);

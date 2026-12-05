@@ -226,6 +226,15 @@ export class Game {
             winner: w && w.id !== 'cpu' ? w.name : '', cpuWon: w?.id === 'cpu', what: this.mode };
     }
 
+    /** how bright the game still is on the lights, 0 to 1 (player.mjs gives the lights back to the show at 0, and the phones
+     * still show the result until the end): a player who left gives the lights back at once; a win or a draw shows its party and fades out in its last second. */
+    lights(now) {
+        if (this.phase !== 'finished') return 1;
+        if (!this.winner) return 0;
+        const end = this.finishedAt + this.s.partySecs * 1000;
+        return Math.max(0, Math.min(1, (end - now) / 1000));
+    }
+
     finish(mark, line, reason, now) {
         this.phase = 'finished';
         this.winner = mark;

@@ -61,8 +61,8 @@ async function loadConfig() {
     if (!(w >= 6 && h >= 6)) return { error: `"${settings.target}" is not a matrix (it needs at least 6 x 6 pixels).` };
     if (w * h > MAX_GRID_PIXELS) {
         const k = Math.sqrt(MAX_GRID_PIXELS / (w * h));
-        w = Math.round(w * k);
-        h = Math.round(h * k);
+        w = Math.max(6, Math.round(w * k));   // never below the game's own minimum (a very long, thin matrix), as the shared player.mjs
+        h = Math.max(6, Math.round(h * k));
     }
     return { settings, target: { name: t.target ?? t.model, width: w, height: h, format } };
 }
@@ -199,8 +199,10 @@ async function main() {
             }
         }
 
+        // a game that is over can give the lights back before its phones stop showing the result (game.lights(now) is 0)
+        const lightsOff = (now) => (game.lights?.(now) ?? 1) <= 0 && !ending.busy();
         // the lease was lost during a game (frames refused): opened again, at most every 3 s
-        if (!lease && config && game.phase !== 'idle' && now - leaseFailedAt > 3000) {
+        if (!lease && config && game.phase !== 'idle' && !lightsOff(now) && now - leaseFailedAt > 3000) {
             try {
                 const t = config.target;
                 lease = await openLease({ model: t.name, format: t.format ?? 'grid', width: t.width, height: t.height, name: 'tic-tac-toe' });
@@ -217,14 +219,14 @@ async function main() {
         }
 
         if (lease) {
-            if (game.phase === 'idle') {
+            if (game.phase === 'idle' || lightsOff(Date.now())) {
                 const l = lease;
                 lease = null;
                 await closeLease(l);
             } else {
                 render(lease.payload, lease.width, lease.height, game, { ...game.s, brightness: 100 }, now);
                 ending.draw(lease.payload, lease.width, lease.height, now);
-                const k = (game.s.brightness ?? 100) / 100;   // the board and the ending's banner, both dimmed
+                const k = (game.s.brightness ?? 100) / 100 * (ending.busy() ? 1 : Math.max(0, Math.min(1, game.lights?.(Date.now()) ?? 1)));   // the board and the ending's banner, both dimmed; fading out at the end
                 if (k < 1) for (let i = 0; i < lease.payload.length; i++) lease.payload[i] = lease.payload[i] * k;
                 if (await putFrame(lease)) frameFails = 0;
                 else if (++frameFails >= 3) {   // the lease is gone (the player restarted): opened again in 3 s

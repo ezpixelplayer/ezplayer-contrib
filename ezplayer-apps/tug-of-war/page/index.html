@@ -127,7 +127,7 @@
     el('go').disabled = !app || busy || s.phase === 'unconfigured';
     el('go').textContent = s.phase === 'over' ? 'Play again' : 'New game';
     el('go').classList.toggle('hidden', s.phase === 'lobby');
-    el('join').classList.toggle('hidden', !(s.phase === 'lobby' && (!m || m.left) && ps.length < (s.maxPlayers || 16)));
+    el('join').classList.toggle('hidden', !(s.phase === 'lobby' && (!m || m.left) && ps.filter((p) => !p.left).length < (s.maxPlayers || 16)));
     el('start').classList.toggle('hidden', !(s.phase === 'lobby' && ps[0] && app && ps[0].id === app.clientId));
     el('setup').classList.toggle('hidden', busy && s.phase !== 'lobby');
     // the rope: the knot from -1 (team 1's line) to +1 (team 2's line)
