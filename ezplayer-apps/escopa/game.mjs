@@ -2,7 +2,7 @@
 // This code is licensed under the Affero General Public License, version 3.0 or later.  Other licenses may be available from the copyright holders.
 
 /**
- * Escopa on a matrix of the show, played from phones: 2 to 4 players (the computer sits in the empty seats), 3 cards in
+ * Scopa on a matrix of the show, played from phones: 2 to 4 players (the computer sits in the empty seats), 3 cards in
  * each hand, the table's cards big on the lights. The rules are in rules.mjs, the seats and turns in table.mjs, the cards'
  * look in cardsdraw.mjs; this file is the game round by round and its drawing.
  */
@@ -19,7 +19,7 @@ import { THEME } from './theme.mjs';
 
 export const minSize = { w: 16, h: 16 };
 export const LOOK = {
-    title: THEME.title ?? 'Escopa',
+    title: THEME.title ?? 'Scopa',
     felt: THEME.felt ?? '0b5d2a',
     back: THEME.back ?? 'b01a28',
     cols: THEME.cols ?? SEAT_COLS,
@@ -44,7 +44,7 @@ function cleanGame(raw) {
     if (s.seats > s.maxSeats) s.seats = s.maxSeats;
     return s;
 }
-export const END_TEXTS = { endWinText: '{winner} wins the Escopa!', endLoseText: 'The computer wins the Escopa!' };
+export const END_TEXTS = { endWinText: '{winner} wins the Scopa!', endLoseText: 'The computer wins the Scopa!' };
 export function cleanSettings(raw) { return cleanEnd(raw, cleanGame(raw), END_TEXTS); }
 
 const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = randomInt(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -128,7 +128,7 @@ export class Game extends Table {
             const sweep = !this.table.length && !last;
             if (sweep) this.escopas[seat] += 1;
             this.anim = { seat, card: c, take, before, sweep, at: now };
-            this.say(sweep ? `ESCOPA! ${name} took the whole table with the ${cardText(c)}.` : `${name} took ${take.map(cardText).join(' ')} with the ${cardText(c)}.`, now);
+            this.say(sweep ? `SCOPA! ${name} took the whole table with the ${cardText(c)}.` : `${name} took ${take.map(cardText).join(' ')} with the ${cardText(c)}.`, now);
             wait = sweep ? 2600 : 1600;
         } else {
             this.table.push(c);
@@ -222,7 +222,7 @@ export class Game extends Table {
             drawCard(set, 1, dy, deckW, dch, 0, { down: true, back });
             if (deckW >= 7) tinyCentre(set, String(this.deck.length), 1 + deckW / 2, dy + dch / 2, [255, 255, 255]);
         }
-        if (a && a.sweep && now - a.at < 2400) banner(set, w, h, 'ESCOPA!', LOOK.win, now);
+        if (a && a.sweep && now - a.at < 2400) banner(set, w, h, 'SCOPA!', LOOK.win, now);
     }
 
     /** the points of the round: a row a seat (its colour, + the round's points, = the total) */

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#0d0a16">
-<title>Burro</title>
+<title>Donkey</title>
 <style>
   :root { color-scheme: dark; --bg: #0d0a16; --panel: #1a1428; --raise: #261d3a; --line: #3a2d52; --text: #fff; --dim: #bfb3d4; --accent: #ffc83c; --c1: #ff2a2a; --c2: #2a7bff; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -67,7 +67,7 @@
 </style>
 </head>
 <body>
-<h1>🫏 Burro</h1>
+<h1>🫏 Donkey</h1>
 <div class="panel" id="namePanel">
   <label for="name">Your name</label>
   <input type="text" id="name" maxlength="16" placeholder="Your name" autocomplete="off">
@@ -91,7 +91,7 @@
   <div class="cards" id="hand"></div>
   <div class="opts" id="opts"></div>
 </div>
-<details class="panel"><summary>How to play Burro</summary><div class="rules">Everyone gets the same number of cards; the rest is the deck. The first player plays any card. The others must play a card of the <b>same suit</b> (♠ ♥ ♦ ♣). No card of that suit? <b>Draw</b> from the deck until one comes! When everyone has played, the <b>highest</b> card of that suit wins: those cards leave the game and the winner starts again. Get rid of all your cards to be safe. The last one still holding cards is the <b>burro</b> 🫏!</div></details>
+<details class="panel"><summary>How to play Donkey</summary><div class="rules">Everyone gets the same number of cards; the rest is the deck. The first player plays any card. The others must play a card of the <b>same suit</b> (♠ ♥ ♦ ♣). No card of that suit? <b>Draw</b> from the deck until one comes! When everyone has played, the <b>highest</b> card of that suit wins: those cards leave the game and the winner starts again. Get rid of all your cards to be safe. The last one still holding cards is the <b>burro</b> 🫏!</div></details>
 <button class="btn ghost hidden" id="quit">Leave the game</button>
 
 <div id="timer"></div>
@@ -116,14 +116,14 @@
   }
   const secsLeft = (at) => Math.max(0, Math.ceil((at - nowMs()) / 1000));
   let draw = () => {}, tickGame = () => '', onStatus = () => {};
-  // The visitors' page of Burro: the table (how many, the computer or friends), the cards of the trick, this phone's
+  // The visitors' page of Donkey: the table (how many, the computer or friends), the cards of the trick, this phone's
   // hand (read back from the status with its own key: cardsui.mjs) with the cards it may play lit, and Draw / Pass / Take.
 // This code is copyrighted.  The copyright holder is determined as documented in the Github repository history.
 // This code is licensed under the Affero General Public License, version 3.0 or later.  Other licenses may be available from the copyright holders.
 
 /**
  * Playing cards, the part the app and the phones share (the phone page includes this file): a card is one small number,
- * suit * 16 + rank, with suit 0 ♠ spades, 1 ♥ hearts, 2 ♦ diamonds (the coins of Escopa), 3 ♣ clubs, and rank 1 = ace,
+ * suit * 16 + rank, with suit 0 ♠ spades, 1 ♥ hearts, 2 ♦ diamonds (the coins of Scopa), 3 ♣ clubs, and rank 1 = ace,
  * 2 to 10, 11 jack, 12 queen, 13 king. The same in every card game of this pack (escopa, burro, poker).
  *
  * A hand is secret, but the app's status goes to every phone: so each phone sends a random key of its own when it sits
@@ -143,7 +143,7 @@ const cardText = (c) => RANKS[rankOf(c)] + SUITS[suitOf(c)];
 const cardName = (c) => RANK_NAMES[rankOf(c)] + ' of ' + SUIT_NAMES[suitOf(c)];
 const isCard = (c) => Number.isInteger(c) && c >= 0 && c < 64 && rankOf(c) >= 1 && rankOf(c) <= 13;
 
-/** a full deck: 52 cards, or the 40 of Escopa and Burro (no 8, 9, 10) */
+/** a full deck: 52 cards, or the 40 of Scopa and Donkey (no 8, 9, 10) */
 function deck(size = 52) {
     const out = [];
     for (let s = 0; s < 4; s++) for (let r = 1; r <= 13; r++) if (size !== 40 || r <= 7 || r >= 11) out.push(card(s, r));
@@ -186,7 +186,7 @@ function unscramble(hex, key, nonce) {
 // This code is licensed under the Affero General Public License, version 3.0 or later.  Other licenses may be available from the copyright holders.
 
 /**
- * The rules of Burro, the Portuguese card game for children, with nothing about the lights or the phones.
+ * The rules of Donkey, the Portuguese card game for children, with nothing about the lights or the phones.
  * Everyone gets the same number of cards and the rest is the deck. The first player plays any card; the others must
  * follow its suit, and whoever cannot draws from the deck until a card of that suit comes. When everyone has played,
  * the highest card of the suit wins the trick: those cards leave the game and the winner starts the next trick. Whoever

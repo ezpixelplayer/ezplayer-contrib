@@ -41,7 +41,15 @@ phone makes it and sends it when it joins): another guest cannot read your cards
 - **Players**: players at a table at first (4; the phone that opens it picks 2 to 6), seconds friends have to join
   (60; then the computer fills the empty seats), seconds for a turn (30; then the computer plays it), turns missed in
   a row before the computer takes over the seat (2).
-- **The computer**: normal (keeps its wild cards, attacks a player close to winning) or easy.
+- **How well the computer plays**: 😊 easy (plays any card that fits, sometimes forgets to call MAU / LAST CARD),
+  🙂 normal (keeps its wild cards, attacks a player close to winning, plays the suit it holds most of; the default) or
+  😈 hard. Hard remembers the cards played and the suits or colours each player could not follow (they drew instead),
+  and before each move it plays the game on for a few rounds in its head, many times, with the cards it has not
+  seen dealt at random (but never a suit a player could not follow), then picks the move that came out best: so it keeps
+  its wild and action cards (+2, +4 splash, jump, swap, the 7s and 8s of Mau-Mau) for when they count, passes the 7s
+  on, asks for the suit or colour it holds and the next player lacks, blocks a player close to winning, gets rid of
+  the cards that count most when someone is about to win, and never forgets to call. A person who is away is played
+  at the normal level (at the hard level when hard is picked).
 - **Crazy Eights, no card to play**: draw one (and play it if it fits) or draw until a card fits.
 - **Say MAU / LAST CARD**: forgetting it with one card left costs a card in Mau-Mau, two in Splash (can be switched off).
 - **Seconds of party at the end**, **frames per second**, **brightness**.
@@ -112,7 +120,5 @@ computer player's name). Nothing happens when everyone left.
 
 - **Version 1:** first version: Crazy Eights (Oito Louco), Mau-Mau and Splash for 2 to 6 phones, the computer in the
   empty seats and for players who leave, sealed hands, the endings and the statistics like the other games.
-
-## Changes
-
-- **Version 1:** 📽️ a projector or a screen: the new setting "How the matrix is seen" (Auto, LED lights, a projector or a screen). When EZPlayer's Virtual Matrix (EZPlayer 0.7 and later: Settings, Virtual Matrix) shows the matrix as a picture, on a projector or a TV over HDMI, a window for LED panel software or a browser, Auto sees it by itself; the app then draws with more pixels and with smooth letters instead of the square blocks that suit LEDs.
+- **Version 1 (also):** 📽️ a projector or a screen: the new setting "How the matrix is seen" (Auto, LED lights, a projector or a screen). When EZPlayer's Virtual Matrix (EZPlayer 0.7 and later: Settings, Virtual Matrix) shows the matrix as a picture, on a projector or a TV over HDMI, a window for LED panel software or a browser, Auto sees it by itself; the app then draws with more pixels and with smooth letters instead of the square blocks that suit LEDs.
+- **Version 2:** 🤖 the computer plays at three levels, the new setting "How well the computer plays" (😊 Easy, 🙂 Normal, 😈 Hard), Hard added: it remembers the cards played and the suits or colours each player could not follow, keeps its wild and action cards for the right moment, picks the suit the next player lacks, and always calls MAU / LAST CARD.

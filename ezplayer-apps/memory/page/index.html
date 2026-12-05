@@ -51,10 +51,13 @@
   <div id="teamBox" class="hidden"><label>Your team</label><div class="seg" id="teamSeg"></div></div>
   <button class="btn" id="go" disabled>Open a game (friends join)</button>
   <button class="btn ghost" id="solo" disabled>Play alone</button>
+  <div id="levelBox"><label>How hard</label><div class="seg" id="levels"></div></div>
+  <button class="btn ghost" id="cpu" disabled>🤖 Play the computer</button>
   <button class="btn hidden" id="join">Join the game</button>
 </div>
 <div class="panel hidden" id="lobby">
   <div class="who" id="lobbyWho"></div>
+  <button class="btn ghost hidden" id="addCpu" type="button">🤖 Add the computer</button>
   <button class="btn" id="start">Start now</button>
 </div>
 <div class="panel hidden" id="play">
@@ -86,7 +89,8 @@
   const secsLeft = (at) => Math.max(0, Math.ceil((at - nowMs()) / 1000));
   let draw = () => {}, tickGame = () => '', onStatus = () => {};
   const COL = (k) => '#' + ((status.colours || [])[k % 8] || 'ffffff');
-  const choice = { team: -1 };
+  const choice = { team: -1, level: '' };
+  const LEVEL_NAMES = { easy: '😊 Easy', normal: '🙂 Normal', hard: '😈 Hard' };
   let pend = null;
   const mySeat = () => (app ? (status.seats || []).findIndex((s) => s.id && s.id === app.clientId) : -1);
   const myTurn = () => { const i = mySeat(); return !pend && i >= 0 && status.phase === 'playing' && status.turn === i && (status.up || []).length < 2 && status.matched === undefined; };
@@ -100,6 +104,8 @@
     render();
   });
   el('go').addEventListener('click', () => { el('go').disabled = true; send({ type: 'new', name: myName(), team: choice.team }); say('Opening…'); setTimeout(render, 1500); });
+  el('cpu').addEventListener('click', () => { el('cpu').disabled = true; send({ type: 'new', name: myName(), cpu: true, level: choice.level || status.level }); say('Dealing…'); setTimeout(render, 1500); });
+  el('addCpu').addEventListener('click', () => send({ type: 'cpu', level: choice.level || status.level }));
   el('solo').addEventListener('click', () => { el('solo').disabled = true; send({ type: 'new', name: myName(), solo: true }); say('Dealing…'); setTimeout(render, 1500); });
   el('join').addEventListener('click', () => { send({ type: 'join', name: myName(), team: choice.team }); say('Joining…'); });
   el('start').addEventListener('click', () => send({ type: 'start' }));
@@ -127,20 +133,28 @@
     });
     el('setup').classList.toggle('hidden', i >= 0 && ph === 'playing');
     el('go').classList.toggle('hidden', busy); el('solo').classList.toggle('hidden', busy || !!teams);
-    el('go').disabled = el('solo').disabled = !app || ph === 'unconfigured';
+    el('go').disabled = el('solo').disabled = el('cpu').disabled = !app || ph === 'unconfigured';
+    // against the computer: how hard (the settings' level at first)
+    if (!choice.level && s.level) choice.level = s.level;
+    const hasCpu = seats.some((p) => p.cpu);
+    el('cpu').classList.toggle('hidden', busy);
+    el('levelBox').classList.toggle('hidden', busy ? !(ph === 'lobby' && i === 0 && s.cpuSeat && !hasCpu) : false);
+    seg(el('levels'), ['easy', 'normal', 'hard'].map((l) => [l, LEVEL_NAMES[l]]), choice.level || 'normal', (v) => { choice.level = v; });
     el('join').classList.toggle('hidden', !(busy && i < 0));
     el('join').textContent = ph === 'playing' ? 'Join the game (you play from the next turn)' : 'Join the game';
     // the lobby
     el('lobby').classList.toggle('hidden', !(ph === 'lobby' && i >= 0));
-    el('lobbyWho').innerHTML = seats.map((p, k) => '<span style="color:' + (teams ? COL(p.team) : COL(k)) + '">' + esc(p.name) + (teams ? ' · ' + esc((s.teamNames || [])[p.team] || '') : '') + '</span>').join('');
+    el('lobbyWho').innerHTML = seats.map((p, k) => '<span style="color:' + (teams ? COL(p.team) : COL(k)) + '">' + (p.cpu ? '🤖 ' : '') + esc(p.name) + (p.cpu ? ' · ' + esc(LEVEL_NAMES[p.level] || '') : '') + (teams ? ' · ' + esc((s.teamNames || [])[p.team] || '') : '') + '</span>').join('');
     el('start').classList.toggle('hidden', i !== 0);
+    el('addCpu').classList.toggle('hidden', !(ph === 'lobby' && i === 0 && s.cpuSeat));
+    el('addCpu').textContent = hasCpu ? '🤖 Take the computer out' : '🤖 Add the computer';
     // the game
     const playing = ph === 'playing' || ph === 'finished';
     el('play').classList.toggle('hidden', !playing);
     if (playing) {
       const sc = s.scores || [], curTeam = (seats[s.turn] || {}).team;
       el('scores').innerHTML = s.teams ? sc.map((x) => '<span class="' + (ph === 'playing' && x.team === curTeam ? 'turn' : '') + '" style="color:' + COL(x.team) + '">' + esc(x.name) + ' · ' + x.score + '</span>').join('')
-        : seats.map((p, k) => '<span class="' + (ph === 'playing' && k === s.turn ? 'turn' : '') + '" style="color:' + COL(k) + '">' + (p.away ? '💤 ' : '') + esc(p.name) + ' · ' + p.score + '</span>').join('');
+        : seats.map((p, k) => '<span class="' + (ph === 'playing' && k === s.turn ? 'turn' : '') + '" style="color:' + COL(k) + '">' + (p.cpu ? '🤖 ' : p.away ? '💤 ' : '') + esc(p.name) + ' · ' + p.score + '</span>').join('');
       const faces = s.faces || '', owners = s.owners || '', up = s.up || [], pics = s.pics || [];
       const g = el('grid');
       g.style.gridTemplateColumns = 'repeat(' + (s.cols || 6) + ', minmax(0, 1fr))';
@@ -162,11 +176,12 @@
     if (ph === 'lobby' && i >= 0) t = i === 0 ? 'Friends can join from their phones. Start when you are ready.' : 'Waiting for ' + ((seats[0] || {}).name || 'the host') + ' to start…';
     if (ph === 'playing' && i >= 0) {
       const cur = seats[s.turn] || {};
-      t = s.matched === true ? (s.turn === i ? '🎉 A pair! Go again.' : '🎉 ' + cur.name + ' found a pair!') : s.matched === false ? 'Not a pair…' : myTurn() ? ((s.up || []).length ? 'Now the second card!' : 'Your turn! Tap a card on your phone.') : 'Watch the lights: ' + (cur.name || '…') + '\'s turn.';
+      t = s.matched === true ? (s.turn === i ? '🎉 A pair! Go again.' : '🎉 ' + cur.name + ' found a pair!') : s.matched === false ? 'Not a pair…' : myTurn() ? ((s.up || []).length ? 'Now the second card!' : 'Your turn! Tap a card on your phone.') : cur.cpu ? '🤖 ' + cur.name + ' is thinking… watch the lights!' : 'Watch the lights: ' + (cur.name || '…') + '\'s turn.';
     }
     if (ph === 'finished' && i >= 0) {
       const me = seats[i] || {}, won = (s.winners || []).includes(s.teams ? (s.teamNames || [])[me.team] : me.name);
-      t = (won ? '🏆 ' : '🏁 ') + (s.message || '');
+      const cpuWon = !won && seats.some((p) => p.cpu) && (s.winners || []).every((n) => seats.some((p) => p.cpu && p.name === n));
+      t = (won ? '🏆 ' : cpuWon ? '🤖 ' : '🏁 ') + (s.message || '');
     }
     say(t);
   };

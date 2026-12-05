@@ -2,7 +2,7 @@
 // This code is licensed under the Affero General Public License, version 3.0 or later.  Other licenses may be available from the copyright holders.
 
 /**
- * Burro on a matrix of the show, played from phones: 2 to 6 players (the computer sits in the empty seats), the cards
+ * Donkey on a matrix of the show, played from phones: 2 to 6 players (the computer sits in the empty seats), the cards
  * of each trick big on the lights, the deck beside them. The rules are in rules.mjs, the seats and turns in table.mjs,
  * the cards' look in cardsdraw.mjs; this file is the game trick by trick and its drawing.
  */
@@ -19,7 +19,7 @@ import { THEME } from './theme.mjs';
 
 export const minSize = { w: 16, h: 16 };
 export const LOOK = {
-    title: THEME.title ?? 'Burro',
+    title: THEME.title ?? 'Donkey',
     felt: THEME.felt ?? '0b5d2a',
     back: THEME.back ?? 'b01a28',
     cols: THEME.cols ?? SEAT_COLS,
@@ -270,7 +270,7 @@ export class Game extends Table {
             for (let a = 0; a < sp; a++) for (let b = 0; b < sp; b++) set(dx + x * sp + b, dy + y * sp + a + bob, c);
         }));
         const tx = wide ? dx + dw + 2 : 0, tw = wide ? w - tx : w, ty = wide ? 0 : dy + dw + 1, th = wide ? h : h - ty;
-        const word = 'BURRO!', nm = upper(name);
+        const word = 'DONKEY!', nm = upper(name);
         const s1 = fitTiny(word, tw - 2, Math.floor(th / 2)), s2 = fitTiny(nm, tw - 2, Math.floor(th / 2));
         if (s1 && th >= 5) {
             const both = s2 && th >= 5 * s1 + 5 * s2 + 2;

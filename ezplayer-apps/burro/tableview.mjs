@@ -4,7 +4,7 @@
 /**
  * The parts of a card table on the lights that every card game of this pack draws the same way: the felt, the strip of
  * seats (each in its colour, the one whose turn it is blinking, a short label: points, cards, chips), the waiting
- * table, a big word over the cards (ESCOPA!, ALL IN) and the party at the end.
+ * table, a big word over the cards (SCOPA!, ALL IN) and the party at the end.
  */
 import { hexRgb, plain } from './lights.mjs';
 import { drawCard, tinyText, tinyWidth, tinyCentre } from './cardsdraw.mjs';

@@ -1,8 +1,8 @@
 {
     "id": "bisca",
-    "name": "Bisca",
-    "version": "1",
-    "description": "Bisca, the Portuguese card game, on a matrix of the show: two players or two pairs, each hand on its own phone, the trick, the trump, the stock and the score on the lights; Bisca de 3 or de 9; the computer takes the empty seats",
+    "name": "Briscola",
+    "version": "2",
+    "description": "Briscola (the Portuguese Bisca), on a matrix of the show: two players or two pairs, each hand on its own phone, the trick, the trump, the stock and the score on the lights; 3-card or 9-card Briscola; the computer takes the empty seats",
     "icon": "🂡",
     "runtime": "node",
     "start": ["main.mjs"],

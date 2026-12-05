@@ -1,12 +1,12 @@
 {
- "title": "Escopa",
+ "title": "Scopa",
  "icon": "🧹",
  "min": [
   16,
   16
  ],
  "fps": 15,
- "intro": "Escopa (Escoba de 15) played from phones: 2 to 4 players, the computer in the empty seats. Each hand is on its phone; the cards on the table are shown big on a matrix of the show, with the takes, the escopas and the points of each round. Pick the matrix, then Save.",
+ "intro": "Scopa (Escoba de 15) played from phones: 2 to 4 players, the computer in the empty seats. Each hand is on its phone; the cards on the table are shown big on a matrix of the show, with the takes, the escopas and the points of each round. Pick the matrix, then Save.",
  "fields": [
   {"id": "display", "type": "select", "label": "📽️ How the matrix is seen", "options": [["auto", "Auto: a projector or screen when EZPlayer's Virtual Matrix shows it, else LED lights"], ["lights", "LED lights"], ["screen", "A projector or a screen (TV, monitor, LED panel software)"]], "default": "auto", "end": true, "hint": "To show it on a projector or a TV: in EZPlayer open Settings, Virtual Matrix, Add output, pick this matrix, Show: Full screen on the projector's display (HDMI), and Smooth for a wall. On a projector or a screen the app draws with more pixels and smooth letters instead of the square blocks that suit LEDs. Taken at the next game."},
   {
@@ -317,7 +317,7 @@
    "id": "endWinText",
    "type": "text",
    "label": "Words for a win: {winner}, {score} (their points)",
-   "default": "{winner} wins the Escopa!",
+   "default": "{winner} wins the Scopa!",
    "fold": "🎉 When someone wins or loses",
    "when": [
     {
@@ -332,7 +332,7 @@
    "id": "endLoseText",
    "type": "text",
    "label": "Words when the computer wins",
-   "default": "The computer wins the Escopa!",
+   "default": "The computer wins the Scopa!",
    "end": true,
    "fold": "🎉 When someone wins or loses",
    "when": [

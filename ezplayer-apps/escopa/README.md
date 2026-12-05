@@ -1,8 +1,8 @@
-# 🧹 Escopa
+# 🧹 Scopa
 
 *Made by Gregório Ribeiro (coristina).*
 
-Escopa (Escoba de 15, the cousin of the Italian Scopa) on a matrix of the show, played from phones: 2 to 4
+Scopa (Escoba de 15, the cousin of the Italian Scopa) on a matrix of the show, played from phones: 2 to 4
 players, each hand of three cards on its own phone, the cards on the table big on the lights. Take the cards that add
 up to 15 with yours, sweep the table for an escopa, and count the points at the end of each round. The computer sits in
 the empty seats.
@@ -50,9 +50,9 @@ the show.
 
 ## On the phone and on the lights
 
-The phone shows the table, your hand and, when you tap a card, **every take it can make** ("Take 5♦ + 6♦", "🧹 ESCOPA!
+The phone shows the table, your hand and, when you tap a card, **every take it can make** ("Take 5♦ + 6♦", "🧹 SCOPA!
 Take all") and **Put it down**. The lights show the table's cards as big as fit (and the deck with how many are left):
-a take is framed for a moment next to the card that took it, an escopa blinks **ESCOPA!**, and at the end of a round the
+a take is framed for a moment next to the card that took it, an escopa blinks **SCOPA!**, and at the end of a round the
 points of each seat (+ the round, = the total). The seats along the top show their points; the one whose turn it is
 blinks. At the end, the winner's party.
 
@@ -120,7 +120,5 @@ Every part works on its own: only the sound, only the words, only the machine, o
 ## Changes
 
 - **Version 1:** the first version (card games package 3, with escopa, burro and poker; also in ShowPlay v63, the 🎴 Card table).
-
-## Changes
-
-- **Version 1:** 📽️ a projector or a screen: the new setting "How the matrix is seen" (Auto, LED lights, a projector or a screen). When EZPlayer's Virtual Matrix (EZPlayer 0.7 and later: Settings, Virtual Matrix) shows the matrix as a picture, on a projector or a TV over HDMI, a window for LED panel software or a browser, Auto sees it by itself; the app then draws with more pixels and with smooth letters instead of the square blocks that suit LEDs.
+- **Version 1 (also):** 📽️ a projector or a screen: the new setting "How the matrix is seen" (Auto, LED lights, a projector or a screen). When EZPlayer's Virtual Matrix (EZPlayer 0.7 and later: Settings, Virtual Matrix) shows the matrix as a picture, on a projector or a TV over HDMI, a window for LED panel software or a browser, Auto sees it by itself; the app then draws with more pixels and with smooth letters instead of the square blocks that suit LEDs.
+- **Version 2:** The game's English name, Scopa ("SCOPA!" when a player takes the whole table).

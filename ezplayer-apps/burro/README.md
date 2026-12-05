@@ -1,8 +1,8 @@
-# 🫏 Burro
+# 🫏 Donkey
 
 *Made by Gregório Ribeiro (coristina).*
 
-Burro, the quick Portuguese card game for children, on a matrix of the show, played from phones: 2 to 6 players,
+Donkey, the quick Portuguese card game for children, on a matrix of the show, played from phones: 2 to 6 players,
 each hand on its own phone, the cards of each trick big on the lights. Follow the suit or draw from the deck; whoever
 runs out of cards is safe, and the last one still holding cards is the **burro** (the donkey)! The computer sits in the
 empty seats.
@@ -32,7 +32,7 @@ in a row like that, the computer takes the seat over. **Leave the game** gives t
 others play on. When no person is left at the table the game stops (no winner, no ending) and the matrix goes back to
 the show.
 
-## The rules (the common Portuguese Burro)
+## The rules (the common Portuguese Donkey)
 
 - Everyone gets the **same number of cards** (7 by default); the rest is the **deck**, face down.
 - The first player (drawn at random) plays **any card**. In turn, each other player must play a card of the **same
@@ -60,7 +60,7 @@ The phone shows the trick, your hand sorted by suit with the cards you may play 
 **Pass** or **Take the cards** when they apply. The lights show the cards of the trick as big as fit, each framed in
 its player's colour, the winner of the trick blinking for a moment, and the deck with how many are left; "LEAD" in the
 colour of who starts a trick. The seats along the top show how many cards each holds ("OUT" when safe). At the end:
-the winner's party, then a donkey with **BURRO!** and the burro's name.
+the winner's party, then a donkey with **DONKEY!** and the burro's name.
 
 ## Configure
 
@@ -124,7 +124,5 @@ Every part works on its own: only the sound, only the words, only the machine, o
 ## Changes
 
 - **Version 1:** the first version (card games package 3, with escopa, burro and poker; also in ShowPlay v63, the 🎴 Card table).
-
-## Changes
-
-- **Version 1:** 📽️ a projector or a screen: the new setting "How the matrix is seen" (Auto, LED lights, a projector or a screen). When EZPlayer's Virtual Matrix (EZPlayer 0.7 and later: Settings, Virtual Matrix) shows the matrix as a picture, on a projector or a TV over HDMI, a window for LED panel software or a browser, Auto sees it by itself; the app then draws with more pixels and with smooth letters instead of the square blocks that suit LEDs.
+- **Version 1 (also):** 📽️ a projector or a screen: the new setting "How the matrix is seen" (Auto, LED lights, a projector or a screen). When EZPlayer's Virtual Matrix (EZPlayer 0.7 and later: Settings, Virtual Matrix) shows the matrix as a picture, on a projector or a TV over HDMI, a window for LED panel software or a browser, Auto sees it by itself; the app then draws with more pixels and with smooth letters instead of the square blocks that suit LEDs.
+- **Version 2:** The game's English name, Donkey (the last player left with cards is the donkey).

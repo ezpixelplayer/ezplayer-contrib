@@ -58,7 +58,11 @@ A visitor can also take a computer's seat during the game (**🪑 Take a compute
 - **The computer** knows only what a player at the table knows (its own hand, the cards played, the trump card while it
   shows). It leads its aces and sevens when nobody can beat them, gives points to its partner when the partner is sure to
   take the trick, takes a trick with the cheapest card that wins when there are points in it, and otherwise plays its
-  smallest card. It always picks the same card in the same position.
+  smallest card. It always picks the same card in the same position. That is the **🙂 Normal** level of **🤖 How well
+  the computer plays**. **😊 Easy** plays any card it may half the time (otherwise the plain choice: a trick with points
+  when it can take it, else its smallest card). **😈 Hard** remembers every card played and who showed out of a suit,
+  guesses the hidden hands in a few ways that fit, plays each of its cards to the end of the hand in each guess and
+  keeps the one that does best for its pair (so it plays with its partner in mind).
 - **Leave the table**: the computer takes your seat; when every person has left, the table ends at once.
 
 ## Fair play and privacy
@@ -77,6 +81,10 @@ which counts as a loss) and `{score}` the games, e.g. 4-2. The statistics of the
 
 - **Matrix**: any model at least 16 x 16.
 - **Games to win the match** (4).
+- **🤖 How well the computer plays** (Normal): **😊 Easy** (often a random card, an easy game for children),
+  **🙂 Normal** (the computer described above), **😈 Hard** (it remembers every card played and which player has run out
+  of a suit, and thinks each card through to the end of the hand with its partner in mind). A person who runs out of
+  time always gets the Normal computer's card.
 - **Seconds to play a card** (40), **seconds a new table waits for players** (60), **seconds of party** (10).
 - **🎨 The table**: four-colour suits, the table's colour and the cards' back (empty: the theme's).
 - **🎉 When someone wins or loses**: as in the other games (the fun README explains machines and DMX).
@@ -94,3 +102,4 @@ Plain Node (22+), no dependencies, like the other ShowPlay apps:
 ## Changes
 
 - **Version 1:** the first version. With 📽️ a projector or a screen: the new setting "How the matrix is seen" (Auto, LED lights, a projector or a screen). When EZPlayer's Virtual Matrix (EZPlayer 0.7 and later: Settings, Virtual Matrix) shows the matrix as a picture, on a projector or a TV over HDMI, a window for LED panel software or a browser, Auto sees it by itself; the app then draws with more pixels and with smooth letters instead of the square blocks that suit LEDs.
+- **Version 2:** 🤖 the computer plays at three levels, the new setting "How well the computer plays" (😊 Easy, 🙂 Normal, 😈 Hard): Easy often plays any card it may; Hard remembers every card played and who has run out of a suit, and plays for its pair.

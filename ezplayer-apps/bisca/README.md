@@ -1,10 +1,10 @@
-# 🂡 Bisca
+# 🂡 Briscola
 
 *Made by Gregório Ribeiro (coristina).*
 
-Bisca, the Portuguese card game, on a matrix of the show and played from phones: two players, or four in two pairs
+Briscola (the Portuguese Bisca), on a matrix of the show and played from phones: two players, or four in two pairs
 (partners opposite). Each hand is on its own phone; the trick, the trump, the stock and the score are on the lights.
-The computer takes the empty seats, so a visitor alone plays against the computer. **Bisca de 3** or **Bisca de 9**.
+The computer takes the empty seats, so a visitor alone plays against the computer. **3-card Briscola** or **9-card Briscola**.
 
 ## Install
 
@@ -22,7 +22,7 @@ holding `ezapp.json`). Open the instance's settings page on the home network, pi
 
 ## The rules (Portuguese)
 
-- **Deck:** 40 cards (no 8, 9 or 10). **3 cards** in the hand (Bisca de 3), or **9** (Bisca de 9, in the settings).
+- **Deck:** 40 cards (no 8, 9 or 10). **3 cards** in the hand (3-card Briscola), or **9** (9-card Briscola, in the settings).
 - **Trump:** the card turned up under the stock after the deal; it is the last card drawn.
 - **Playing:** while the stock lasts you may play **any card**; once it is empty you **must follow suit** (and play any
   card when you cannot).
@@ -44,7 +44,10 @@ of 5 x 7 on small matrices, four-colour suits by default.
 As in the sueca: **seconds to play a card** (40), then the computer plays for you; twice in a row and it takes your
 seat (take it back from your phone). The computer knows only what a player knows (its hand, the cards played, the
 trump card under the stock), takes tricks worth taking with the cheapest card that wins, gives points to a partner who
-is sure to win, and otherwise plays its smallest card.
+is sure to win, and otherwise plays its smallest card. That is the **Normal** level. **😊 Easy** plays any card half
+the time; **😈 Hard** remembers every card played (and who showed out of a suit once the stock is empty), guesses the
+hidden hands and the stock in a few ways that fit, plays each card to the end of the hand in each guess and keeps the
+one that does best for its side; at two players, once the stock is empty, it knows every card and plays the end exactly.
 
 ## Fair play and privacy
 
@@ -58,8 +61,12 @@ winner's name (or the pair's names), `{score}` the games, e.g. 4-1; when the com
 ## Configure
 
 - **Matrix**: any model at least 16 x 16.
-- **The game**: Bisca de 3 or Bisca de 9; **players at a table**: 2 or 4 (the visitor picks), always 2 or always 4;
+- **The game**: 3-card or 9-card Briscola; **players at a table**: 2 or 4 (the visitor picks), always 2 or always 4;
   **games to win the match** (4).
+- **🤖 How well the computer plays** (Normal): **😊 Easy** (often a random card), **🙂 Normal** (the computer
+  described above), **😈 Hard** (it remembers every card played, guesses the hidden cards, thinks each card through to
+  the end of the hand with its partner in mind, and at two players plays the end of the stock exactly once every card
+  is known). A person who runs out of time always gets the Normal computer's card.
 - **Seconds to play a card**, **seconds a new table waits**, **seconds of party**; **🎨 the table** (four-colour suits,
   the table's colour, the cards' back); **🎉 When someone wins or loses**.
 
@@ -71,3 +78,4 @@ drawing, `draw.mjs`: the cards on the lights); `game.mjs` has the bisca's settin
 ## Changes
 
 - **Version 1:** the first version. With 📽️ a projector or a screen: the new setting "How the matrix is seen" (Auto, LED lights, a projector or a screen). When EZPlayer's Virtual Matrix (EZPlayer 0.7 and later: Settings, Virtual Matrix) shows the matrix as a picture, on a projector or a TV over HDMI, a window for LED panel software or a browser, Auto sees it by itself; the app then draws with more pixels and with smooth letters instead of the square blocks that suit LEDs.
+- **Version 2:** The game's English name, Briscola (the Portuguese Bisca); 🤖 the computer plays at three levels, the new setting "How well the computer plays" (😊 Easy, 🙂 Normal, 😈 Hard): Hard remembers every card played, guesses the stock and plays the end of the game exactly.
