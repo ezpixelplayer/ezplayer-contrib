@@ -45,7 +45,7 @@ ${qrSource().split('\n').map((l) => '  ' + l).join('\n')}
     el('h_note').textContent = 'Sent…';
     app.put('private', 'wall-cmd', { what, id, n: ++hostN }).then(() => setTimeout(hostLoad, 2600), (e) => { el('h_note').textContent = 'Could not reach the app: ' + e.message; });
   }
-  // a kept photo: n x n (48, 64 or 96) RGB, compressed (deflate) when p.z
+  // a kept photo: n x n (48 to 192) RGB, compressed (deflate) when p.z
   async function hostPixels(p) {
     const raw = Uint8Array.from(atob(p.px), (ch) => ch.charCodeAt(0));
     if (!p.z) return raw;

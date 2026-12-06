@@ -8,7 +8,8 @@
  * until the host deletes them or the day the host set, e.g. the end of Christmas. The host may approve each photo first,
  * and can delete any photo, on the settings page.
  *
- * The phone sends a square photo of PHOTO x PHOTO pixels (the camera picture itself never leaves the phone).
+ * The phone sends a square photo of n x n pixels (n: the matrix's own size, 48 to 192; the camera picture itself never
+ * leaves the phone), in parts when it is big (an event is at most 64 KB), squeezed with deflate when the phone can.
  * The photos are kept in documents of CHUNK photos ("wall-0", "wall-1"…) and "wall-meta"; the settings page writes
  * its commands in "wall-cmd" ({ n, what, id }).
  */
@@ -19,22 +20,27 @@ import { hexRgb, Text } from './lights.mjs';
 import { qrCode } from './qr.mjs';
 import { THEME } from './theme.mjs';
 
-export const PHOTO = 48;                 // the side of a kept photo, in pixels, by default (64 and 96 for big screens)
-export const SIZES = [48, 64, 96];
-const CAP = { 48: 1500, 64: 900, 96: 400 };   // what the app's 16 MB of documents can hold at each size
-export const CHUNK = 100;                // photos in one document (about 1 MB)
+export const PHOTO = 48;                 // the side of a kept photo, in pixels, when nothing else says (the older photos)
+export const SIZES = [48, 64, 96, 128, 160, 192];   // the sizes the host can pick (automatic: the matrix's own, up to 192)
+export const MIN_N = 16, MAX_N = 192;    // any kept photo is between these
+export const CHUNK = 25;                 // photos in one document (25 big photos stay well under the 4 MB of a document)
 export const MAX_PHOTOS = 1500;          // what the app's 16 MB of documents can hold
+export const PART = 45000;               // characters of base64 in one part of a photo (an event is at most 64 KB)
 export const minSize = { w: 8, h: 8 };
 const bytesOf = (n) => n * n * 3;
-// the room of the documents, in photo bytes (the same at every size: 1500 small photos or 400 big ones); a photo kept
-// smaller takes less of it, so a bigger matrix picked later does not delete the photos already on the wall
-const ROOM = Math.max(...SIZES.map((n) => CAP[n] * bytesOf(n)));
+// the room of the documents, in photo bytes (the same at every size: 1500 small photos or 400 of 96 x 96, 100 of 192 x
+// 192); a photo kept smaller takes less of it, so a bigger matrix picked later does not delete the photos on the wall
+const ROOM = 400 * bytesOf(96);
+const capOf = (n) => Math.max(1, Math.min(MAX_PHOTOS, Math.floor(ROOM / bytesOf(n))));
 const DIRS = ['left', 'right', 'up', 'down'];
 const LOOKS = ['natural', 'vivid', 'bw', 'warm'];
 const CORNERS = ['br', 'bl', 'tr', 'tl'];
 export const FRAMES = ['none', 'plain', 'candy', 'lights', 'gold', 'holly', 'snow'];
 export const CENTRES = ['none', 'emblem', 'rosette', 'star', 'snowflake', 'tree', 'fireworks', 'heart', 'hearts', 'dove', 'egg', 'pumpkin', 'turkey', 'mask', 'cake', 'balloons'];
-export const LAYOUTS = ['slide', 'rows', 'spotlight', 'frame'];
+export const LAYOUTS = ['auto', 'slide', 'rows', 'spotlight', 'frame'];
+/** 'auto': on a matrix half as wide again as it is high (or the other way) a big photo and the others beside it, so a
+ * photo is seen at the matrix's full height (a grid there makes each photo small); else the grid sliding */
+export const autoLayout = (w, h) => (Math.max(w, h) >= 1.5 * Math.min(w, h) ? 'spotlight' : 'slide');
 const EMBLEM = THEME.emblem ?? 'tree';      // the season's own picture: a Christmas tree here
 
 const mix = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
@@ -250,7 +256,7 @@ function frameColour(style, i, n, t, plain) {
 }
 
 const DEFAULTS = { target: '', fps: 20, brightness: 100, approve: false, tile: 0, gap: 1, dir: 'left', speed: 6, bg: '000000',
-    photoSize: 0, look: 'natural', layout: THEME.layout ?? 'slide', spotSecs: 5, emptyShow: true, emptyText: THEME.emptyText ?? 'Take a photo for the wall!', emptyColor: THEME.emptyColor ?? 'ffd23f', wallFrame: THEME.wallFrame ?? 'lights', wallWidth: 0, centre: 'none', centreSize: 60, tileFrame: THEME.tileFrame ?? 'lights', frameWidth: 0, newBig: true, newSecs: 6, when: 'always', afterSecs: 120, keepUntil: '', maxPhotos: 1000, full: 'oldest',
+    photoSize: 0, look: 'natural', layout: THEME.layout ?? 'auto', spotSecs: 5, emptyShow: true, emptyText: THEME.emptyText ?? 'Take a photo for the wall!', emptyColor: THEME.emptyColor ?? 'ffd23f', wallFrame: THEME.wallFrame ?? 'lights', wallWidth: 0, centre: 'none', centreSize: 60, tileFrame: THEME.tileFrame ?? 'lights', frameWidth: 0, newBig: true, newSecs: 6, when: 'always', afterSecs: 120, keepUntil: '', maxPhotos: 1000, full: 'oldest',
     waitSecs: 60, perPhone: 5, qr: false, qrUrl: '', qrCorner: 'br', qrScale: 0, frame: THEME.frame ?? 'ffffff' };
 
 export function cleanSettings(raw) {
@@ -341,8 +347,10 @@ export class Game {
 
     // ---- automatic sizes (0 in the settings): from the matrix or screen in use ----
     /** the detail a new photo keeps: enough to be sharp when shown big on this screen */
-    photoSize() { if (this.s.photoSize) return this.s.photoSize; const m = Math.min(this.w, this.h); return m >= 120 ? 96 : m >= 72 ? 64 : 48; }
-    maxPhotos() { return Math.min(this.s.maxPhotos, CAP[this.photoSize()]); }
+    /** automatic: the size a new photo is shown big on this matrix or screen (its height, less the frame), so nothing is
+     * blown up into blocks; at least 48, at most 192 */
+    photoSize() { if (this.s.photoSize) return this.s.photoSize; return Math.max(48, Math.min(MAX_N, Math.min(this.w, this.h) - 4)); }
+    maxPhotos() { return Math.min(this.s.maxPhotos, capOf(this.photoSize())); }
     /** the room the kept photos take, in bytes */
     used() { let b = 0; for (const p of this.photos) b += bytesOf(p.n ?? PHOTO); return b; }
     /** room for one more photo of n x n: at most the settings' number, and what the documents hold */
@@ -382,7 +390,7 @@ export class Game {
                 const d = await this.docs.get(`wall-${c}`);
                 for (const p of (d && Array.isArray(d.photos) ? d.photos : [])) {
                     if (!p || !Number.isInteger(p.id) || typeof p.px !== 'string') continue;
-                    const n = SIZES.includes(p.n) ? p.n : PHOTO;
+                    const n = Number.isInteger(p.n) && p.n >= MIN_N && p.n <= MAX_N ? p.n : PHOTO;
                     let px = Buffer.from(p.px, 'base64');
                     if (p.z) { try { px = inflateRawSync(px); } catch { continue; } }
                     if (px.length !== bytesOf(n)) continue;
@@ -394,7 +402,7 @@ export class Game {
             this.nextId = Math.max(meta && Number.isInteger(meta.nextId) ? meta.nextId : 1, ...this.photos.map((p) => p.id + 1), 1);
             this.chunksSaved = chunks;
             this.loaded = true; this.storeError = '';
-            if (early.length) this.touch(0);
+            if (early.length || (list.length && meta.per !== CHUNK)) this.touch(0);   // (documents of the older size: written again)
             console.log(`photo wall: ${list.length} photos read`);
         } catch (e) {
             this.storeError = e.message;
@@ -419,7 +427,7 @@ export class Game {
                 else await this.docs.del(`wall-${c}`);
                 this.dirty.delete(c);
             }
-            await this.docs.put('wall-meta', { v: 1, chunks: n, nextId: this.nextId, count: this.photos.length, size: this.photoSize() });
+            await this.docs.put('wall-meta', { v: 1, chunks: n, per: CHUNK, nextId: this.nextId, count: this.photos.length, size: this.photoSize() });
             this.chunksSaved = n; this.metaDirty = false; this.storeError = '';
         } catch (e) {
             this.storeError = e.message;
@@ -475,9 +483,26 @@ export class Game {
         const left = Math.ceil((me.last + this.s.waitSecs * 1000 - now) / 1000);
         if (left > 0) return `You can send another photo in ${left} s.`;
         if (this.s.perPhone && me.n >= this.s.perPhone) return `That is ${this.s.perPhone} photos from this phone: thank you!`;
-        const n = this.photoSize();
-        if (typeof d.px !== 'string' || d.px.length > bytesOf(96) * 2) return 'That photo could not be read.';
-        const px = Buffer.from(d.px, 'base64');
+        // a big photo comes in parts ({ part, parts, id }): kept until all are here (30 s at most), then read as one
+        let b64 = d.px;
+        if (typeof b64 !== 'string' || b64.length > PART + 100) return 'That photo could not be read.';
+        const parts = d.parts ?? 1, part = d.part ?? 0;
+        if (!Number.isInteger(parts) || parts < 1 || parts > 12 || !Number.isInteger(part) || part < 0 || part >= parts) return 'That photo could not be read.';
+        if (parts > 1) {
+            this.parts ??= new Map();
+            for (const [c, x] of this.parts) if (now - x.at > 30000) this.parts.delete(c);
+            let x = this.parts.get(client);
+            if (!x || x.id !== d.id || x.parts !== parts) { x = { id: d.id, parts, got: new Array(parts).fill(null), at: now }; this.parts.set(client, x); }
+            x.got[part] = b64;
+            if (this.parts.size > 200) this.parts.delete(this.parts.keys().next().value);
+            if (x.got.some((v) => v === null)) return '';      // more parts to come: nothing to say yet
+            this.parts.delete(client);
+            b64 = x.got.join('');
+        }
+        const n = d.n ?? this.photoSize();   // (a page from before version 6 sends the size the status asked for)
+        if (!Number.isInteger(n) || n < MIN_N || n > MAX_N) return 'That photo could not be read. Reload the page and try again.';
+        let px = Buffer.from(b64, 'base64');
+        if (d.z) { try { px = inflateRawSync(px, { maxOutputLength: bytesOf(MAX_N) + 1 }); } catch { return 'That photo could not be read.'; } }
         if (px.length !== bytesOf(n)) return 'That photo could not be read. Reload the page and try again.';
         if (!this.loaded) return 'The wall is not ready yet: try again in a moment.';
         if (!this.roomFor(n)) {
@@ -523,7 +548,7 @@ export class Game {
     }
 
     status() {
-        return { size: [this.photoSize(), this.photoSize()], count: this.shown().length, waiting: this.photos.length - this.shown().length, approve: this.s.approve,
+        return { size: [this.photoSize(), this.photoSize()], part: PART, count: this.shown().length, waiting: this.photos.length - this.shown().length, approve: this.s.approve,
             look: this.s.look, waitSecs: this.s.waitSecs, closed: this.closed(Date.now()), full: this.s.full === 'refuse' && !this.roomFor(this.photoSize()),
             stored: this.photos.length, max: this.maxPhotos(), storeError: this.storeError || undefined };
     }
@@ -604,7 +629,7 @@ export class Game {
     }
 
     render(out, w, h, now) {
-        const s = this.s, bg = hexRgb(s.bg);
+        const s = this.s, bg = hexRgb(s.bg), lay = s.layout === 'auto' ? autoLayout(w, h) : s.layout;
         for (let i = 0; i < w * h; i++) { out[i * 3] = bg[0]; out[i * 3 + 1] = bg[1]; out[i * 3 + 2] = bg[2]; }
         const list = this.shown(), N = list.length;
         // a photo of t x t at (x0, y0), only inside the clip box (the whole matrix unless given)
@@ -663,10 +688,10 @@ export class Game {
             clip = [0, 0, w, h];
         };
         const ix = bwall, iy = bwall, iw = w - 2 * bwall, ih = h - 2 * bwall;
-        if (N && (s.layout === 'slide' || s.layout === 'rows')) {
-            grid(ix, iy, iw, ih, s.dir, s.layout === 'rows', 'main', 0);
+        if (N && (lay === 'slide' || lay === 'rows')) {
+            grid(ix, iy, iw, ih, s.dir, lay === 'rows', 'main', 0);
             if (s.centre !== 'none') this.drawCentre(out, w, h, s.centre, Math.max(3, Math.floor(Math.min(w, h) * s.centreSize / 200)), (w - 1) / 2, (h - 1) / 2, tsec);
-        } else if (N && s.layout === 'spotlight') {
+        } else if (N && lay === 'spotlight') {
             // a big photo that changes every few seconds (in its frame), the others sliding beside it
             const wide = iw >= ih, side = Math.max(4, Math.min(wide ? ih : iw, Math.floor((wide ? iw : ih) * 0.62))) - 2;
             const ph = list[Math.floor(now / 1000 / s.spotSecs) % N], bwf = Math.max(1, Math.min(6, Math.round(side / 28)));
@@ -675,7 +700,7 @@ export class Game {
             blit(this.tileOf(ph, t), t, px0, py0); frameAt(px0 - bwf, py0 - bwf, t + 2 * bwf, bwf, ph.id, s.tileFrame === 'none' ? 'plain' : s.tileFrame);
             if (wide) { const gx = ix + side + 3; if (iw - side - 3 >= 4) grid(gx, iy, iw - side - 3, ih, 'up', false, 'spot', s.tile || 0); }
             else { const gy = iy + side + 3; if (ih - side - 3 >= 4) grid(ix, gy, iw, ih - side - 3, 'left', false, 'spot', s.tile || 0); }
-        } else if (N && s.layout === 'frame') {
+        } else if (N && lay === 'frame') {
             // the photos go round the edge like a picture frame; the season's picture big in the middle
             // a size typed in is made smaller when it does not fit: the photos need room round the picture in the middle
             const t = Math.max(4, Math.min(s.tile || Math.floor(Math.min(iw, ih) / 4.2), Math.floor(Math.min(iw, ih) / 3), 96)), step = t + s.gap, fw = fwOf(t);

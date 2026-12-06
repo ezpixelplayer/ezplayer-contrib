@@ -92,7 +92,8 @@ export async function geomsFor(base, models, across = false) {
         for (let i = 0; i < t.nodeCount; i++) { cx.push(world[i * 3] ?? 0); cy.push(world[i * 3 + 1] ?? 0); }
         if (t.width && t.height && !t.subModel) {
             let w = t.width, h = t.height;
-            const gmax = typeof gridMax === 'function' ? gridMax(t.target ?? t.model, MAX_GRID) : MAX_GRID;   // (a page that includes this file has no screen.mjs) if (w * h > gmax) { const k = Math.sqrt(gmax / (w * h)); w = Math.max(1, Math.floor(w * k)); h = Math.max(1, Math.floor(h * k)); }
+            const gmax = typeof gridMax === 'function' ? gridMax(t.target ?? t.model, MAX_GRID) : MAX_GRID;   // (a page that includes this file has no screen.mjs)
+            if (w * h > gmax) { const k = Math.sqrt(gmax / (w * h)); w = Math.max(1, Math.floor(w * k)); h = Math.max(1, Math.floor(h * k)); }
             raw.push({ m, grid: true, w, h, cx, cy });
             continue;
         }

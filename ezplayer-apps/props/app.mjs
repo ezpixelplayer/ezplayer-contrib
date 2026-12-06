@@ -60,7 +60,7 @@ export class App {
         this.props = props; this.geoms = geoms; this.problems = problems;
         if (!same) { this.cur = props.map(() => null); this.queues = props.map(() => []); }
         // the running effects are made again on the new pixels (a model that was missing may be back)
-        else this.cur = this.cur.map((c, i) => (c ? { ...c, eng: new PropFx(geoms[i], c.fx, c.cols, SPEEDS[c.speed]) } : null));
+        else this.cur = this.cur.map((c, i) => (c ? { ...c, eng: c.photo ? new PropFx(geoms[i], 'solid', c.cols, 0) : new PropFx(geoms[i], c.fx, c.cols, SPEEDS[c.speed]) } : null));   // (a photo stays still)
         this.ready = geoms.some((g) => g.length);
         this.notReady = !props.length ? 'Not set up yet: add a prop in the app settings.' : 'None of the props\' models is in the show: check the app settings.';
     }
