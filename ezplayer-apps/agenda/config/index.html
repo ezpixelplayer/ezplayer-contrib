@@ -207,7 +207,9 @@ const mdLabel = (md) => +md.slice(3) + ' ' + MONTHS[+md.slice(0, 2) - 1];
 
 // The plan document, cleaned: { v: 1, dates: { <instance>: { from: 'MM-DD', to: 'MM-DD' } } }.
 function cleanPlan(raw) {
-    const dates = {};
+    // no prototype: an app named "constructor" or "toString" must not find what every object inherits (it hid that app
+    // from today's list), and one named "__proto__" is kept as a name like any other
+    const dates = Object.create(null);
     const src = raw && typeof raw === 'object' && raw.dates && typeof raw.dates === 'object' ? raw.dates : {};
     for (const [name, r] of Object.entries(src)) {
         const from = cleanMd(r?.from), to = cleanMd(r?.to);

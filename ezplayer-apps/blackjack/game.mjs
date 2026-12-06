@@ -230,11 +230,11 @@ export class Game {
 
     act(p, i, a, now) {
         const h = p.hands[i], can = this.can(p, i);
-        if (!can[a]) return { hit: 'You cannot hit this hand.', double: 'You cannot double now.', split: 'You cannot split this hand.',
+        if (!Object.hasOwn(can, a) || !can[a]) return { hit: 'You cannot hit this hand.', double: 'You cannot double now.', split: 'You cannot split this hand.',
             surrender: 'You cannot surrender now.' }[a] ?? 'Pick hit or stand.';
         if (a === 'hit') h.cards.push(this.draw());
         else if (a === 'stand') h.st = 'stand';
-        else if (a === 'double') { p.chips -= h.bet; h.bet *= 2; h.doubled = true; h.cards.push(this.draw()); if (!this.spanish) h.st = 'stand'; }
+        else if (a === 'double') { p.chips -= h.bet; h.bet *= 2; h.doubled = true; h.cards.push(this.draw()); h.st = handTotal(h.cards).total > 21 ? 'bust' : 'stand'; }   // one card only (Spanish 21 too)
         else if (a === 'surrender') h.st = 'sur';
         else if (a === 'split') {
             p.chips -= h.bet;

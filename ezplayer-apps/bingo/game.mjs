@@ -144,8 +144,18 @@ export class Game {
         if (d.type === 'claim') {
             if (this.s.claim !== 'press') return '';
             if (!this.players.has(client)) return 'You are not in this game.';
-            if (this.phase !== 'playing' && this.phase !== 'paused') return '';
+            // a claim for the same number as the one being celebrated: a shared prize (they pressed a moment later)
+            const late = this.phase === 'won' && this.party && this.party.stage === this.stage && this.party.n === this.drawn.length;
+            if (this.phase !== 'playing' && this.phase !== 'paused' && !late) return '';
+            if (late && this.party.ids.includes(client)) return '';
             const sc = cardScore(this.cardOf(client), new Set(this.drawn), this.fmt);
+            if (late) {
+                if (!(this.stage === 'line' ? sc.lines >= 1 : sc.full)) return '';
+                const nm = this.players.get(client);
+                this.party.ids.push(client); this.party.names.push(nm); this.winners.push({ name: nm, stage: this.stage, id: client });
+                console.log(`bingo: ${this.stage === 'line' ? 'LINE' : 'BINGO'} shared with ${nm}`);
+                return '';
+            }
             if (this.stage === 'line' ? sc.lines >= 1 : sc.full) { this.win([client], now); return ''; }
             return this.stage === 'line' ? (this.fmt.kind === 'b75' ? 'Not yet: a LINE is a whole row, column or diagonal.' : 'Not yet: a LINE is a whole row of your card.') : 'Not yet: BINGO is the whole card.';
         }
@@ -185,9 +195,9 @@ export class Game {
 
     win(ids, at) {
         const names = ids.map((id) => this.players.get(id) ?? 'Someone');
-        for (const nm of names) this.winners.push({ name: nm, stage: this.stage });
+        ids.forEach((id, k) => this.winners.push({ name: names[k], stage: this.stage, id }));   // the phone finds itself by its id
         const stage = this.stage;
-        this.party = { stage, names, at };
+        this.party = { stage, names, at, ids: [...ids], n: this.drawn.length };
         this.phase = 'won'; this.wonAt = at;
         console.log(`bingo: ${stage === 'line' ? 'LINE' : 'BINGO'} for ${names.join(', ')} after ${this.drawn.length} numbers`);
         try { this.ending?.fire(this.s, stage === 'line' ? 'record' : 'win', { winner: names.join(' and '), colour: '', score: this.drawn.length }); } catch (e) { console.log('ending:', e.message); }

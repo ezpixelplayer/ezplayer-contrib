@@ -26,6 +26,9 @@ export const CHUNK = 100;                // photos in one document (about 1 MB)
 export const MAX_PHOTOS = 1500;          // what the app's 16 MB of documents can hold
 export const minSize = { w: 8, h: 8 };
 const bytesOf = (n) => n * n * 3;
+// the room of the documents, in photo bytes (the same at every size: 1500 small photos or 400 big ones); a photo kept
+// smaller takes less of it, so a bigger matrix picked later does not delete the photos already on the wall
+const ROOM = Math.max(...SIZES.map((n) => CAP[n] * bytesOf(n)));
 const DIRS = ['left', 'right', 'up', 'down'];
 const LOOKS = ['natural', 'vivid', 'bw', 'warm'];
 const CORNERS = ['br', 'bl', 'tr', 'tl'];
@@ -340,6 +343,17 @@ export class Game {
     /** the detail a new photo keeps: enough to be sharp when shown big on this screen */
     photoSize() { if (this.s.photoSize) return this.s.photoSize; const m = Math.min(this.w, this.h); return m >= 120 ? 96 : m >= 72 ? 64 : 48; }
     maxPhotos() { return Math.min(this.s.maxPhotos, CAP[this.photoSize()]); }
+    /** the room the kept photos take, in bytes */
+    used() { let b = 0; for (const p of this.photos) b += bytesOf(p.n ?? PHOTO); return b; }
+    /** room for one more photo of n x n: at most the settings' number, and what the documents hold */
+    roomFor(n) { return this.photos.length < this.s.maxPhotos && this.used() + bytesOf(n) <= ROOM; }
+    /** the oldest photos go while there are too many (extra: the bytes of a photo about to be added) */
+    trim(extra = 0) {
+        let b = this.used(), cut = 0;
+        const more = extra ? 1 : 0;
+        while (cut < this.photos.length && (this.photos.length - cut + more > this.s.maxPhotos || b + extra > ROOM)) { b -= bytesOf(this.photos[cut].n ?? PHOTO); cut++; }
+        if (cut) { this.photos.splice(0, cut); this.touch(0); }
+    }
     /** the frame round the whole wall: about 1 pixel for every 48 of the screen */
     wallWidth(w, h) { return this.s.wallFrame === 'none' ? 0 : Math.min(this.s.wallWidth || Math.max(1, Math.round(Math.min(w, h) / 48)), Math.floor(Math.min(w, h) / 6)); }
     /** the photos' lanes across the wall: automatic fills it exactly with photos of about 36 pixels (fewer and bigger on a
@@ -466,10 +480,9 @@ export class Game {
         const px = Buffer.from(d.px, 'base64');
         if (px.length !== bytesOf(n)) return 'That photo could not be read. Reload the page and try again.';
         if (!this.loaded) return 'The wall is not ready yet: try again in a moment.';
-        if (this.photos.length >= this.maxPhotos()) {
+        if (!this.roomFor(n)) {
             if (this.s.full === 'refuse') return 'The wall is full: thank you!';
-            while (this.photos.length >= this.maxPhotos()) this.photos.shift();
-            this.touch(0);
+            this.trim(bytesOf(n));
         }
         const p = { id: this.nextId++, at: now, ok: !this.s.approve, n, px: new Uint8Array(px) };
         this.photos.push(p);
@@ -489,7 +502,7 @@ export class Game {
             this.photos = []; this.touch(0); this.big = [];
             console.log(`photo wall: ${this.s.keepUntil} has passed, the photos were deleted`);
         }
-        if (this.photos.length > this.maxPhotos()) { this.photos.splice(0, this.photos.length - this.maxPhotos()); this.touch(0); }
+        this.trim();
         if (!this.s.newBig) this.big = [];
         if (this.big.length) {
             const b = this.big[0];
@@ -511,7 +524,7 @@ export class Game {
 
     status() {
         return { size: [this.photoSize(), this.photoSize()], count: this.shown().length, waiting: this.photos.length - this.shown().length, approve: this.s.approve,
-            look: this.s.look, waitSecs: this.s.waitSecs, closed: this.closed(Date.now()), full: this.s.full === 'refuse' && this.photos.length >= this.maxPhotos(),
+            look: this.s.look, waitSecs: this.s.waitSecs, closed: this.closed(Date.now()), full: this.s.full === 'refuse' && !this.roomFor(this.photoSize()),
             stored: this.photos.length, max: this.maxPhotos(), storeError: this.storeError || undefined };
     }
 

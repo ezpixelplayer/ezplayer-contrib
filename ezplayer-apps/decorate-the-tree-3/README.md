@@ -160,3 +160,4 @@ The statistics count decorations hung, star and tree colours.
   pixel positions, round trees and the front, colours for LEDs, waits kept by the app, star and tree colours, party, 🧹,
   statistics, theme packs); each visitor changes only their own decorations; no client ids in the status.
 - **Version 4:** 📽️ a projector or a screen: the new setting "How the matrix is seen" (Auto, LED lights, a projector or a screen). When EZPlayer's Virtual Matrix (EZPlayer 0.7 and later: Settings, Virtual Matrix) shows the matrix as a picture, on a projector or a TV over HDMI, a window for LED panel software or a browser, Auto sees it by itself; the app then draws with more pixels and with smooth letters instead of the square blocks that suit LEDs.
+- **Version 5:** 🔍 from a test of everything: the settings page no longer shows or saves an odd saved matrix as "[object Object]", and long model names or long words no longer make the pages wider than a phone.

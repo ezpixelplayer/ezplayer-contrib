@@ -122,7 +122,15 @@
     }
   })();
   function endFill(s) {
-    for (const f of END_FIELDS) { if (f.section || !(f.id in s)) continue; const e = document.getElementById('end_' + f.id); if (f.type === 'check') e.checked = !!s[f.id]; else e.value = s[f.id]; }
+    for (const f of END_FIELDS) {
+      if (f.section || !(f.id in s)) continue;
+      const e = document.getElementById('end_' + f.id), v = s[f.id];
+      // a saved value of the wrong type (an unknown option, an object in a text box) keeps the default
+      if (f.type === 'check') { if (typeof v === 'boolean') e.checked = v; }
+      else if (f.type === 'select') { if (f.options.some(([o]) => o === v)) e.value = v; }
+      else if (f.type === 'number') { if (typeof v === 'number' && Number.isFinite(v)) e.value = v; }
+      else if (typeof v === 'string') e.value = v;
+    }
   }
   function endGather() {
     const out = {};
@@ -236,21 +244,22 @@
 
   function fill(s) {
     if (['auto', 'lights', 'screen'].includes(s.display)) el('display').value = s.display;
-    if (s.fps) el('fps').value = s.fps;
-    if (s.brightness) el('brightness').value = s.brightness;
-    if (s.style) el('style').value = s.style;
-    if (s.bg) el('bg').value = s.bg;
-    if (s.wait) el('wait').value = s.wait;
-    if (s.maxPlayers) el('maxPlayers').value = s.maxPlayers;
+    const isNum = (v) => typeof v === 'number' && Number.isFinite(v), sel = (id, v) => { if ([...el(id).options].some((o) => o.value === v)) el(id).value = v; };   // an unknown saved value keeps the default
+    if (isNum(s.fps)) el('fps').value = s.fps;
+    if (isNum(s.brightness)) el('brightness').value = s.brightness;
+    sel('style', s.style);
+    sel('bg', s.bg);
+    if (isNum(s.wait)) el('wait').value = s.wait;
+    if (isNum(s.maxPlayers)) el('maxPlayers').value = s.maxPlayers;
     if (typeof s.early === 'boolean') el('early').checked = s.early;
     // modes and colors are retired (visitors choose on the phone): their hidden fields keep the defaults
-    if (s.levels) for (const k of ['kid', 'adult', 'sport']) if (typeof s.levels[k] === 'number') el('lvl-' + k).value = Math.round(s.levels[k] * 100);
+    if (s.levels && typeof s.levels === 'object') for (const k of ['kid', 'adult', 'sport']) if (typeof s.levels[k] === 'number') el('lvl-' + k).value = Math.round(s.levels[k] * 100);
     if (typeof s.catchup === 'boolean') el('catchup').checked = s.catchup;
-    if (s.difficulty) el('difficulty').value = s.difficulty;
+    sel('difficulty', s.difficulty);
     if (typeof s.climbTime === 'number') el('climbTime').value = s.climbTime;
     if (typeof s.slide === 'number') el('slide').value = Math.round(s.slide * 1000) / 10;
     if (typeof s.slideDelay === 'number') el('slideDelay').value = s.slideDelay;
-    if (s.maxTime) el('maxTime').value = s.maxTime;
+    if (isNum(s.maxTime)) el('maxTime').value = s.maxTime;
     drawColors(DEFAULT_COLORS);
   }
 
@@ -294,10 +303,11 @@
     app.onStatus((s) => { el('status').textContent = JSON.stringify(s, null, 2); });
     let settings = null;
     try { settings = await app.get('private', 'settings'); } catch (e) { /* not readable here; the form keeps its defaults */ }
-    fill(settings || {}); endFill(settings || {});
+    if (!settings || typeof settings !== 'object' || Array.isArray(settings)) settings = {};   // not a settings document: the defaults
+    fill(settings); endFill(settings);
     applyPreset();
     try {
-      await loadTargets(settings?.track, settings?.star);
+      await loadTargets(typeof settings.track === 'string' ? settings.track : '', typeof settings.star === 'string' ? settings.star : '');
     } catch (e) {
       el('note').textContent = `Could not list models: ${e.message}`;
     }

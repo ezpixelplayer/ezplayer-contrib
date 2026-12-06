@@ -60,7 +60,8 @@
     const cols = s.cols || ['ff3b3b', '2bb7ff', 'ffd23f', '39d353'];
     const sideCol = (seat) => '#' + cols[(kind === 'hearts' ? seat : s.n === 4 ? seat % 2 : seat) % cols.length];
     // setup: open a table (briscola: 2 or 4 players), the seats, take one, start
-    const opts = (s.players || [4]).map((p) => [p, p === 2 ? '👤👤 2 players' : kind === 'hearts' ? '4 players' : '👥👥 4 (pairs)']);
+    const counts = Array.isArray(s.players) && s.players.length && s.players.every((p) => typeof p === 'number') ? s.players : [4];   // before the first status: the page's own { players: [] }
+    const opts = counts.map((p) => [p, p === 2 ? '👤👤 2 players' : kind === 'hearts' ? '4 players' : '👥👥 4 (pairs)']);
     if (!opts.some(([v]) => v === choice.players)) choice.players = opts[opts.length - 1][0];
     seg(el('playerSeg'), opts, choice.players, (v) => { choice.players = v; });
     el('playersBox').classList.toggle('hidden', opts.length < 2 || !['idle', 'finished', 'unconfigured'].includes(ph));
@@ -157,7 +158,7 @@
     }
     say(t);
   };
-  tickGame = () => status.phase === 'playing' && status.turnEndsAt && status.turn >= 0 && !(status.seats[status.turn] || {}).cpu ? secsLeft(status.turnEndsAt) + ' s left for this card'
+  tickGame = () => status.phase === 'playing' && status.turnEndsAt && status.turn >= 0 && !((status.seats || [])[status.turn] || {}).cpu ? secsLeft(status.turnEndsAt) + ' s left for this card'
     : status.phase === 'passing' && status.turnEndsAt ? secsLeft(status.turnEndsAt) + ' s left to pass'
     : status.phase === 'waiting' && status.waitEndsAt ? 'The table starts in ' + secsLeft(status.waitEndsAt) + ' s'
     : status.phase === 'scored' && status.nextAt ? 'Next hand in ' + secsLeft(status.nextAt) + ' s' : '';

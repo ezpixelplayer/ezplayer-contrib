@@ -5,6 +5,8 @@
   //@include cardsui.mjs
   const STREET = ['Before the flop', 'The flop', 'The turn', 'The river', 'The end of the hand'];
   let raiseTo = 0, raiseFor = '';
+  // a seat that is yours but played by the computer: you timed out twice (away); any valid move takes it back
+  const awayMe = (s, me) => me >= 0 && !!((s.seats || [])[me] || {}).cpu;
   draw = () => {
     const s = status, me = drawTable((i) => {
       const st = (s.stacks || [])[i] || 0, b = (s.bets || [])[i] || 0, marks = [];
@@ -35,7 +37,7 @@
     el('mine').textContent = '🪙 ' + stack + ' chips' + (bet ? ' · ' + bet + ' in this round' : '') + (mine && toCall ? ' · ' + Math.min(toCall, stack) + ' to call' : '');
     el('acts').classList.toggle('hidden', !mine);
     el('call').textContent = toCall ? (toCall >= stack ? 'Call: all in (' + stack + ')' : 'Call ' + toCall) : 'Check';
-    const canRaise = mine && maxTo > (s.curBet || 0);
+    const canRaise = mine && maxTo > (s.curBet || 0) && !(s.acted || [])[me];   // after an all-in short of a full raise, a seat that already acted may only call or fold
     el('raiseBox').classList.toggle('hidden', !canRaise);
     if (canRaise) {
       const lo = Math.min(maxTo, s.minTo || (s.curBet + s.bb)), key = s.game + ':' + s.n;
@@ -48,7 +50,7 @@
     }
     let t = s.message || '';
     if (s.phase === 'waiting') t = me >= 0 ? 'Waiting for friends: they open this page and tap Sit down. Or tap Start now.' : 'A table is open: sit down and play!';
-    else if (playing && me >= 0) t = (s.broke || [])[me] && !(s.dealt || [])[me] ? 'You are out of chips: watch the others!' : s.street === 4 ? (r && r.winners.includes(me) ? '🎉 You win the pot!' : 'The hand is over.') : s.runout ? 'Everyone is all in: watch the cards on the lights!' : mine ? (toCall ? 'Your turn: fold, call ' + Math.min(toCall, stack) + ' or raise.' : 'Your turn: check or raise.') : pend ? 'Sent…' : (s.seats[s.turn] || {}).cpu ? (s.seats[s.turn] || {}).name + ' (the computer) is thinking…' : 'Waiting for ' + ((s.seats[s.turn] || {}).name || 'the others') + '…';
+    else if (playing && me >= 0) t = (s.broke || [])[me] && !(s.dealt || [])[me] ? 'You are out of chips: watch the others!' : s.street === 4 ? (r && r.winners.includes(me) ? '🎉 You win the pot!' : 'The hand is over.') : s.runout ? 'Everyone is all in: watch the cards on the lights!' : awayMe(s, me) ? (s.turn === me ? 'You were away: make a move now to take your seat back.' : 'You were away: the computer plays for you. Make a move on your turn to take your seat back.') : mine ? (toCall ? 'Your turn: fold, call ' + Math.min(toCall, stack) + (canRaise ? ' or raise.' : '.') : 'Your turn: check' + (canRaise ? ' or raise.' : '.')) : pend ? 'Sent…' : (s.seats[s.turn] || {}).cpu ? (s.seats[s.turn] || {}).name + ' (the computer) is thinking…' : 'Waiting for ' + ((s.seats[s.turn] || {}).name || 'the others') + '…';
     else if (s.phase === 'finished' && me >= 0) t = (s.winners || []).includes(me) ? '🎉 You have the most chips! Watch the lights!' : '😅 ' + s.message;
     say(t);
   };

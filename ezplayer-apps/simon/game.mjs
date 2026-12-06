@@ -39,7 +39,7 @@ export class Game {
         this.phase = 'idle';
         this.players = [];
         this.seq = []; this.pos = 0; this.score = 0;
-        this.ok = false; this.miss = -1; this.expected = -1; this.reason = '';
+        this.ok = false; this.miss = -1; this.expected = -1; this.reason = ''; this.won = false;
         this.t0 = 0; this.until = 0; this.finishedAt = 0;
         this.press = -1; this.pressAt = 0;
     }

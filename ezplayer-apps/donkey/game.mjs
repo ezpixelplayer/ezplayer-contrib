@@ -149,7 +149,8 @@ export class Game extends Table {
         const n = this.seats.length;
         let nx = (seat + 1) % n; while (!this.hands[nx].length) nx = (nx + 1) % n;
         this.startTrick(nx, now);
-        this.turnEndsAt += 1200; if (this.cpuAt) this.cpuAt += 1200;
+        if (this.turnEndsAt) this.turnEndsAt += 1200;   // (none when that ended the game)
+        if (this.cpuAt) this.cpuAt += 1200;
     }
 
     play(seat, c, now) {

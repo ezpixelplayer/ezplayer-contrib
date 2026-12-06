@@ -53,10 +53,11 @@ export class Game {
     restore(st) {
         if (!st || !Array.isArray(st.notes)) return;
         this.bookNo = Number.isInteger(st.book) ? st.book : 1;
-        const early = this.book;   // notes signed before the saved book was read: kept, after the saved ones
-        this.book = st.notes.filter((n) => n && typeof n.n === 'string' && typeof n.t === 'string').slice(0, 1000)
-            .map((n) => ({ n: n.n.slice(0, 16), t: n.t.slice(0, 40), c: Number.isInteger(n.c) && n.c >= 1 && n.c < PAL.length ? n.c : 1, at: +n.at || 0 }))
-            .concat(early).slice(-1000);
+        // notes signed before the saved book was read are newer: the book is newest first, so they go before the saved ones
+        // (and the newest are the ones kept when the book is too long)
+        const early = this.book;
+        this.book = early.concat(st.notes.filter((n) => n && typeof n.n === 'string' && typeof n.t === 'string').slice(0, 1000)
+            .map((n) => ({ n: n.n.slice(0, 16), t: n.t.slice(0, 40), c: Number.isInteger(n.c) && n.c >= 1 && n.c < PAL.length ? n.c : 1, at: +n.at || 0 }))).slice(0, 1000);
     }
     /** the notes that may be shown: a new book number starts an empty book, and the word filter is applied again */
     notes() {

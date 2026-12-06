@@ -108,7 +108,7 @@ export class Game {
     }
 
     handle(client, d, now) {
-        const i = this.table.seatOf(client);
+        const i = ((k) => (k >= 0 && this.table.seats[k].cpu ? -1 : k))(this.table.seatOf(client));   // never the computer's seat (a client called "cpu1")
         if (d.type === 'new') {
             if (this.phase === 'lobby' || this.phase === 'playing') return 'A game is already on. Join it, or wait for it to end.';
             this.reset();
@@ -150,7 +150,14 @@ export class Game {
             return '';
         }
         if (d.type === 'quit') {
-            if (this.phase === 'lobby') { this.table.seats.splice(i, 1); if (!this.table.humans.length) this.reset(); else this.n++; return ''; }
+            if (this.phase === 'lobby') {
+                this.table.seats.splice(i, 1);
+                if (!this.table.humans.length) { this.reset(); return ''; }
+                // the first seat starts the game and adds the computer: a person, never the computer
+                while (this.table.seats[0].cpu) this.table.seats.push(this.table.seats.shift());
+                this.n++;
+                return '';
+            }
             if (this.phase === 'playing') {
                 this.table.leave(client);
                 this.n++;

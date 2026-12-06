@@ -8,7 +8,7 @@
  * A phone opens a game ("new": against the computer at once, or waiting a little for friends), others "join" while it
  * waits, and the one who opened it can "start" sooner; when the wait is over the computer sits in the empty seats. On a
  * turn the phone sends "move"; a phone that runs out of time has its turn played for it (the computer's choice), and
- * after two turns in a row like that the computer takes the seat over. A player who leaves ("quit") is replaced by the
+ * after two turns in a row like that the computer takes the seat over (until that phone makes a move again: its hand stays on it). A player who leaves ("quit") is replaced by the
  * computer too, so the others play on. When no person is left at the table the game stops.
  *
  * The game (a subclass) gives: deal(now) to start; act(seat, d, now) for a move ('' or why not); cpuAct(seat, now) for the
@@ -45,7 +45,10 @@ export class Table {
     resetGame() {}
 
     get range() { return this.constructor.seatRange; }
-    seatOf(client) { return this.seats.findIndex((p) => p.id === client); }
+    /** a phone's seat: its own, also while the computer plays it for them (away), never a computer's own seat */
+    seatOf(client) { return this.seats.findIndex((p) => p.id === client && (!p.cpu || this.away(p))); }
+    /** a person out of time twice: the computer plays for them until they make a move again from their phone */
+    away(p) { return p.cpu && p.wasHuman && p.id && !String(p.id).startsWith('cpu'); }
     humans() { return this.seats.filter((p) => !p.cpu); }
     say(text, now) { this.news = text; this.newsAt = now; }
 
@@ -106,7 +109,7 @@ export class Table {
             if (Number.isInteger(d.n) && d.n !== this.n) return 'Too late: the table has changed.';
             if (this.holdUntil > now) return 'Wait a moment…';
             const why = this.act(me, d, now);
-            if (!why) { this.seats[me].misses = 0; this.n += 1; }
+            if (!why) { const p = this.seats[me]; p.misses = 0; p.cpu = false; this.n += 1; }   // a person who was away plays again
             return why;
         }
         return '';
@@ -137,7 +140,7 @@ export class Table {
         this.turn = seat;
         const p = this.seats[seat];
         this.turnEndsAt = now + extra + this.s.turnSecs * 1000;
-        this.cpuAt = p && p.cpu ? now + extra + 900 + Math.random() * 700 : 0;
+        this.cpuAt = p && p.cpu ? now + extra + (this.away(p) ? 2500 : 900 + Math.random() * 700) : 0;   // a person away has a moment to come back
     }
 
     /** the end: winners are seat numbers (none: nobody wins) */
@@ -161,6 +164,8 @@ export class Table {
                 const seat = this.turn;
                 this.say(`${p.name} ran out of time${this.timeoutAct ? "" : ": the computer played for them"}.`, now);
                 if (p.misses >= 2) { p.cpu = true; this.say(`${p.name} is away: the computer plays for them.`, now); }
+                // nobody plays any more: the game stops (the computers do not play it out on the lights for nobody)
+                if (!this.humans().length) { this.stopped = true; this.finish([], 'Nobody is playing any more.', now); return; }
                 if (this.timeoutAct) this.timeoutAct(seat, now); else this.cpuAct(seat, now);
                 this.n += 1;
             }
@@ -200,7 +205,7 @@ export class Table {
     status() {
         const hands = {};
         if (this.phase === 'playing' || this.phase === 'finished')
-            this.seats.forEach((p, i) => { if (!p.cpu && p.key) hands[i] = scramble(this.hand(i), p.key, this.id + ':' + i + ':' + this.n); });
+            this.seats.forEach((p, i) => { if ((!p.cpu || this.away(p)) && p.key) hands[i] = scramble(this.hand(i), p.key, this.id + ':' + i + ':' + this.n); });
         return {
             game: this.id, n: this.n, want: this.want, range: this.range, starter: this.starter, maxSeats: this.s.maxSeats, defSeats: this.s.seats,
             seats: this.seats.map((p) => ({ id: p.id, name: p.name, cpu: p.cpu })),

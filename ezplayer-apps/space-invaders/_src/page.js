@@ -36,7 +36,7 @@
     el('ship').style.left = ((typeof s.x === 'number' ? s.x : 0.5) * 100) + '%';
     let t = s.message || '';
     if (m && busy) t = s.ctl === 'body' ? ctlHint(s) + ' Your ship follows you and fires by itself.' : ctl === 'tilt' ? 'Tilt your phone left and right to move' + (s.fire === 'button' ? ', tap FIRE to shoot.' : ': your ship fires by itself.') : s.fire === 'button' ? 'Slide to move, tap FIRE to shoot.' : 'Slide to move: your ship fires by itself.';
-    if (!m && busy) t = (s.players[0] || {}).name + ' is playing: ' + (s.score || 0) + ' points.';
+    if (!m && busy) t = (((s.players || [])[0] || {}).name || 'Someone') + ' is playing: ' + (s.score || 0) + ' points.';
     say(t);
   };
   tickGame = () => status.phase === 'playing' && status.endsAt && secsLeft(status.endsAt) <= 30 ? secsLeft(status.endsAt) + ' s left' : '';
