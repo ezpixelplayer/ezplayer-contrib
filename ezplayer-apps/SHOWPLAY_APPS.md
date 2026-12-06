@@ -25,7 +25,7 @@ settings page on the home network.
 | 🎄 **decorate-the-tree-3** | 6 | Decorate the tree 3.0: EZPlayer's built-in Decorate the Tree game on the real tree: tap the tree and the decoration hangs at once; tap yours to change it, drag it to move it, ✕ to take it off (only your own); the built-in game's seven shapes, real pixel positions (360° and Tree 180 mega trees), colours for LEDs (colour test), waits kept by the app | 👆 tap / drag |
 | 😂 **jokes** | 7 | Visitors ask for a joke from their phone; a narrator and two characters (singing models, or faces drawn on a matrix) tell it, each line scrolling on a matrix and said out loud in each character's voice; built-in jokes, the show's own, or new ones from JokeAPI (safe mode) | 👆 tap |
 | 🎁 **fun** | 19 | Photo frame, wheel of fortune, animals, paint by numbers, the bell, snow on request (web address or DMX, with modes and lights), treasure hunt, guess the song | — |
-| ✨ **props** | 14 | Light up real models of the show (wings, arches, canes…) with an effect and colours | — |
+| ✨ **props** | 15 | Light up real models of the show (wings, arches, canes…) with an effect and colours | — |
 | 🎹 **play-the-lights** | 14 | Each model becomes a key on the phone: take turns playing the show like a keyboard | — |
 | 🎤 **sing** | 15 | Record a song; a singing model sings it on the show's speakers | — |
 | 🪢 **tug-of-war** | 14 | Two teams of phones tap as fast as they can; the rope moves to the side that pulls harder (alone: against the computer) | 👆 tap |
