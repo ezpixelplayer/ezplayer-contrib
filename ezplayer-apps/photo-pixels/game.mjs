@@ -8,23 +8,18 @@
  */
 
 import { num } from './player.mjs';
-import { Anim, hsv, bigGlyph } from './lights.mjs';
+import { Anim, bigGlyph } from './lights.mjs';
+import { FrameArt, frameWidth } from './frames.mjs';
 import { THEME } from './theme.mjs';
 
 /** the frames: Christmas ones, or the theme pack's */
 export const FRAMES = THEME.frames ?? [['snow', 'Snowflakes'], ['hearts', 'Hearts'], ['stars', 'Stars'], ['santa', 'Santa'], ['rainbow', 'Rainbow']];
-/** the colours of the theme packs' frames (the same as fun's photo frame) */
-const FRAME_PALS = {
-    confetti: [[255, 60, 60], [255, 200, 60], [60, 160, 255], [80, 220, 100], [255, 110, 200], [170, 90, 255]], gold: [[255, 200, 60], [255, 230, 140], [255, 255, 255], [200, 150, 30]],
-    silver: [[200, 205, 220], [255, 255, 255], [150, 160, 190]], leaves: [[255, 120, 20], [200, 70, 10], [255, 190, 40], [150, 60, 20]], petals: [[255, 150, 200], [255, 255, 255], [255, 90, 160]],
-    spooky: [[255, 120, 0], [140, 60, 255], [80, 220, 60], [255, 120, 0]], pastel: [[255, 170, 210], [170, 220, 255], [255, 240, 150], [180, 255, 190], [210, 180, 255]],
-    babyblue: [[140, 200, 255], [255, 255, 255], [90, 160, 255]], babypink: [[255, 160, 200], [255, 255, 255], [255, 110, 170]], night: [[40, 60, 160], [255, 255, 255], [255, 200, 60]],
-    usa: [[255, 40, 40], [255, 255, 255], [50, 90, 255]],
-};
 export const STYLES = [['natural', 'Natural colours'], ['pop', 'Pop art (few, bright colours)'], ['bw', 'Black and white'], ['warm', 'Old photo (warm)']];
 
 export const minSize = { w: 8, h: 8 };
-const MAX_SIDE = 40;          // the phone sends at most 40 squares a side
+// the phone sends the photo as many squares as the inside of the frame has, up to 192 a side and 14000 in all
+// (14000 squares are 56 KB of text: one event, under the player's 64 KB)
+const MAX_SIDE = 192, MAX_SQUARES = 14000;
 const DEFAULTS = { target: '', fps: 25, brightness: 100, frames: FRAMES.map(([k]) => k), noFrame: true, styles: STYLES.map(([k]) => k), showSecs: 12, countdown: true,
     waitSecs: 60, queueMax: 6 };
 
@@ -42,17 +37,13 @@ export function cleanSettings(raw) {
     return s;
 }
 
-/** how thick the frame is on a matrix */
-const frameWidth = (w, h) => Math.max(1, Math.floor(Math.min(w, h) / 9));
-
 /** a photo (rgb of pw x ph squares) in a frame, after 3, 2, 1 and a flash */
 export class PhotoShow extends Anim {
     constructor(w, h, photo, frame, style, countdown) {
         super(w, h);
         this.frameStyle = frame; this.lead = countdown ? 3.6 : 0;
-        this.bw = frame ? frameWidth(w, h) : 0;
-        this.ring = [];
-        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (Math.min(x, y, w - 1 - x, h - 1 - y) < this.bw) this.ring.push([x, y]);
+        this.art = frame ? new FrameArt(w, h, frame) : null;
+        this.bw = this.art ? this.art.bw : 0;
         // the photo, stretched to the inside of the frame, in the style picked
         const iw = w - 2 * this.bw, ih = h - 2 * this.bw, { pw, ph, rgb } = photo;
         this.pic = new Uint8Array(w * h * 3);
@@ -62,22 +53,7 @@ export class PhotoShow extends Anim {
             this.pic[o] = c[0]; this.pic[o + 1] = c[1]; this.pic[o + 2] = c[2];
         }
     }
-    framePx(t) {
-        const { w, h, bw } = this;
-        this.ring.forEach(([x, y], n) => {
-            const d = Math.min(x, y, w - 1 - x, h - 1 - y), tw = 0.55 + 0.45 * Math.sin(t * 3 + n * 1.7), st = this.frameStyle;
-            let c;
-            if (st === 'snow') c = (n * 7) % 5 ? [150 * tw, 200 * tw, 255] : [255, 255, 255];
-            else if (st === 'hearts') c = (x + y) % 3 ? [255, 40 + 60 * tw, 110 + 60 * tw] : [255, 255, 255];
-            else if (st === 'stars') c = (n * 13) % 7 ? [255, 190 * tw, 0] : [255 * tw, 255 * tw, 200 * tw];
-            else if (st === 'santa') {
-                c = d === bw - 1 && bw > 1 ? [255, 255, 255] : [230, 0, 0];
-                if ((x < bw * 2 || x >= w - bw * 2) && (y < bw * 2 || y >= h - bw * 2)) c = (x + y) % 2 ? [0, 170, 40] : [255, 0, 0];
-            } else if (FRAME_PALS[st]) { const pal = FRAME_PALS[st], q = pal[(n * 7 + Math.floor(t * 2)) % pal.length]; c = q.map((v) => v * tw); }
-            else c = hsv(((x + y) / (w + h) - t * 0.3) % 1 + 1);
-            this.px(x, y, c);
-        });
-    }
+    framePx(t) { this.art.draw(t, (x, y, c) => this.px(x, y, c)); }
     frame(t) {
         const { buf, lead } = this;
         buf.fill(0);
@@ -115,11 +91,11 @@ export class Game {
 
     size(w, h) { this.w = w; this.h = h; }
 
-    /** the squares the phone sends: the inside of the frame, at most 40 a side, keeping its shape */
+    /** the squares the phone sends: the inside of the frame, square for square (fewer on a very big matrix), keeping its shape */
     photoSize() {
         const b = frameWidth(this.w, this.h), iw = this.w - 2 * b, ih = this.h - 2 * b;
-        const k = Math.min(1, MAX_SIDE / Math.max(iw, ih));
-        return [Math.max(4, Math.round(iw * k)), Math.max(4, Math.round(ih * k))];
+        const k = Math.min(1, MAX_SIDE / Math.max(iw, ih), Math.sqrt(MAX_SQUARES / (iw * ih)));
+        return [Math.max(4, Math.floor(iw * k)), Math.max(4, Math.floor(ih * k))];
     }
 
     reset() { this.phase = 'idle'; this.queue = []; this.cur = null; this.players = []; }
@@ -172,7 +148,7 @@ export class Game {
 
     status() {
         const s = this.s;
-        return { size: this.photoSize(), frames: FRAMES.filter(([k]) => s.frames.includes(k)), noFrame: s.noFrame, styles: STYLES.filter(([k]) => s.styles.includes(k)),
+        return { size: this.photoSize(), matrix: [this.w, this.h], frames: FRAMES.filter(([k]) => s.frames.includes(k)), noFrame: s.noFrame, styles: STYLES.filter(([k]) => s.styles.includes(k)),
             waitSecs: s.waitSecs, players: [], now: this.cur ? { id: this.cur.client, until: this.cur.until } : null, queue: this.queue.map((q) => ({ id: q.client })) };
     }
 }
