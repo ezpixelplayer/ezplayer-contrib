@@ -26,7 +26,7 @@
     let t = s.message || '';
     if (m && s.phase === 'ready') t = 'Get ready! Watch the lights.';
     if (m && s.phase === 'playing') t = '🐍 Eat the red apples!';
-    if (!m && busy) t = (s.players[0] || {}).name + ' is playing: ' + (s.score || 0) + ' points.';
+    if (!m && busy) t = (((s.players || [])[0] || {}).name || 'Someone') + ' is playing: ' + (s.score || 0) + ' points.';
     say(t);
   };
   tickGame = () => status.phase === 'ready' && status.startsAt ? 'Starts in ' + secsLeft(status.startsAt) + ' s'

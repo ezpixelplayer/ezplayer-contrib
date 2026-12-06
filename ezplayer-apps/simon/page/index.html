@@ -23,6 +23,7 @@
   #msg { text-align: center; font-weight: 700; font-size: 18px; min-height: 26px; max-width: 420px; }
   #note { text-align: center; color: #ff9a9a; min-height: 20px; font-size: 15px; max-width: 420px; }
   #timer { text-align: center; color: var(--dim); font-size: 14px; min-height: 18px; }
+  .panel, #msg, #note, button { overflow-wrap: anywhere; }   /* a long word (a name, a note) wraps instead of widening the page */
   .players { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; }
   .players span { flex: 1; text-align: center; padding: 6px; border-radius: 10px; border: 2px solid transparent; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .players span.turn { border-color: var(--accent); }
@@ -107,7 +108,7 @@
     if (m && s.phase === 'showing') t = '👀 Watch the lights: ' + s.round + ' colour' + (s.round > 1 ? 's' : '') + '!';
     if (m && s.phase === 'input') t = '👆 Your turn: ' + (s.round - pos) + ' to go.';
     if (m && s.phase === 'finished') t = (s.won ? '🏆 ' : '😅 ') + s.message;
-    if (!m && busy) t = (s.players[0] || {}).name + ' is playing. ' + (s.message || '');
+    if (!m && busy) t = (((s.players || [])[0] || {}).name || 'Someone') + ' is playing. ' + (s.message || '');
     say(t);
   };
   tickGame = () => status.phase === 'input' && me() && status.until ? secsLeft(status.until) + ' s to press the next colour' : '';

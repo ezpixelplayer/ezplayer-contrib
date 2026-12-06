@@ -53,6 +53,7 @@ export class Table {
         if (this.kind === 'hearts') {
             if (!this.score.some((x) => x >= this.s.limit)) return -1;
             const low = Math.min(...this.score);
+            if (this.score.filter((x) => x === low).length > 1) return -1;   // a tie for the fewest points: one more hand
             return this.score.indexOf(low);
         }
         const i = this.score.findIndex((x) => x >= this.s.wins);
@@ -122,7 +123,7 @@ export class Table {
             return '';
         }
         if (d.type === 'leave') {
-            if (me < 0) return '';
+            if (me < 0 || this.phase === 'finished') return '';   // after the match: the winner and the party stay
             if (this.phase === 'waiting') {
                 this.seats[me] = null;
                 if (!this.humans().length) this.reset();
@@ -157,6 +158,11 @@ export class Table {
 
     afterLeave(now) {
         if (!this.humans().length) { this.finish(-1, 'Everybody left the table.', now); return; }
+        if (this.phase === 'passing') {   // the computer that took the seat passes at once (nobody waits for the clock)
+            for (let i = 0; i < this.n; i++) if (this.seats[i].cpu && !this.H.passed[i]) passCards(this.H, i, cpuPass(this.H, i, this.s.level, this.rand ?? defaultRand));
+            this.afterPass(now);
+            return;
+        }
         if (this.H && this.H.turn >= 0 && this.seats[this.H.turn].cpu) this.cpuAt = now + CPU_MS;
     }
 
@@ -231,7 +237,7 @@ export class Table {
         if (this.phase === 'passing') {
             if (now > this.turnEndsAt) {   // the slow ones: the computer passes for them
                 for (let i = 0; i < this.n; i++) if (!this.H.passed[i]) { this.away(i, now); passCards(this.H, i, cpuPass(this.H, i)); }
-                this.afterPass(now);
+                if (this.phase === 'passing') this.afterPass(now);   // not when everybody is gone (the table is finished)
             }
             return;
         }
@@ -251,6 +257,7 @@ export class Table {
                 if (now >= this.cpuAt) { play(H, t, cpuPlay(H, t, this.s.level, this.rand ?? defaultRand)); this.afterPlay(now); }
             } else if (now > this.turnEndsAt) {
                 this.away(t, now);
+                if (this.phase !== 'playing') return;   // everybody is gone: the table is finished
                 play(H, t, cpuPlay(H, t));
                 this.afterPlay(now);
             }

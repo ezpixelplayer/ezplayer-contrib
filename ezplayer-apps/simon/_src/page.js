@@ -31,7 +31,7 @@
     if (m && s.phase === 'showing') t = '👀 Watch the lights: ' + s.round + ' colour' + (s.round > 1 ? 's' : '') + '!';
     if (m && s.phase === 'input') t = '👆 Your turn: ' + (s.round - pos) + ' to go.';
     if (m && s.phase === 'finished') t = (s.won ? '🏆 ' : '😅 ') + s.message;
-    if (!m && busy) t = (s.players[0] || {}).name + ' is playing. ' + (s.message || '');
+    if (!m && busy) t = (((s.players || [])[0] || {}).name || 'Someone') + ' is playing. ' + (s.message || '');
     say(t);
   };
   tickGame = () => status.phase === 'input' && me() && status.until ? secsLeft(status.until) + ' s to press the next colour' : '';

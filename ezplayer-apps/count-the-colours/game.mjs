@@ -108,7 +108,11 @@ export class Game {
         }
         if (d.type === 'quit') {
             if (me === this.players[0] && this.phase !== 'over') this.finish('The game was stopped.', now);
-            else me.left = true;
+            else {
+                me.left = true;
+                // the last one still to answer left: everyone still in has answered, so the result comes now
+                if (this.phase === 'answer' && this.active().length && this.active().every((p) => p.answer !== null)) this.until = Math.min(this.until, now);
+            }
         }
         return '';
     }

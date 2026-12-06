@@ -182,7 +182,7 @@ export class Game {
 
     get top() { return this.pile[this.pile.length - 1] ?? ''; }
     seat(i) { return this.table.seats[i]; }
-    me(client) { return this.table.seatOf(client); }
+    me(client) { const i = this.table.seatOf(client); return i >= 0 && this.seat(i).cpu ? -1 : i; }   // never a computer's seat (a client called "cpu1")
     note(t) { this.log.push(t); if (this.log.length > 4) this.log.shift(); }
 
     handle(client, d, now) {
@@ -567,6 +567,8 @@ export class Game {
                 const i = this.table.turn, s = this.seat(i);
                 const away = this.table.missed(i);
                 this.note(away ? `${s.name} is away: the computer plays for them` : `${s.name} ran out of time`);
+                // nobody plays any more: the game stops (the computers do not play it out on the lights for nobody)
+                if (away && this.table.seats.every((x) => x.cpu || x.away)) { this.reason = 'Nobody is playing any more.'; this.end(-1, now); return; }
                 this.cpuMove(i, now);
             }
         } else if (this.phase === 'finished' && now - this.finishedAt > this.s.partySecs * 1000) this.reset();

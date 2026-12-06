@@ -135,6 +135,8 @@ export class Game extends Table {
                 if (what === 'allin' && maxTo > 0) { const x = this.post(seat, maxTo - this.bets[seat]); word = `calls ${x}: all in`; }
                 else return 'Raise to more than the bet, or call.';
             } else {
+                // a seat that already acted is only asked again because of an all-in short of a full raise: it may call or fold
+                if (this.acted[seat]) return 'That all-in was not a full raise: call or fold.';
                 const full = to - this.curBet >= this.minRaise;
                 if (!full && to < maxTo) return `The smallest raise is to ${this.curBet + this.minRaise}.`;
                 this.post(seat, to - this.bets[seat]);
@@ -238,7 +240,7 @@ export class Game extends Table {
         const r = this.result;
         return {
             board: this.board, stacks: this.stacks, bets: this.bets, put: this.put, folded: this.folded, allIn: this.allIn, dealt: this.dealt, broke: this.broke,
-            button: this.button, sbSeat: this.sbSeat, bbSeat: this.bbSeat, sb: this.sb, bb: this.bb, curBet: this.curBet, minTo: this.curBet + this.minRaise,
+            button: this.button, sbSeat: this.sbSeat, bbSeat: this.bbSeat, sb: this.sb, bb: this.bb, curBet: this.curBet, minTo: this.curBet + this.minRaise, acted: this.acted,
             pot: this.pot(), street: this.street, handNo: this.handNo, maxHands: this.s.maxHands, runout: this.runout,
             lastAct: this.lastAct ? { seat: this.lastAct.seat, word: this.lastAct.word } : null,
             result: r ? { winners: r.winners, pots: r.pots, shown: r.shown, names: r.names, best: r.best, top: r.top, uncontested: r.uncontested } : null,

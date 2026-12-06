@@ -3,6 +3,8 @@
   //@include cards.mjs
   //@include rules.mjs
   //@include cardsui.mjs
+  // a seat that is yours but played by the computer: you timed out twice (away); any valid move takes it back
+  const awayMe = (s, me) => me >= 0 && !!((s.seats || [])[me] || {}).cpu;
   let picked = -1;
   const pts = (n) => n + ' point' + (n === 1 ? '' : 's');
   draw = () => {
@@ -50,7 +52,7 @@
     }
     let t = s.message || '';
     if (s.phase === 'waiting') t = me >= 0 ? 'Waiting for friends: they open this page and tap Sit down. Or tap Start now.' : 'A table is open: sit down and play!';
-    else if (playing && me >= 0) t = s.sub === 'scores' ? 'The round is over: the points!' : mine ? (picked >= 0 ? 'Now pick what to do with the ' + cardName(picked) + '.' : 'Your turn! Tap a card of your hand.') : pend ? 'Sent…' : (s.seats[s.turn] || {}).cpu ? (s.seats[s.turn] || {}).name + ' (the computer) is thinking…' : 'Waiting for ' + ((s.seats[s.turn] || {}).name || 'the others') + '…';
+    else if (playing && me >= 0) t = s.sub === 'scores' ? 'The round is over: the points!' : awayMe(s, me) ? (s.turn === me ? 'You were away: play a card now to take your seat back.' : 'You were away: the computer plays for you. Play a card on your turn to take your seat back.') : mine ? (picked >= 0 ? 'Now pick what to do with the ' + cardName(picked) + '.' : 'Your turn! Tap a card of your hand.') : pend ? 'Sent…' : (s.seats[s.turn] || {}).cpu ? (s.seats[s.turn] || {}).name + ' (the computer) is thinking…' : 'Waiting for ' + ((s.seats[s.turn] || {}).name || 'the others') + '…';
     else if (s.phase === 'finished' && me >= 0) t = (s.winners || []).includes(me) ? '🎉 You win! Watch the lights!' : '😅 ' + s.message;
     say(t);
   };

@@ -23,6 +23,7 @@
   #msg { text-align: center; font-weight: 700; font-size: 18px; min-height: 26px; max-width: 420px; }
   #note { text-align: center; color: #ff9a9a; min-height: 20px; font-size: 15px; max-width: 420px; }
   #timer { text-align: center; color: var(--dim); font-size: 14px; min-height: 18px; }
+  .panel, #msg, #note, button { overflow-wrap: anywhere; }   /* a long word (a name, a note) wraps instead of widening the page */
   .players { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; }
   .players span { flex: 1; text-align: center; padding: 6px; border-radius: 10px; border: 2px solid transparent; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .players span.turn { border-color: var(--accent); }
@@ -377,6 +378,8 @@ onStatus = (o, s) => { settle(s); const i = mySeat(); if (s.phase === 'finished'
     if (s.phase === 'playing' && i >= 0 && s.turn === i && (o.turn !== i || o.n !== s.n) && o.phase === 'playing') { try { navigator.vibrate && navigator.vibrate(60); } catch (e) {} } };
 setInterval(() => { if (status.holdUntil && Math.abs(status.holdUntil - (Date.now() + skew)) < 400) render(); }, 200);
 
+  // a seat that is yours but played by the computer: you timed out twice (away); any valid move takes it back
+  const awayMe = (s, me) => me >= 0 && !!((s.seats || [])[me] || {}).cpu;
   let picked = -1;
   const pts = (n) => n + ' point' + (n === 1 ? '' : 's');
   draw = () => {
@@ -424,7 +427,7 @@ setInterval(() => { if (status.holdUntil && Math.abs(status.holdUntil - (Date.no
     }
     let t = s.message || '';
     if (s.phase === 'waiting') t = me >= 0 ? 'Waiting for friends: they open this page and tap Sit down. Or tap Start now.' : 'A table is open: sit down and play!';
-    else if (playing && me >= 0) t = s.sub === 'scores' ? 'The round is over: the points!' : mine ? (picked >= 0 ? 'Now pick what to do with the ' + cardName(picked) + '.' : 'Your turn! Tap a card of your hand.') : pend ? 'Sent…' : (s.seats[s.turn] || {}).cpu ? (s.seats[s.turn] || {}).name + ' (the computer) is thinking…' : 'Waiting for ' + ((s.seats[s.turn] || {}).name || 'the others') + '…';
+    else if (playing && me >= 0) t = s.sub === 'scores' ? 'The round is over: the points!' : awayMe(s, me) ? (s.turn === me ? 'You were away: play a card now to take your seat back.' : 'You were away: the computer plays for you. Play a card on your turn to take your seat back.') : mine ? (picked >= 0 ? 'Now pick what to do with the ' + cardName(picked) + '.' : 'Your turn! Tap a card of your hand.') : pend ? 'Sent…' : (s.seats[s.turn] || {}).cpu ? (s.seats[s.turn] || {}).name + ' (the computer) is thinking…' : 'Waiting for ' + ((s.seats[s.turn] || {}).name || 'the others') + '…';
     else if (s.phase === 'finished' && me >= 0) t = (s.winners || []).includes(me) ? '🎉 You win! Watch the lights!' : '😅 ' + s.message;
     say(t);
   };

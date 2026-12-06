@@ -255,7 +255,7 @@ export class Game {
 
     step(now) {
         this.useSensor(now);
-        if (this.phase === 'waiting' && now > this.waitEndsAt) { this.reason = this.begin(now); return; }
+        if (this.phase === 'waiting' && now > this.waitEndsAt) { this.reason = this.begin(now); this.reasonAt = now; return; }
         if (this.phase === 'over') { if (now > this.until) this.reset(); return; }
         if (this.phase !== 'playing') return;
         if (now >= this.lightEnds) this.nextLight(now);
@@ -271,7 +271,7 @@ export class Game {
 
     message() {
         const W = words();
-        if (this.phase === 'idle') return this.reason || 'Start a game!';
+        if (this.phase === 'idle') return (this.reason && Date.now() - (this.reasonAt ?? 0) < 30000 && this.reason) || 'Start a game!';   // why the last game did not start, for a while
         if (this.phase === 'waiting') {
             if (this.mode === 'body') return 'Stand in front of the lights (up to 3 people): the game starts soon.';
             return `${this.players.length} ${this.players.length === 1 ? 'player' : 'players'} in. Open this page and tap Join!`;

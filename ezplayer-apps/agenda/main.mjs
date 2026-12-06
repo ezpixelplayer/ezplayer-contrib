@@ -45,10 +45,10 @@ async function readPlan() {
 // what Agenda applied last to each dated app ({ name: { want, key } }), kept across restarts (private document "applied")
 async function readApplied() {
     const res = await fetch(appUrl('/data/private/applied'), { headers: authHeaders, signal: within(5000) });
-    if (res.status === 404) return {};
+    if (res.status === 404) return Object.create(null);
     if (!res.ok) throw new Error(`applied: HTTP ${res.status}`);
     const o = await res.json().catch(() => null);
-    return o && typeof o === 'object' && !Array.isArray(o) ? o : {};
+    return Object.assign(Object.create(null), o && typeof o === 'object' && !Array.isArray(o) ? o : {});   // no prototype: any app name is a plain key
 }
 const saveApplied = (o) => fetch(appUrl('/data/private/applied'), { method: 'PUT', headers: jsonHeaders, body: JSON.stringify(o), signal: within(5000) }).catch(() => undefined);
 let applied = null;   // read once at start
@@ -107,7 +107,7 @@ async function tick() {
     let dirty = false;
     const byHand = [];
     for (const c of wantsFor(plan, state.instances, self, now)) {
-        const r = plan.dates[c.name], last = applied[c.name];
+        const r = plan.dates[c.name], last = Object.hasOwn(applied, c.name) ? applied[c.name] : undefined;   // own keys only (an app named "constructor")
         const due = !last || last.want !== c.want || last.key !== c.key;
         if (!due) { if (c.enabled !== c.want) byHand.push(c.name); continue; }
         if (c.enabled === c.want) { applied[c.name] = { want: c.want, key: c.key }; dirty = true; continue; }

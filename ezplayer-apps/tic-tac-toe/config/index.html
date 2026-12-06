@@ -87,7 +87,15 @@
     }
   })();
   function endFill(s) {
-    for (const f of END_FIELDS) { if (f.section || !(f.id in s)) continue; const e = document.getElementById('end_' + f.id); if (f.type === 'check') e.checked = !!s[f.id]; else e.value = s[f.id]; }
+    for (const f of END_FIELDS) {
+      if (f.section || !(f.id in s)) continue;
+      const e = document.getElementById('end_' + f.id), v = s[f.id];
+      // a saved value of the wrong type (an unknown option, an object in a text box) keeps the default
+      if (f.type === 'check') { if (typeof v === 'boolean') e.checked = v; }
+      else if (f.type === 'select') { if (f.options.some(([o]) => o === v)) e.value = v; }
+      else if (f.type === 'number') { if (typeof v === 'number' && Number.isFinite(v)) e.value = v; }
+      else if (typeof v === 'string') e.value = v;
+    }
   }
   function endGather() {
     const out = {};
@@ -138,7 +146,7 @@
 
   function fill(s) {
     if (['auto', 'lights', 'screen'].includes(s.display)) el('display').value = s.display;
-    for (const k of ['colorX', 'colorO', 'colorGrid']) if (typeof s[k] === 'string') el(k).value = '#' + s[k];
+    for (const k of ['colorX', 'colorO', 'colorGrid']) if (typeof s[k] === 'string' && /^#?[0-9a-fA-F]{6}$/.test(s[k])) el(k).value = '#' + s[k].replace('#', '');
     for (const k of ['fps', 'brightness', 'turnSecs', 'waitSecs', 'partySecs']) if (typeof s[k] === 'number') el(k).value = s[k];
     // cpu, friend and levels are retired (visitors choose on the phone): their hidden boxes keep the defaults, all ticked
   }
@@ -162,8 +170,9 @@
     app.onStatus((s) => { el('status').textContent = JSON.stringify(s, null, 2); });
     let settings = null;
     try { settings = await app.get('private', 'settings'); } catch (e) { /* not readable here; the form keeps its defaults */ }
-    fill(settings || {}); endFill(settings || {});
-    try { await loadTargets(settings?.target); } catch (e) { el('note').textContent = `Could not list models: ${e.message}`; }
+    if (!settings || typeof settings !== 'object' || Array.isArray(settings)) settings = {};   // not a settings document: the defaults
+    fill(settings); endFill(settings);
+    try { await loadTargets(typeof settings.target === 'string' ? settings.target : ''); } catch (e) { el('note').textContent = `Could not list models: ${e.message}`; }
     el('save').disabled = false;
   }
 
