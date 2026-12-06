@@ -92,10 +92,10 @@ which counts as a loss) and `{score}` the games, e.g. 4-2. The statistics of the
 ## How it is built
 
 Plain Node (22+), no dependencies, like the other ShowPlay apps:
-- `cards.mjs`: the trick-taking engine shared by the card games (sueca, bisca, hearts): decks, dealing, which cards may
+- `cards.mjs`: the trick-taking engine shared by the card games (sueca, briscola, hearts): decks, dealing, which cards may
   be played, who takes a trick, the points, the computer and the seal. The phone page includes it too.
 - `table.mjs`: the table (seats, joining, turns, time, the computer in the empty seats) and its drawing; `draw.mjs`: the
-  cards and the 3 x 5 font on the lights. The same three files in sueca, bisca and hearts.
+  cards and the 3 x 5 font on the lights. The same three files in sueca, briscola and hearts.
 - `game.mjs`: the sueca's settings; `player.mjs`, `ending.mjs`, `audio.mjs`, `machine.mjs`, `lights.mjs`, `stats.mjs`:
   shared by every ShowPlay game.
 

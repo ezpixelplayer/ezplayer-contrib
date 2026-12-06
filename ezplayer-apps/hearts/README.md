@@ -73,7 +73,7 @@ winner's name, `{score}` the scores, e.g. 12-55-31-40; when a computer wins, tha
 
 ## How it is built
 
-The same engine as the sueca and the bisca (`cards.mjs`, `table.mjs`, `draw.mjs`); `game.mjs` has the hearts' settings.
+The same engine as the sueca and the briscola (`cards.mjs`, `table.mjs`, `draw.mjs`); `game.mjs` has the hearts' settings.
 Plain Node (22+), no dependencies.
 
 ## Changes

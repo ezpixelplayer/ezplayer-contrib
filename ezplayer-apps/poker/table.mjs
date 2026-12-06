@@ -2,7 +2,7 @@
 // This code is licensed under the Affero General Public License, version 3.0 or later.  Other licenses may be available from the copyright holders.
 
 /**
- * A card table, the same in every card game of this pack (escopa, burro, poker): seats, a game opened from a phone,
+ * A card table, the same in every card game of this pack (scopa, donkey, poker): seats, a game opened from a phone,
  * friends joining from theirs, the computer filling the empty seats, turns with a clock, and the end of the game.
  *
  * A phone opens a game ("new": against the computer at once, or waiting a little for friends), others "join" while it

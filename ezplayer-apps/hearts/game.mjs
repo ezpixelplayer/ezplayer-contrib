@@ -2,7 +2,7 @@
 // This code is licensed under the Affero General Public License, version 3.0 or later.  Other licenses may be available from the copyright holders.
 
 /**
- * Hearts (Copas), on the same engine as the sueca and the bisca (cards.mjs, table.mjs): 4 players each for themselves,
+ * Hearts (Copas), on the same engine as the sueca and the briscola (cards.mjs, table.mjs): 4 players each for themselves,
  * 52 cards, 13 each. Before each hand 3 cards are passed (left, right, across, then a hand without passing). The 2 of
  * clubs leads the first trick; everyone follows suit if they can; no hearts or queen of spades on the first trick, and
  * hearts are not led until one has been played. Each heart taken is 1 point, the queen of spades 13; whoever takes all

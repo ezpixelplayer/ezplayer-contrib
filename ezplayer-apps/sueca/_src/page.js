@@ -1,4 +1,4 @@
-  // The visitors' page of the card games (the same in sueca, bisca and hearts; the status says which game): open a table
+  // The visitors' page of the card games (the same in sueca, briscola and hearts; the status says which game): open a table
   // or take a seat, your hand (sealed in the status with this phone's own key, cards.mjs), the trick and the score.
   //@include cards.mjs
   let KEY = '';
@@ -13,7 +13,7 @@
   let pend = null, picks = [], cheered = 0, buzzed = '';
   const RULES = {
     sueca: 'Four players in two pairs: your partner sits opposite you. 40 cards, 10 each. The trump is the dealer\'s last card, shown to everyone. You must follow suit if you can; otherwise play any card (a trump takes the trick). The highest trump wins the trick, or the highest card of the suit led: A, 7, K, J, Q, 6, 5, 4, 3, 2. Points: A 11, 7 10, K 4, J 3, Q 2 (120 in all). More than 60 wins the hand: one game; 91 or more two games; all 120 four. The first pair to the games set wins.',
-    bisca: 'Two players, or four in two pairs (partners opposite). 40 cards; 3 in your hand (9 in 9-card Briscola), and after each trick everyone draws one from the stock, the winner first. The card turned up under the stock is the trump; it is drawn last. While the stock lasts you may play any card; once it is empty you must follow suit. The highest trump wins the trick, or the highest card of the suit led: A, 7, K, J, Q, 6 … 2. Points: A 11, 7 10, K 4, J 3, Q 2 (120 in all). More than 60 wins the hand: one game; 91 or more two; all 120 four.',
+    briscola: 'Two players, or four in two pairs (partners opposite). 40 cards; 3 in your hand (9 in 9-card Briscola), and after each trick everyone draws one from the stock, the winner first. The card turned up under the stock is the trump; it is drawn last. While the stock lasts you may play any card; once it is empty you must follow suit. The highest trump wins the trick, or the highest card of the suit led: A, 7, K, J, Q, 6 … 2. Points: A 11, 7 10, K 4, J 3, Q 2 (120 in all). More than 60 wins the hand: one game; 91 or more two; all 120 four.',
     hearts: 'Four players, each for themselves. 13 cards each. First pass 3 cards (left, right, across, then no passing). The 2 of clubs leads the first trick. Follow suit if you can. No hearts or queen of spades on the first trick, and no leading hearts until a heart has been played. Each heart you take is 1 point, the queen of spades 13. Take all 26 and you shoot the moon: 0 for you, 26 for everyone else. When someone reaches the limit, the lowest score wins.',
   };
   const four = () => status.four !== false;
@@ -59,7 +59,7 @@
     el('rules').textContent = RULES[kind] || '';
     const cols = s.cols || ['ff3b3b', '2bb7ff', 'ffd23f', '39d353'];
     const sideCol = (seat) => '#' + cols[(kind === 'hearts' ? seat : s.n === 4 ? seat % 2 : seat) % cols.length];
-    // setup: open a table (bisca: 2 or 4 players), the seats, take one, start
+    // setup: open a table (briscola: 2 or 4 players), the seats, take one, start
     const opts = (s.players || [4]).map((p) => [p, p === 2 ? '👤👤 2 players' : kind === 'hearts' ? '4 players' : '👥👥 4 (pairs)']);
     if (!opts.some(([v]) => v === choice.players)) choice.players = opts[opts.length - 1][0];
     seg(el('playerSeg'), opts, choice.players, (v) => { choice.players = v; });
