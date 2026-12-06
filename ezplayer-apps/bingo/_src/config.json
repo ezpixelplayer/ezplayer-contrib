@@ -53,6 +53,8 @@
   {"id":"endWinSecs","type":"number","label":"Seconds for a win","min":1,"max":60,"default":5,"fold":"🎉 When someone gets a LINE or BINGO"},
   {"id":"endGap","type":"number","label":"The machine rests between two (seconds)","min":0,"max":600,"default":20,"end":true,"hint":"Every other DMX channel is 0, and all go back to 0 at the end. The fun README explains each way of reaching a machine, and DMX channels.","fold":"🎉 When someone gets a LINE or BINGO"},
   {"section":"🎮 The game"},
-  {"id":"game","type":"host","label":"The game"}
+  {"id":"game","type":"host","label":"The game"},
+  {"section": "🌐 Access"},
+  {"id": "access", "type": "select", "label": "🌐 Where visitors can use it", "options": [["both", "Both: on the show's Wi-Fi and through the show's page on the internet"], ["lan", "🏠 Only on the show's Wi-Fi (phones on the same network as the player)"], ["cloud", "🌍 Only through the show's page on the internet (the cloud)"]], "default": "both", "hint": "Phones opening it from the other place see a note saying where to open it, and what they send is not taken. Taken within a few seconds."}
  ],
- "basic": ["format","drawMode","drawSecs","prizes","callVoice","voices","callText","qrUrl","game", "display"]}
+ "basic": ["format", "drawMode", "drawSecs", "prizes", "callVoice", "voices", "callText", "qrUrl", "game", "display", "access"]}

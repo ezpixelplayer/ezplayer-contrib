@@ -105,6 +105,11 @@
   }
 </script>
 
+<h2>🌐 Access</h2>
+<label for="access">🌐 Where visitors can use it</label>
+<select id="access"><option value="both">Both: on the show&#39;s Wi-Fi and through the show&#39;s page on the internet</option><option value="lan">🏠 Only on the show&#39;s Wi-Fi (phones on the same network as the player)</option><option value="cloud">🌍 Only through the show&#39;s page on the internet (the cloud)</option></select>
+<p class="hint">Phones opening it from the other place see a note saying where to open it, and what they send is not taken. Taken within a few seconds.</p>
+
 <button id="save" disabled>Save</button><span id="note"></span>
 
 <details>
@@ -171,13 +176,13 @@
     let settings = null;
     try { settings = await app.get('private', 'settings'); } catch (e) { /* not readable here; the form keeps its defaults */ }
     if (!settings || typeof settings !== 'object' || Array.isArray(settings)) settings = {};   // not a settings document: the defaults
-    fill(settings); endFill(settings);
+    fill(settings); endFill(settings); el('access').value = ['lan', 'cloud'].includes(settings.access) ? settings.access : 'both';
     try { await loadTargets(typeof settings.target === 'string' ? settings.target : ''); } catch (e) { el('note').textContent = `Could not list models: ${e.message}`; }
     el('save').disabled = false;
   }
 
   el('save').addEventListener('click', async () => {
-    const body = Object.assign(gather(), endGather());
+    const body = Object.assign(gather(), endGather(), { access: el('access').value });
     if (!body.target) { el('note').textContent = 'Pick a matrix first.'; return; }
     el('save').disabled = true;
     try {

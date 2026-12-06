@@ -34,6 +34,8 @@
   {"section": "A round mega tree (360°)"},
   {"id": "view", "type": "select", "label": "What the phones show of a round tree", "options": [["front", "Only the front (180°): the half the visitors see"], ["all", "All the way round (360°): visitors turn the tree with ◀ ▶"]], "default": "front", "end": true},
   {"id": "frontDeg", "type": "front", "label": "The front of the tree (where the visitors stand)", "default": 0},
-  {"id": "lookGuide", "type": "check", "text": "360°: while a visitor turns the tree on the phone, a thin gold stripe shows for 2 s where the middle of their drawing is", "default": false}
+  {"id": "lookGuide", "type": "check", "text": "360°: while a visitor turns the tree on the phone, a thin gold stripe shows for 2 s where the middle of their drawing is", "default": false},
+  {"section": "🌐 Access"},
+  {"id": "access", "type": "select", "label": "🌐 Where visitors can use it", "options": [["both", "Both: on the show's Wi-Fi and through the show's page on the internet"], ["lan", "🏠 Only on the show's Wi-Fi (phones on the same network as the player)"], ["cloud", "🌍 Only through the show's page on the internet (the cloud)"]], "default": "both", "hint": "Phones opening it from the other place see a note saying where to open it, and what they send is not taken. Taken within a few seconds."}
  ],
- "basic": ["shape", "star", "maxOn", "maxDeco", "every", "show", "always", "picker", "display"]}
+ "basic": ["shape", "star", "maxOn", "maxDeco", "every", "show", "always", "picker", "display", "access"]}
