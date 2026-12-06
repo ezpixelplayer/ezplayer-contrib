@@ -2,7 +2,7 @@
 // This code is licensed under the Affero General Public License, version 3.0 or later.  Other licenses may be available from the copyright holders.
 
 /**
- * A card table on the lights, the same in every card app (sueca, bisca, hearts; game.mjs says which game and its
+ * A card table on the lights, the same in every card app (sueca, briscola, hearts; game.mjs says which game and its
  * settings): one table at a time. A visitor opens it from their phone, others take the free seats, and when the opener
  * taps Start (or the time to wait runs out) the computer takes the empty seats. Each hand is on its own phone, sealed
  * in the public status with a key only that phone has (cards.mjs); the table (the trick, the trump, the score, whose
@@ -27,7 +27,7 @@ export const TRICK_MS = 1700, CPU_MS = 1100, SCORE_MS = 7000;
 export class Table {
     static startTypes = ['open'];
 
-    /** game: 'sueca' | 'bisca' | 'hearts'; look: the theme's colours */
+    /** game: 'sueca' | 'briscola' | 'hearts'; look: the theme's colours */
     constructor(s, game, look) {
         this.s = s; this.kind = game; this.baseLook = look; this.id = 0; this.w = 32; this.h = 32; this.usesBy = {};
         this.reset();
@@ -44,7 +44,7 @@ export class Table {
     }
 
     // ---- what the game app says ----
-    /** the number of players: hearts and sueca 4, bisca 2 or 4 (the opener picks when the settings allow both) */
+    /** the number of players: hearts and sueca 4, briscola 2 or 4 (the opener picks when the settings allow both) */
     playersFor(d) { const ok = GAMES[this.kind].players.filter((p) => this.allowPlayers(p)); return ok.includes(+d?.players) ? +d.players : ok[ok.length - 1]; }
     allowPlayers() { return true; }
     handSizeFor() { return GAMES[this.kind].hand[0]; }
@@ -61,7 +61,7 @@ export class Table {
     sides() { return this.kind === 'hearts' ? this.n : this.n === 4 ? 2 : this.n; }
     sideOf(seat) { return this.kind === 'hearts' ? seat : this.n === 4 ? seat % 2 : seat; }
     sideSeats(side) { return this.seats.map((_, i) => i).filter((i) => this.sideOf(i) === side); }
-    /** where a seat's card goes on the lights: 0 bottom, 1 right, 2 top, 3 left; sueca and bisca are played to the right
+    /** where a seat's card goes on the lights: 0 bottom, 1 right, 2 top, 3 left; sueca and briscola are played to the right
      * (counter-clockwise, as in Portugal), hearts to the left */
     slotOf(seat) { return this.n === 2 ? seat : this.kind === 'hearts' ? [0, 3, 2, 1][seat] : seat; }
 
@@ -346,7 +346,7 @@ export class Table {
             pass: H ? H.pass : 0, passed: H ? H.passed.map(Boolean) : [], hands,
             score: this.score, goal: this.kind === 'hearts' ? this.s.limit : this.s.wins, result: this.result, winner: this.winner,
             turnEndsAt: this.turnEndsAt, waitEndsAt: this.waitEndsAt, nextAt: this.phase === 'scored' ? this.nextAt : 0,
-            players: this.kind === 'bisca' ? GAMES.bisca.players.filter((p) => this.allowPlayers(p)) : GAMES[this.kind].players,
+            players: this.kind === 'briscola' ? GAMES.briscola.players.filter((p) => this.allowPlayers(p)) : GAMES[this.kind].players,
             handSize: this.handSize || this.handSizeFor({}), four: this.s.four !== false, cols: this.look.cols, title: this.look.title,
         };
     }
@@ -393,7 +393,7 @@ export class Table {
         }
         if (!H) return;
 
-        // the trump (top left), the stock (bisca, bottom left), the score (top right)
+        // the trump (top left), the stock (briscola, bottom left), the score (top right)
         this.renderInfo(set, lay, w, h, now, look, cols, win, back);
 
         if (this.phase === 'passing') {
@@ -463,8 +463,8 @@ export class Table {
             parts.forEach(([v, c], i) => { text35(set, v, x, y, c, sc); x += textWidth(v, sc) + 4 * sc; if (i < parts.length - 1) text35(set, ':', x - 4 * sc, y, grey, sc); });
             return true;
         };
-        // the stock (bisca): a card back and how many are left
-        if (this.kind === 'bisca' && H.stock.length) {
+        // the stock (briscola): a card back and how many are left
+        if (this.kind === 'briscola' && H.stock.length) {
             const num = String(H.stock.length);
             if (side && side >= 5 + 1 + textWidth(num) && h >= 24) { const by = h - 7; drawBack(set, x0, by, 'mini', 1, back); text35(set, num, x0 + 6, by + 1, grey); }
             else if (!side && cornerW >= textWidth(num) + 1 && h - ((this.n === 2 ? slots[0][1] : slots[3][1]) + lay.ch) >= 6) text35(set, num, x0, h - 5, grey);

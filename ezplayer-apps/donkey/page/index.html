@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0d0a16">
+<title>Donkey</title>
+<style>
+  :root { color-scheme: dark; --bg: #0d0a16; --panel: #1a1428; --raise: #261d3a; --line: #3a2d52; --text: #fff; --dim: #bfb3d4; --accent: #ffc83c; --c1: #ff2a2a; --c2: #2a7bff; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--text); font: 16px/1.4 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+  body { display: flex; flex-direction: column; align-items: center; padding: 12px 14px 24px; gap: 12px; min-height: 100dvh; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+  h1 { margin: 4px 0 0; font-size: 24px; text-align: center; }
+  .panel { width: 100%; max-width: 420px; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+  label { color: var(--dim); font-size: 14px; }
+  input[type=text] { width: 100%; font: inherit; font-size: 18px; color: var(--text); background: var(--raise); border: 1px solid var(--line); border-radius: 12px; padding: 12px; user-select: text; -webkit-user-select: text; }
+  .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
+  .seg button, .grid button { min-height: 48px; border-radius: 12px; border: 2px solid var(--line); background: var(--raise); color: var(--text); font: 700 15px/1.2 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; cursor: pointer; }
+  .seg button[aria-pressed="true"] { border-color: var(--accent); background: #3a2f12; }
+  .btn { min-height: 54px; border-radius: 14px; border: 0; background: var(--accent); color: #1a1200; font: 800 18px/1 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; cursor: pointer; width: 100%; }
+  .btn.ghost { background: var(--raise); color: var(--text); border: 1px solid var(--line); min-height: 44px; font-size: 15px; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  #msg { text-align: center; font-weight: 700; font-size: 18px; min-height: 26px; max-width: 420px; }
+  #note { text-align: center; color: #ff9a9a; min-height: 20px; font-size: 15px; max-width: 420px; }
+  #timer { text-align: center; color: var(--dim); font-size: 14px; min-height: 18px; }
+  .players { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; }
+  .players span { flex: 1; text-align: center; padding: 6px; border-radius: 10px; border: 2px solid transparent; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .players span.turn { border-color: var(--accent); }
+  .big { text-align: center; font: 900 34px/1.1 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+  .hidden { display: none !important; }
+  .pc { position: relative; width: 52px; height: 74px; flex: none; border-radius: 8px; background: #f3efe4; color: #222; border: 2px solid #f3efe4; box-shadow: 0 2px 4px rgba(0,0,0,.4);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; font: 900 22px/1 system-ui, sans-serif; padding: 0; }
+  .pc b { font-size: 22px; } .pc i { font-style: normal; font-size: 24px; }
+  .pc.s0 { color: #1a1a1a; } .pc.s1 { color: #d81010; } .pc.s2 { color: #e86a00; } .pc.s3 { color: #138a2c; }
+  .pc.two.s2 { color: #d81010; } .pc.two.s3 { color: #1a1a1a; }
+  .pc.small { width: 38px; height: 54px; font-size: 16px; } .pc.small b { font-size: 16px; } .pc.small i { font-size: 18px; }
+  .pc.back { background: repeating-linear-gradient(45deg, #b01a28 0 4px, #d8475a 4px 8px); border-color: #fff; }
+  button.pc { cursor: pointer; }
+  button.pc:disabled, .pc.dim { opacity: .45; cursor: default; }
+  .pc.pick { border-color: var(--accent); transform: translateY(-8px); box-shadow: 0 0 0 3px var(--accent); }
+  .cards { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; min-height: 54px; }
+  .felt { background: radial-gradient(#137a3a, #0b4d24); border-radius: 14px; padding: 10px; }
+  .seats { display: flex; flex-direction: column; gap: 4px; }
+  .seat { display: flex; justify-content: space-between; gap: 8px; align-items: center; padding: 7px 10px; border-radius: 10px; background: var(--raise); border-left: 6px solid #888; font-size: 15px; }
+  .seat small { color: var(--dim); font-size: 13px; text-align: right; }
+  .seat.turn { box-shadow: 0 0 0 2px var(--accent) inset; } .seat.me span { font-weight: 800; } .seat.won { background: #3a2f12; }
+  .seat.empty { color: var(--dim); font-style: italic; border-left-style: dashed; }
+  .news { text-align: center; color: var(--dim); font-size: 14px; min-height: 18px; }
+  .opts { display: flex; flex-direction: column; gap: 6px; }
+  .opts .btn { min-height: 46px; font-size: 16px; }
+  .score { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .score th, .score td { padding: 4px 3px; text-align: center; border-bottom: 1px solid var(--line); }
+  .score th:first-child, .score td:first-child { text-align: left; }
+  .rules { color: var(--dim); font-size: 14px; }
+  .raise { display: flex; flex-direction: column; gap: 6px; }
+  .raise input[type=range] { width: 100%; accent-color: var(--accent); }
+  .quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .quick button { min-height: 40px; border-radius: 10px; border: 1px solid var(--line); background: var(--raise); color: var(--text); font: 700 14px system-ui, sans-serif; cursor: pointer; }
+  .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .acts .btn { min-height: 52px; font-size: 17px; }
+  .chipline { text-align: center; font: 700 16px system-ui, sans-serif; }
+  .shown { display: flex; flex-direction: column; gap: 6px; }
+  .shown div { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 10px; background: var(--raise); border-left: 6px solid #888; }
+  .shown div.won { background: #3a2f12; }
+  #join, #start, #quit { max-width: 420px; }
+
+</style>
+</head>
+<body>
+<h1>🫏 Donkey</h1>
+<div class="panel" id="namePanel">
+  <label for="name">Your name</label>
+  <input type="text" id="name" maxlength="16" placeholder="Your name" autocomplete="off">
+</div>
+<div class="panel" id="setup">
+  <label>Players at the table (the computer sits in the free seats)</label>
+  <div class="seg" id="seatsN"></div>
+  <div class="seg" id="modes"></div>
+  <button class="btn" id="go" disabled>🃏 New game</button>
+</div>
+<button class="btn hidden" id="join">🙋 Sit down at the table</button>
+<button class="btn hidden" id="start">▶️ Start now</button>
+<div class="panel hidden" id="seats"></div>
+<div class="panel hidden" id="tableP">
+  <label id="tableLabel">On the table</label>
+  <div class="felt"><div class="cards" id="tableCards"></div></div>
+  <div class="news" id="news"></div>
+</div>
+<div class="panel hidden" id="handP">
+  <label id="handLabel">Your hand</label>
+  <div class="cards" id="hand"></div>
+  <div class="opts" id="opts"></div>
+</div>
+<details class="panel"><summary>How to play Donkey</summary><div class="rules">Everyone gets the same number of cards; the rest is the deck. The first player plays any card. The others must play a card of the <b>same suit</b> (♠ ♥ ♦ ♣). No card of that suit? <b>Draw</b> from the deck until one comes! When everyone has played, the <b>highest</b> card of that suit wins: those cards leave the game and the winner starts again. Get rid of all your cards to be safe. The last one still holding cards is the <b>donkey</b> 🫏!</div></details>
+<button class="btn ghost hidden" id="quit">Leave the game</button>
+
+<div id="timer"></div>
+<div id="msg">Connecting...</div>
+<div id="note"></div>
+<script>
+  const el = (id) => document.getElementById(id);
+  let app = null, status = { phase: 'idle', players: [] }, skew = 0, lastNoteText = '', lastNoteAt = 0;
+  try { el('name').value = localStorage.getItem('spName') || ''; } catch (e) {}
+  el('name').addEventListener('input', () => { try { localStorage.setItem('spName', el('name').value); } catch (e) {} });
+  const myName = () => el('name').value.trim();
+  const me = () => (app && (status.players || []).find((p) => p.id === app.clientId)) || null;
+  const meIndex = () => (app ? (status.players || []).findIndex((p) => p.id === app.clientId) : -1);
+  const nowMs = () => Date.now() + skew;
+  const say = (t) => { el('msg').textContent = t; };
+  const send = (o) => (app ? app.send(o).catch((e) => { el('note').textContent = 'Could not send: ' + e.message; lastNoteAt = Date.now(); }) : Promise.resolve());
+  function seg(box, list, cur, set) {
+    box.replaceChildren(...list.map(([v, t]) => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-pressed', String(v === cur));
+      b.addEventListener('click', () => { set(v); render(); }); return b;
+    }));
+  }
+  const secsLeft = (at) => Math.max(0, Math.ceil((at - nowMs()) / 1000));
+  let draw = () => {}, tickGame = () => '', onStatus = () => {};
+  // The visitors' page of Donkey: the table (how many, the computer or friends), the cards of the trick, this phone's
+  // hand (read back from the status with its own key: cardsui.mjs) with the cards it may play lit, and Draw / Pass / Take.
+// This code is copyrighted.  The copyright holder is determined as documented in the Github repository history.
+// This code is licensed under the Affero General Public License, version 3.0 or later.  Other licenses may be available from the copyright holders.
+
+/**
+ * Playing cards, the part the app and the phones share (the phone page includes this file): a card is one small number,
+ * suit * 16 + rank, with suit 0 ♠ spades, 1 ♥ hearts, 2 ♦ diamonds (the coins of Scopa), 3 ♣ clubs, and rank 1 = ace,
+ * 2 to 10, 11 jack, 12 queen, 13 king. The same in every card game of this pack (scopa, donkey, poker).
+ *
+ * A hand is secret, but the app's status goes to every phone: so each phone sends a random key of its own when it sits
+ * down, and its hand is put in the status scrambled with that key (scramble / unscramble below). Only that phone can read
+ * it back. It is a light lock for a family game, not banking security.
+ */
+
+const SUITS = ['♠', '♥', '♦', '♣'];
+const SUIT_NAMES = ['spades', 'hearts', 'diamonds', 'clubs'];
+const RANKS = ['', 'A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+const RANK_NAMES = ['', 'ace', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'jack', 'queen', 'king'];
+
+const card = (suit, rank) => suit * 16 + rank;
+const suitOf = (c) => c >> 4;
+const rankOf = (c) => c & 15;
+const cardText = (c) => RANKS[rankOf(c)] + SUITS[suitOf(c)];
+const cardName = (c) => RANK_NAMES[rankOf(c)] + ' of ' + SUIT_NAMES[suitOf(c)];
+const isCard = (c) => Number.isInteger(c) && c >= 0 && c < 64 && rankOf(c) >= 1 && rankOf(c) <= 13;
+
+/** a full deck: 52 cards, or the 40 of Scopa and Donkey (no 8, 9, 10) */
+function deck(size = 52) {
+    const out = [];
+    for (let s = 0; s < 4; s++) for (let r = 1; r <= 13; r++) if (size !== 40 || r <= 7 || r >= 11) out.push(card(s, r));
+    return out;
+}
+
+// ---- the scrambled hand: a small, fixed stream of bytes from the key and a nonce (the game, the seat, the move)
+function seedOf(text) {
+    let h = 2166136261 >>> 0;
+    for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+    return h >>> 0;
+}
+function stream(key, nonce, n) {
+    let a = seedOf(String(key) + '|' + String(nonce)) || 1;
+    const out = [];
+    for (let i = 0; i < n; i++) {      // mulberry32
+        a = (a + 0x6d2b79f5) >>> 0;
+        let t = a;
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        out.push(((t ^ (t >>> 14)) >>> 0) & 255);
+    }
+    return out;
+}
+const HEX = '0123456789abcdef';
+/** cards -> a hex string only the holder of the key can read */
+function scramble(cards, key, nonce) {
+    const k = stream(key, nonce, cards.length);
+    return cards.map((c, i) => { const v = (c ^ k[i]) & 255; return HEX[v >> 4] + HEX[v & 15]; }).join('');
+}
+/** the hex string -> the cards (garbage with a wrong key, so check them with isCard) */
+function unscramble(hex, key, nonce) {
+    if (typeof hex !== 'string' || hex.length % 2) return [];
+    const n = hex.length / 2, k = stream(key, nonce, n), out = [];
+    for (let i = 0; i < n; i++) out.push((parseInt(hex.slice(2 * i, 2 * i + 2), 16) ^ k[i]) & 255);
+    return out;
+}
+
+// This code is copyrighted.  The copyright holder is determined as documented in the Github repository history.
+// This code is licensed under the Affero General Public License, version 3.0 or later.  Other licenses may be available from the copyright holders.
+
+/**
+ * The rules of Donkey, the Portuguese card game for children, with nothing about the lights or the phones.
+ * Everyone gets the same number of cards and the rest is the deck. The first player plays any card; the others must
+ * follow its suit, and whoever cannot draws from the deck until a card of that suit comes. When everyone has played,
+ * the highest card of the suit wins the trick: those cards leave the game and the winner starts the next trick. Whoever
+ * runs out of cards is out (and safe); the last one still holding cards is the donkey (the donkey).
+ * The variants (settings): 52 or 40 cards, the ace high or low, and what happens when the deck is over and a player
+ * cannot follow: play any card (it cannot win), pass, or take the cards on the table into the hand.
+ */
+
+
+/** how strong a card is in its suit */
+const power = (c, aceHigh = true) => { const r = rankOf(c); return r === 1 ? (aceHigh ? 14 : 1) : r; };
+
+/** the cards of the hand that may be played now: any card to lead; else the cards of the suit led (none: []) */
+function playable(hand, trick) {
+    if (!trick.length) return [...hand];
+    const suit = suitOf(trick[0].card);
+    return hand.filter((c) => suitOf(c) === suit);
+}
+
+/** who wins the trick: the highest card of the suit led (the seat) */
+function trickWinner(trick, aceHigh = true) {
+    const suit = suitOf(trick[0].card);
+    let best = trick[0];
+    for (const t of trick) if (suitOf(t.card) === suit && power(t.card, aceHigh) > power(best.card, aceHigh)) best = t;
+    return best.seat;
+}
+
+/**
+ * The computer's card. Leading: the lowest card of its longest suit (the others may have to draw). Following: the
+ * highest card of the suit when it cannot win anyway or when it wins, to get rid of the big ones. easy: any card that may be played.
+ */
+function cpuCard(hand, trick, level = 'normal', aceHigh = true) {
+    const ok = playable(hand, trick);
+    if (!ok.length) return -1;
+    if (level === 'easy' && Math.random() < 0.6) return ok[Math.floor(Math.random() * ok.length)];
+    const pw = (c) => power(c, aceHigh);
+    if (!trick.length) {
+        const bySuit = [0, 1, 2, 3].map((s) => hand.filter((c) => suitOf(c) === s));
+        const longest = bySuit.filter((l) => l.length).sort((a, b) => b.length - a.length || pw(a[0]) - pw(b[0]))[0];
+        return longest.sort((a, b) => pw(a) - pw(b))[0];
+    }
+    const sorted = [...ok].sort((a, b) => pw(b) - pw(a));
+    if (level === 'hard') {
+        // wins the trick only with its biggest card; if it cannot win, it throws its biggest card too
+        return sorted[0];
+    }
+    return Math.random() < 0.8 ? sorted[0] : sorted[sorted.length - 1];
+}
+
+// This code is copyrighted.  The copyright holder is determined as documented in the Github repository history.
+// This code is licensed under the Affero General Public License, version 3.0 or later.  Other licenses may be available from the copyright holders.
+
+/**
+ * The phone's part of a card table, the same in every card game of this pack (the visitors' page includes this file,
+ * after cards.mjs): this phone's secret key, its seat and its hand (read back from the status with the key), cards as
+ * page elements, and the table's panel: how many players, play the computer now or wait for friends, join, start now,
+ * leave, and the seats with whose turn it is. It uses the shared page's el, status, app, send, say, seg and myName.
+ */
+const CARDS_KEY = (() => {
+    const make = () => { const a = new Uint8Array(12); crypto.getRandomValues(a); return [...a].map((v) => 'abcdefghijklmnopqrstuvwxyz0123456789'[v % 36]).join(''); };
+    try { let k = localStorage.getItem('cardsKey'); if (!k || !/^[a-z0-9]{8,32}$/.test(k)) { k = make(); localStorage.setItem('cardsKey', k); } return k; } catch (e) { return make(); }
+})();
+const SEAT_COLOURS = ['#ff2a2a', '#2bb7ff', '#39d353', '#ffd23f', '#ff4fd8', '#ff8a1a', '#9b5cff', '#ffffff'];
+const seatColour = (i) => (status.cols && status.cols[i % status.cols.length] ? '#' + status.cols[i % status.cols.length] : SEAT_COLOURS[i % 8]);
+const mySeat = () => (app ? (status.seats || []).findIndex((p) => p.id === app.clientId) : -1);
+function myHand() {
+    const i = mySeat(), h = status.hands && status.hands[i];
+    if (i < 0 || !h) return [];
+    const cards = unscramble(h, CARDS_KEY, status.game + ':' + i + ':' + status.n);
+    return cards.every(isCard) ? cards : null;   // null: the app has another key for this seat (a phone that changed)
+}
+
+/** a card as a page element: rank and suit in the suit's colour (four colours, or the classic two) */
+function cardEl(c, { pick, on, small, dim } = {}) {
+    const b = document.createElement(on ? 'button' : 'div');
+    if (on) { b.type = 'button'; b.onclick = on; }
+    const s = suitOf(c);
+    b.className = 'pc s' + s + (status.suits === 'two' ? ' two' : '') + (pick ? ' pick' : '') + (small ? ' small' : '') + (dim ? ' dim' : '');
+    b.setAttribute('aria-label', cardName(c));
+    const r = document.createElement('b'); r.textContent = RANKS[rankOf(c)];
+    const p = document.createElement('i'); p.textContent = SUITS[s];
+    b.append(r, p);
+    return b;
+}
+function backEl(small) { const d = document.createElement('div'); d.className = 'pc back' + (small ? ' small' : ''); return d; }
+
+let tableSeats = 0, tableMode = 'cpu', keySentFor = '';
+/**
+ * The table's panel (#setup, #seats, #quit): returns this phone's seat (-1 watching). label(i, p) gives each seat's
+ * line (cards in hand, points, chips).
+ */
+function drawTable(label) {
+    const s = status, me = mySeat(), [lo, hi] = s.range || [2, 4], busy = s.phase === 'waiting' || s.phase === 'playing';
+    const max = Math.min(hi, s.maxSeats || hi);
+    if (!tableSeats) tableSeats = Math.max(lo, Math.min(max, s.defSeats || lo));
+    tableSeats = Math.max(lo, Math.min(max, tableSeats));
+    const counts = []; for (let n = lo; n <= max; n++) counts.push([n, String(n)]);
+    seg(el('seatsN'), counts, tableSeats, (v) => { tableSeats = v; });
+    seg(el('modes'), [['cpu', '🤖 Play the computer now'], ['friends', '🧑‍🤝‍🧑 Wait for friends']], tableMode, (v) => { tableMode = v; });
+    el('setup').classList.toggle('hidden', busy);
+    if (el('namePanel')) el('namePanel').classList.toggle('hidden', busy && me >= 0);
+    el('go').disabled = !app || s.phase === 'unconfigured';
+    el('go').textContent = s.phase === 'finished' ? '🃏 Play again' : '🃏 New game';
+    el('join').classList.toggle('hidden', !(s.phase === 'waiting' && me < 0 && (s.seats || []).length < s.want));
+    el('start').classList.toggle('hidden', !(s.phase === 'waiting' && me >= 0));
+    el('quit').classList.toggle('hidden', !(busy && me >= 0));
+    el('quit').textContent = s.phase === 'waiting' ? 'Leave the table' : 'Leave the game (the computer plays for you)';
+    const seats = s.seats || [];
+    el('seats').classList.toggle('hidden', !seats.length || s.phase === 'idle');
+    el('seats').replaceChildren(...seats.map((p, i) => {
+        const d = document.createElement('div');
+        d.className = 'seat' + (i === s.turn ? ' turn' : '') + (i === me ? ' me' : '') + ((s.winners || []).includes(i) && s.phase === 'finished' ? ' won' : '');
+        d.style.borderLeftColor = seatColour(i);
+        const n = document.createElement('span'); n.textContent = (p.cpu ? '🤖 ' : '') + p.name + (i === me ? ' (you)' : '');
+        const l = document.createElement('small'); l.textContent = label ? label(i, p) : '';
+        d.append(n, l);
+        return d;
+    }), ...(s.phase === 'waiting' ? Array.from({ length: Math.max(0, s.want - seats.length) }, () => { const d = document.createElement('div'); d.className = 'seat empty'; d.textContent = 'a free seat (the computer sits here if nobody comes)'; return d; }) : []));
+    // a phone that reloaded during a game sends its key again, so its hand can be read
+    if (me >= 0 && busy && myHand() === null && keySentFor !== s.game + ':' + s.n) { keySentFor = s.game + ':' + s.n; send({ type: 'key', key: CARDS_KEY }); }
+    return me;
+}
+el('go').addEventListener('click', () => { el('go').disabled = true; send({ type: 'new', mode: tableMode, seats: tableSeats, name: myName(), key: CARDS_KEY }); say('Dealing…'); setTimeout(render, 1500); });
+el('join').addEventListener('click', () => { send({ type: 'join', name: myName(), key: CARDS_KEY }); say('Sitting down…'); });
+el('start').addEventListener('click', () => send({ type: 'start' }));
+el('quit').addEventListener('click', () => { if (status.phase !== 'playing' || confirm('Leave the game? The computer plays your cards.')) send({ type: 'quit' }); });
+
+// a move sent and not answered yet: the hand stays locked until the app answers (or a few seconds pass)
+let pend = null;
+function sendMove(o) {
+    if (pend) return;
+    pend = { game: status.game, n: status.n, at: Date.now() };
+    send(Object.assign({ type: 'move', game: status.game, n: status.n }, o)).then(() => { if (pend && Date.now() - pend.at > 3000) pend = null; });
+    render();
+}
+const settle = (s) => { if (!pend) return; const refused = app && s.notices && s.notices[app.clientId];
+    if (refused || s.game !== pend.game || s.n !== pend.n || s.phase !== 'playing' || Date.now() - pend.at > 4000) pend = null; };
+const myTurn = () => !pend && status.phase === 'playing' && mySeat() >= 0 && status.turn === mySeat() && !(status.holdUntil && status.holdUntil > Date.now() + skew);
+tickGame = () => status.phase === 'playing' && status.turnEndsAt && status.turn >= 0 ? secsLeft(status.turnEndsAt) + ' s for ' + (status.turn === mySeat() ? 'your move' : 'this move')
+    : status.phase === 'waiting' && status.waitEndsAt ? 'The game starts in ' + secsLeft(status.waitEndsAt) + ' s (the computer fills the free seats)' : '';
+let cheered = 0;
+onStatus = (o, s) => { settle(s); const i = mySeat(); if (s.phase === 'finished' && i >= 0 && (s.winners || []).includes(i) && cheered !== s.game) { cheered = s.game; try { navigator.vibrate && navigator.vibrate([120, 80, 120, 80, 300]); } catch (e) {} }
+    if (s.phase === 'playing' && i >= 0 && s.turn === i && (o.turn !== i || o.n !== s.n) && o.phase === 'playing') { try { navigator.vibrate && navigator.vibrate(60); } catch (e) {} } };
+setInterval(() => { if (status.holdUntil && Math.abs(status.holdUntil - (Date.now() + skew)) < 400) render(); }, 200);
+
+  const SUIT_WORD = ['spade', 'heart', 'diamond', 'club'];
+  draw = () => {
+    const s = status, out = s.out || [];
+    const me = drawTable((i) => {
+      if (out.includes(i)) return (out.indexOf(i) === 0 ? '🏆 ' : '') + 'out, safe!';
+      if (s.phase === 'finished' && s.donkey === i) return '🫏 the donkey!';
+      const n = (s.hc || [])[i] || 0; return n + ' card' + (n === 1 ? '' : 's');
+    });
+    const playing = s.phase === 'playing', mine = myTurn(), hand = playing && me >= 0 ? myHand() || [] : [];
+    const trick = (s.trick || []).map(([seat, card]) => ({ seat, card }));
+    const shown = trick.length ? trick : s.lastTrick ? s.lastTrick.cards.map(([seat, card]) => ({ seat, card })) : [];
+    el('tableP').classList.toggle('hidden', !playing);
+    el('tableLabel').textContent = (trick.length ? 'This trick' : s.lastTrick ? 'The last trick' : 'A new trick') + ' · ' + (s.stock ? s.stock + ' cards in the deck' : 'the deck is over');
+    el('tableCards').replaceChildren(...(shown.length ? shown.map((t) => { const e = cardEl(t.card, { pick: !trick.length && s.lastTrick && t.seat === s.lastTrick.winner }); e.style.borderColor = seatColour(t.seat); return e; })
+      : [Object.assign(document.createElement('div'), { className: 'news', textContent: (s.seats[s.turn] || {}).name ? (s.turn === me ? 'You start: play any card.' : (s.seats[s.turn] || {}).name + ' starts the trick.') : '' })]));
+    el('news').textContent = s.news || '';
+    const ok = mine ? playable(hand, trick) : [], stuck = mine && !ok.length && !s.stock;
+    const anyOk = stuck && s.noStock === 'any';
+    el('handP').classList.toggle('hidden', !(playing && me >= 0 && hand.length));
+    el('handLabel').textContent = mine ? (ok.length ? (trick.length ? 'Your turn: play a ' + SUIT_WORD[suitOf(trick[0].card)] : 'Your turn: play any card') : s.stock ? 'No ' + SUIT_WORD[suitOf(trick[0].card)] + 's: draw!' : anyOk ? 'No card of the suit: play any card' : 'No card of the suit') : 'Your hand (' + hand.length + ')';
+    const sorted = [...hand].sort((a, b) => suitOf(a) - suitOf(b) || power(a, s.aceHigh) - power(b, s.aceHigh));
+    el('hand').replaceChildren(...sorted.map((c) => { const can = mine && (ok.includes(c) || anyOk);
+      return cardEl(c, { on: mine ? () => { if (can) sendMove({ card: c }); } : null, dim: mine && !can }); }));
+    const opts = [];
+    const b = (t, o, cls) => { const x = document.createElement('button'); x.type = 'button'; x.className = 'btn ' + (cls || ''); x.textContent = t; x.onclick = () => sendMove(o); opts.push(x); };
+    if (mine && !ok.length && s.stock) b(s.autoDraw ? '🂠 Draw until a ' + SUIT_WORD[suitOf(trick[0].card)] + ' comes' : '🂠 Draw a card', { draw: true });
+    if (stuck && s.noStock === 'pass') b('Pass', { pass: true }, 'ghost');
+    if (stuck && s.noStock === 'take' && trick.length) b('Take the cards on the table', { take: true }, 'ghost');
+    el('opts').replaceChildren(...opts);
+    let t = s.message || '';
+    if (s.phase === 'waiting') t = me >= 0 ? 'Waiting for friends: they open this page and tap Sit down. Or tap Start now.' : 'A table is open: sit down and play!';
+    else if (playing && me >= 0) t = out.includes(me) ? '🎉 No cards left: you are safe! Watch who is the donkey…' : mine ? 'Your turn!' : pend ? 'Sent…' : s.turn < 0 ? 'The trick is over.' : (s.seats[s.turn] || {}).cpu ? (s.seats[s.turn] || {}).name + ' (the computer) is thinking…' : 'Waiting for ' + ((s.seats[s.turn] || {}).name || 'the others') + '…';
+    else if (s.phase === 'finished' && me >= 0) t = s.donkey === me ? '🫏 You are the donkey! Next time…' : (s.winners || []).includes(me) ? '🎉 You win! Watch the lights!' : '😅 ' + s.message;
+    say(t);
+  };
+
+  function render() {
+    draw();
+    el('timer').textContent = tickGame() || '';
+    const n = app && status.notices && status.notices[app.clientId];
+    if (n && n !== lastNoteText) { lastNoteText = n; lastNoteAt = Date.now(); el('note').textContent = n; }
+    if (!n) lastNoteText = '';
+    if (Date.now() - lastNoteAt > 5000) el('note').textContent = '';
+  }
+  function init() {
+    app = EZApp.connect();
+    app.onStatus((s, snap) => {
+      if (!s) return;
+      if (snap && typeof snap.at === 'number') skew = snap.at - Date.now();
+      const old = status; status = s; onStatus(old, s);
+      render();
+    });
+    app.ready.then(render).catch((e) => say('Could not reach the player: ' + e.message));
+    setInterval(() => { el('timer').textContent = tickGame() || ''; }, 250);
+    render();
+  }
+  // The player serves the SDK next to every app page, on the LAN and through the cloud.
+  const sdk = document.createElement('script');
+  sdk.src = '_sdk.js';
+  sdk.onload = init;
+  sdk.onerror = () => say('Could not load the app SDK.');
+  document.head.appendChild(sdk);
+</script>
+</body>
+</html>

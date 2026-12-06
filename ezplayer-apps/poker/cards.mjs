@@ -4,7 +4,7 @@
 /**
  * Playing cards, the part the app and the phones share (the phone page includes this file): a card is one small number,
  * suit * 16 + rank, with suit 0 ♠ spades, 1 ♥ hearts, 2 ♦ diamonds (the coins of Scopa), 3 ♣ clubs, and rank 1 = ace,
- * 2 to 10, 11 jack, 12 queen, 13 king. The same in every card game of this pack (escopa, burro, poker).
+ * 2 to 10, 11 jack, 12 queen, 13 king. The same in every card game of this pack (scopa, donkey, poker).
  *
  * A hand is secret, but the app's status goes to every phone: so each phone sends a random key of its own when it sits
  * down, and its hand is put in the status scrambled with that key (scramble / unscramble below). Only that phone can read

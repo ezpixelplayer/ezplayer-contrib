@@ -2,7 +2,7 @@
 // This code is licensed under the Affero General Public License, version 3.0 or later.  Other licenses may be available from the copyright holders.
 
 /**
- * The trick-taking engine of the card games (sueca, bisca, hearts): the decks, dealing, the rules of each game (which
+ * The trick-taking engine of the card games (sueca, briscola, hearts): the decks, dealing, the rules of each game (which
  * cards may be played, who takes a trick, the points of a hand), the computer's play and a small seal that keeps each
  * hand readable only by its own phone. The same file in every card app and on their phones (page.js includes it), and
  * the same rules, move for move, in ShowPlay's bridge. Nothing here is random by itself: the shuffle takes a function
@@ -52,12 +52,12 @@ export function seeded(seed) { const r = keystream('seed|' + seed); return (n) =
 
 // ---- the games ----
 const R40 = [0, 1, 2, 3, 4, 5, 9, 10, 11, 12];               // 2-7, J, Q, K, A
-// strength in a suit: sueca and bisca 2 < 3 < 4 < 5 < 6 < Q < J < K < 7 < A; hearts 2 < … < A
+// strength in a suit: sueca and briscola 2 < 3 < 4 < 5 < 6 < Q < J < K < 7 < A; hearts 2 < … < A
 const STR40 = { 0: 0, 1: 1, 2: 2, 3: 3, 4: 4, 10: 5, 9: 6, 11: 7, 5: 8, 12: 9 };
 const PTS40 = { 12: 11, 5: 10, 11: 4, 9: 3, 10: 2 };
 export const GAMES = {
     sueca: { deck: 40, players: [4], hand: [10], trump: 'dealer', follow: 'always' },
-    bisca: { deck: 40, players: [2, 4], hand: [3, 9], trump: 'stock', follow: 'stock' },
+    briscola: { deck: 40, players: [2, 4], hand: [3, 9], trump: 'stock', follow: 'stock' },
     hearts: { deck: 52, players: [4], hand: [13], trump: 'none', follow: 'hearts' },
 };
 export function deck(game) {
@@ -66,7 +66,7 @@ export function deck(game) {
     return out;
 }
 export const strength = (game, c) => (GAMES[game].deck === 40 ? STR40[rankOf(c)] : rankOf(c));
-/** the points a card is worth: sueca and bisca A 11, 7 10, K 4, J 3, Q 2 (120 in all); hearts each heart 1, the queen of spades 13 */
+/** the points a card is worth: sueca and briscola A 11, 7 10, K 4, J 3, Q 2 (120 in all); hearts each heart 1, the queen of spades 13 */
 export function points(game, c) {
     if (game === 'hearts') return suitOf(c) === HEARTS ? 1 : c === QS ? 13 : 0;
     return PTS40[rankOf(c)] ?? 0;
@@ -100,7 +100,7 @@ export function newHand(o) {
     let k = 0;
     for (let r = 0; r < size; r++) for (let i = 1; i <= n; i++) H.hands[(dealer + i) % n].push(d[k++]);
     if (game === 'sueca') { H.trumpCard = H.hands[dealer][size - 1]; H.trump = suitOf(H.trumpCard); H.trumpShown = true; }
-    else if (game === 'bisca') { H.trumpCard = d[k++]; H.trump = suitOf(H.trumpCard); H.trumpShown = true; H.stock = d.slice(k).concat([H.trumpCard]); }
+    else if (game === 'briscola') { H.trumpCard = d[k++]; H.trump = suitOf(H.trumpCard); H.trumpShown = true; H.stock = d.slice(k).concat([H.trumpCard]); }
     if (game === 'hearts') {
         if (H.pass) H.turn = -1; else heartsLead(H);
     }
@@ -172,7 +172,7 @@ export function play(H, seat, c) {
     return '';
 }
 export const trickFull = (H) => H.trick.length >= H.n;
-/** the full trick goes to its winner, who leads the next; bisca: everyone draws from the stock, the winner first */
+/** the full trick goes to its winner, who leads the next; briscola: everyone draws from the stock, the winner first */
 export function collect(H) {
     if (!trickFull(H)) return -1;
     const w = winningPlay(H).s;
@@ -181,7 +181,7 @@ export function collect(H) {
     if (H.past) H.past.push({ trick: H.trick, follow: mustFollow(H) });   // the tricks so far (the hard computer reads who showed out of a suit)
     H.trick = [];
     H.tricks += 1;
-    if (H.game === 'bisca' && H.stock.length) {
+    if (H.game === 'briscola' && H.stock.length) {
         for (let i = 0; i < H.n; i++) if (H.stock.length) {
             const c = H.stock.shift();
             H.hands[(w + i) % H.n].push(c);
@@ -196,7 +196,7 @@ export function takenPoints(H) { return H.taken.map((t) => t.reduce((a, c) => a 
 
 /**
  * The result of a finished hand.
- * Sueca and bisca: the points of each side (a pair at 4, a player at 2); more than 60 wins the hand: 61 to 90 one game,
+ * Sueca and briscola: the points of each side (a pair at 4, a player at 2); more than 60 wins the hand: 61 to 90 one game,
  * 91 to 119 two, all 120 four; 60 each is a draw. { pts: [a, b], win: side or -1, games }
  * Hearts: { pts: [per seat], moon: the seat that took all 26 (or -1), add: [what each seat adds] }
  */
@@ -268,14 +268,14 @@ function easyCpu(H, seat, L, rand) {
 
 // ---- hard: it remembers every card played and who showed out of a suit (and in hearts the 3 cards it passed), deals
 // the hidden cards in a few ways that fit all that, plays each of its cards to the end of the hand in every one of them
-// and keeps the card that does best; in the bisca for two, once the stock is empty, it sees every card and plays the end
+// and keeps the card that does best; in the briscola for two, once the stock is empty, it sees every card and plays the end
 // exactly; in hearts it also stops a player who is shooting the moon. The guesses are seeded by the position. ----
 const HARD_PLAYS = 1800, HARD_MIN = 4, HARD_MAX = 12;   // about 1800 cards played in its head per card picked: quick in Python too
 
 function hardCpu(H, seat, L) {
     const g = H.game;
     if (g === 'hearts') { const m = stopMoon(H, seat, L); if (m >= 0) return m; }
-    if (g === 'bisca' && H.n === 2 && !H.stock.length && H.hands[0].length + H.hands[1].length <= 8) return exactEnd(H, seat, L);
+    if (g === 'briscola' && H.n === 2 && !H.stock.length && H.hands[0].length + H.hands[1].length <= 8) return exactEnd(H, seat, L);
     const normal = g === 'hearts' ? heartsCpu(H, seat, L) : trumpCpu(H, seat, L);
     const rand = seeded('hard|' + seat + '|' + H.moves + '|' + enc(H.hands[seat]) + '|' + enc(H.trick.map((t) => t.c)));
     const left = H.hands.reduce((a, h) => a + h.length, 0) + H.stock.length;
@@ -301,12 +301,12 @@ function voidsOf(H) {
 }
 
 /** a copy of the hand with the hidden cards dealt at random (rand), as they could be: the hands' sizes, the suits each
- * seat has shown out of, the trump card (the sueca dealer's while it shows, the bisca's last in the stock) and in hearts
+ * seat has shown out of, the trump card (the sueca dealer's while it shows, the briscola's last in the stock) and in hearts
  * the 3 cards this seat passed */
 function guessWorld(H, seat, rand) {
     const n = H.n, out = unseen(H, seat), fixed = Array.from({ length: n }, () => []), known = new Set();
     if (H.game === 'sueca' && H.trumpShown && H.dealer !== seat && out.includes(H.trumpCard)) { fixed[H.dealer].push(H.trumpCard); known.add(H.trumpCard); }
-    const trumpInStock = H.game === 'bisca' && H.stock.length > 0 && H.trumpShown;
+    const trumpInStock = H.game === 'briscola' && H.stock.length > 0 && H.trumpShown;
     if (trumpInStock) known.add(H.trumpCard);
     if (H.game === 'hearts' && H.pass && H.passed[seat]) {
         const to = passTo(H, seat);
@@ -314,14 +314,14 @@ function guessWorld(H, seat, rand) {
     }
     const voids = voidsOf(H);
     const need = H.hands.map((h, p) => (p === seat ? 0 : h.length - fixed[p].length));
-    need.push(H.game === 'bisca' ? H.stock.length - (trumpInStock ? 1 : 0) : 0);   // the stock: seat n
+    need.push(H.game === 'briscola' ? H.stock.length - (trumpInStock ? 1 : 0) : 0);   // the stock: seat n
     const free = shuffle(out.filter((c) => !known.has(c)), rand);
     let hands = null;
     for (let tries = 0; tries < 12 && !hands; tries++) hands = dealHidden(free, need, n, (p, c) => p === n || !voids[p][suitOf(c)], rand);
     if (!hands) hands = dealHidden(free, need, n, () => true, rand);
     const W = copyHand(H);
     for (let p = 0; p < n; p++) if (p !== seat) W.hands[p] = fixed[p].concat(hands[p]);
-    if (H.game === 'bisca') W.stock = hands[n].concat(trumpInStock ? [H.trumpCard] : []);
+    if (H.game === 'briscola') W.stock = hands[n].concat(trumpInStock ? [H.trumpCard] : []);
     return W;
 }
 function dealHidden(cards, need, n, ok, rand) {
@@ -353,14 +353,14 @@ function rollout(W, seat, c) {
     }
     return handValue(H, seat);
 }
-/** sueca and bisca: this side's points, and the games they win or lose; hearts: what the others add minus 3 times its own */
+/** sueca and briscola: this side's points, and the games they win or lose; hearts: what the others add minus 3 times its own */
 function handValue(H, seat) {
     const r = handResult(H);
     if (H.game === 'hearts') return r.add.reduce((a, x, i) => a + (i === seat ? -3 * x : x), 0);
     const side = H.n === 4 ? seat % 2 : seat;
     return r.pts[side] - r.pts[1 - side] + (r.win < 0 ? 0 : (r.win === side ? 1 : -1) * 15 * r.games);
 }
-/** the bisca for two with the stock empty: every card is known; the best end, card by card */
+/** the briscola for two with the stock empty: every card is known; the best end, card by card */
 function exactEnd(H, seat, L) {
     const value = (S) => {
         if (S.done) return handValue(S, seat);

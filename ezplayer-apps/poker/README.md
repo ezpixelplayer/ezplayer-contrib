@@ -79,7 +79,7 @@ seats along the top show their chips.
 Plain Node (22+), no dependencies, like the other ShowPlay games:
 - `rules.mjs`: the hand ranking (the best five of seven, and a quick version for the computer), the main pot and side pots, sharing a pot, how strong a hand is, the computer's choice;
 - `game.mjs`: the game hand by hand, round by round and its drawing on the lights;
-- the card table, the same in the three card games of this package (escopa, burro, poker), each app with its own copy:
+- the card table, the same in the three card games of this package (scopa, donkey, poker), each app with its own copy:
   `cards.mjs` (the cards as small numbers, the decks, the scrambled hands; the phone page includes it too),
   `cardsdraw.mjs` (cards on a matrix, the same look as the other ShowPlay card games: a white card with the rank in a
   3 x 5 font and the suit's pip, from 10 x 14 pixels; smaller cards show only the rank, down to 3 x 5),
@@ -126,5 +126,5 @@ Every part works on its own: only the sound, only the words, only the machine, o
 
 ## Changes
 
-- **Version 1:** the first version (card games package 3, with escopa, burro and poker; also in ShowPlay v63, the 🎴 Card table).
+- **Version 1:** the first version (card games package 3, with scopa, donkey and poker; also in ShowPlay v63, the 🎴 Card table).
 - **Version 1 (also):** 📽️ a projector or a screen: the new setting "How the matrix is seen" (Auto, LED lights, a projector or a screen). When EZPlayer's Virtual Matrix (EZPlayer 0.7 and later: Settings, Virtual Matrix) shows the matrix as a picture, on a projector or a TV over HDMI, a window for LED panel software or a browser, Auto sees it by itself; the app then draws with more pixels and with smooth letters instead of the square blocks that suit LEDs.
