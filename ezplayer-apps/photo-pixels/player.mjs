@@ -14,6 +14,7 @@
  * Settings come from the instance's private data key "settings".
  */
 
+import { accessOk } from './access.mjs';   // the "Access" setting: events from a network the host closed are dropped
 import { retire } from './retired.mjs';
 import { statsReporter } from './stats.mjs';
 import { withDisplay, gridMax } from './screen.mjs';
@@ -150,7 +151,7 @@ export async function run({ name, Game, cleanSettings, minSize }) {
                 const { events = [] } = await res.json();
                 for (const ev of events) {
                     since = Math.max(since, ev.id);
-                    if (ev.ts >= startedAt - 2000) handleEvent(ev);   // events queued before this process started are stale
+                    if (ev.ts >= startedAt - 2000 && accessOk(ev)) handleEvent(ev);   // events queued before this process started are stale
                 }
             } catch (e) {
                 if (quit) return;

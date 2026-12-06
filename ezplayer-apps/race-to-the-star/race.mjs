@@ -18,6 +18,7 @@
  * Settings come from the instance's private data key "settings".
  */
 
+import { accessOk } from './access.mjs';   // the "Access" setting: events from a network the host closed are dropped
 import { retire } from './retired.mjs';
 import { Ending, cleanEnd, colourName } from './ending.mjs';
 import { machinesOff } from './machine.mjs';
@@ -662,7 +663,7 @@ async function main() {
                 for (const ev of events) {
                     since = Math.max(since, ev.id);
                     // Events queued before this process started are stale.
-                    if (ev.ts >= startedAt - 2000) handleEvent(ev);
+                    if (ev.ts >= startedAt - 2000 && accessOk(ev)) handleEvent(ev);
                 }
             } catch (e) {
                 if (quit) return;

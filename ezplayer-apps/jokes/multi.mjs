@@ -18,6 +18,7 @@
  *   saveState(), restore() optional, kept in the instance's private "state" document
  */
 
+import { accessOk } from './access.mjs';   // the "Access" setting: events from a network the host closed are dropped
 import { retire } from './retired.mjs';
 import { groupsOf, showXml } from './models.mjs';
 import { statsReporter } from './stats.mjs';
@@ -98,7 +99,7 @@ export async function run({ name, App, cleanSettings }) {
                 const { events = [] } = await res.json();
                 for (const ev of events) {
                     since = Math.max(since, ev.id);
-                    if (ev.ts >= startedAt - 2000) handleEvent(ev);
+                    if (ev.ts >= startedAt - 2000 && accessOk(ev)) handleEvent(ev);
                 }
             } catch (e) {
                 if (quit) return;
