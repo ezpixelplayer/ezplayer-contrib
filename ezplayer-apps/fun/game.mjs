@@ -18,6 +18,7 @@ import { cleanEnd } from './ending.mjs';
 import { THEME } from './theme.mjs';
 import { SPRITES as SPRITES8, spriteCell } from './sprites.mjs';
 import { Anim, Text, Fx, FX_NAMES, PAL, hexRgb, hsv, plain, isBad, bigGlyph } from './lights.mjs';
+import { FrameArt } from './frames.mjs';
 import { playSound, busFor, readWav } from './audio.mjs';
 import { runMachine, dmxValues, dmxFrame, machineModes, MachineLink, MACHINE_HOWS, MACHINE_COLOURS } from './machine.mjs';
 
@@ -144,38 +145,13 @@ export function songsOf(folder) {
 }
 
 // ---------------------------------------------------------------------------- the matrix's animations ----
-/** the colours of the theme packs' photo frames */
-const FRAME_PALS = {
-    confetti: [[255, 60, 60], [255, 200, 60], [60, 160, 255], [80, 220, 100], [255, 110, 200], [170, 90, 255]], gold: [[255, 200, 60], [255, 230, 140], [255, 255, 255], [200, 150, 30]],
-    silver: [[200, 205, 220], [255, 255, 255], [150, 160, 190]], leaves: [[255, 120, 20], [200, 70, 10], [255, 190, 40], [150, 60, 20]], petals: [[255, 150, 200], [255, 255, 255], [255, 90, 160]],
-    spooky: [[255, 120, 0], [140, 60, 255], [80, 220, 60], [255, 120, 0]], pastel: [[255, 170, 210], [170, 220, 255], [255, 240, 150], [180, 255, 190], [210, 180, 255]],
-    babyblue: [[140, 200, 255], [255, 255, 255], [90, 160, 255]], babypink: [[255, 160, 200], [255, 255, 255], [255, 110, 170]], night: [[40, 60, 160], [255, 255, 255], [255, 200, 60]],
-    usa: [[255, 40, 40], [255, 255, 255], [50, 90, 255]],
-};
-
 class PhotoFrame extends Anim {
     constructor(w, h, style) {
         super(w, h);
         this.style = style; this.bw = Math.max(1, Math.floor(Math.min(w, h) / 7));
-        this.ring = [];
-        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (Math.min(x, y, w - 1 - x, h - 1 - y) < this.bw) this.ring.push([x, y]);
+        this.art = new FrameArt(w, h, style, this.bw);   // the same frames as Photo in pixels (frames.mjs): real shapes on a thick frame
     }
-    framePx(t) {
-        const { w, h, bw } = this;
-        this.ring.forEach(([x, y], n) => {
-            const d = Math.min(x, y, w - 1 - x, h - 1 - y), tw = 0.55 + 0.45 * Math.sin(t * 3 + n * 1.7);
-            let c;
-            if (this.style === 'snow') c = (n * 7) % 5 ? [150 * tw, 200 * tw, 255] : [255, 255, 255];
-            else if (this.style === 'hearts') c = (x + y) % 3 ? [255, 40 + 60 * tw, 110 + 60 * tw] : [255, 255, 255];
-            else if (this.style === 'stars') c = (n * 13) % 7 ? [255, 190 * tw, 0] : [255 * tw, 255 * tw, 200 * tw];
-            else if (this.style === 'santa') {
-                c = d === bw - 1 && bw > 1 ? [255, 255, 255] : [230, 0, 0];
-                if ((x < bw * 2 || x >= w - bw * 2) && (y < bw * 2 || y >= h - bw * 2)) c = (x + y) % 2 ? [0, 170, 40] : [255, 0, 0];
-            } else if (FRAME_PALS[this.style]) { const pal = FRAME_PALS[this.style], q = pal[(n * 7 + Math.floor(t * 2)) % pal.length]; c = q.map((v) => v * tw); }   // a theme pack's frame
-            else c = hsv(((x + y) / (w + h) - t * 0.3) % 1 + 1);
-            this.px(x, y, c);
-        });
-    }
+    framePx(t) { this.art.draw(t, (x, y, c) => this.px(x, y, c)); }
     frame(t) {
         this.buf.fill(0);
         if (t < 3) {
