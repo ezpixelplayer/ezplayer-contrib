@@ -117,6 +117,25 @@ export async function run({ name, Game, cleanSettings, minSize }) {
     const stats = statsReporter();   // what happened, for the host panel's statistics
     const usesSeen = {};
 
+    // v-heartbeat: a game that waits for players (Game.heartbeat) takes out a waiting player whose page has said nothing
+    // for AWAY_MS (the page was closed, the phone locked), as if they had pressed Leave: the page says "here" every few
+    // seconds while the game waits, so a game is no longer kept waiting for someone who has gone
+    const AWAY_MS = 30000;
+    const heard = new Map();   // phone -> the last time it was heard
+    const awayCheck = (now) => {
+        if (!Game.heartbeat || !['waiting', 'lobby'].includes(game.phase) || !Array.isArray(game.players)) return;
+        for (const p of [...game.players]) {
+            const id = p && typeof p === 'object' ? p.id : null;
+            if (typeof id !== 'string' || /^(cpu|body)/.test(id)) continue;   // the computer, the body sensor's people
+            if (!heard.has(id)) { heard.set(id, now); continue; }
+            if (now - heard.get(id) > AWAY_MS) {
+                heard.delete(id);
+                try { note(id, game.handle(id, { type: 'quit' }, now) || 'You were away, so you left the game.'); } catch (e) { console.log(`away: ${e.message}`); }
+            }
+        }
+        if (heard.size > 5000) for (const [k, t] of heard) if (now - t > 600000) heard.delete(k);
+    };
+
     const handleEvent = (ev) => {
         const d = ev?.data;
         if (!d || typeof d !== 'object') return;
@@ -125,6 +144,8 @@ export async function run({ name, Game, cleanSettings, minSize }) {
         if (d.type === 'input') return;
         const client = typeof ev.client === 'string' && ev.client ? ev.client : null;
         if (!client) return;
+        heard.set(client, Date.now());
+        if (d.type === 'here') return;   // a waiting phone saying it is still there
         if ((Game.startTypes ?? ['new']).includes(d.type) && !config) return note(client, configError);
         note(client, game.handle(client, d, Date.now()));
     };
@@ -225,6 +246,7 @@ export async function run({ name, Game, cleanSettings, minSize }) {
             } catch { /* tried again in a moment */ }
         }
         game.step(Date.now());
+        awayCheck(Date.now());
         // visitors' uses the app counted (game.usesBy: { what: total }), sent to the host panel as they grow
         for (const [w, n] of Object.entries(game.usesBy ?? {})) { const add = n - (usesSeen[w] ?? 0); if (add > 0) { stats.use(add, w === '_' ? '' : w); usesSeen[w] = n; } }
         if (game.phase !== endPhase) {

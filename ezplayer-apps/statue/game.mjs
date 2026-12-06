@@ -72,6 +72,7 @@ const NO_SENSOR = 'The body sensor is not answering: play with the phone in your
 const rgb = (h) => [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
 
 export class Game {
+    static heartbeat = true;   // a waiting player whose page was closed is taken out (player.mjs)
     constructor(s, rnd = Math.random) { this.s = s; this.rnd = rnd; this.id = 0; this.statusMs = 200; this.w = 32; this.h = 16; this.reset(); }
 
     size(w, h) { this.w = w; this.h = h; }

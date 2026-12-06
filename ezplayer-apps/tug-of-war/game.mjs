@@ -43,6 +43,7 @@ export const END_TEXTS = {"endWinText": "{winner} wins!", "endLoseText": "The co
 export function cleanSettings(raw) { return cleanEnd(raw, cleanGame(raw), END_TEXTS); }
 
 export class Game {
+    static heartbeat = true;   // a waiting player whose page was closed is taken out (player.mjs)
     static startTypes = ['new'];
     statusMs = 250;
 

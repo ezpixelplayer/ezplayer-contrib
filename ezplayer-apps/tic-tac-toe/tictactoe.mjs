@@ -123,12 +123,28 @@ async function main() {
     const startedAt = Date.now();
     const note = (client, text) => { if (client && text) notices.set(client, { text, at: Date.now() }); };
 
+    // v-heartbeat: a player waiting for a friend whose page has said nothing for AWAY_MS (closed, the phone locked) is
+    // taken out as if they had pressed Leave; the page says "here" every few seconds while it waits
+    const AWAY_MS = 30000;
+    const heard = new Map();
+    const awayCheck = (now) => {
+        if (game.phase !== 'waiting') return;
+        for (const p of [...game.players]) {
+            if (!p || typeof p.id !== 'string' || p.id === 'cpu') continue;
+            if (!heard.has(p.id)) { heard.set(p.id, now); continue; }
+            if (now - heard.get(p.id) > AWAY_MS) { heard.delete(p.id); game.quit(p.id, now); note(p.id, 'You were away, so you left the game.'); }
+        }
+        if (heard.size > 5000) for (const [k, t] of heard) if (now - t > 600000) heard.delete(k);
+    };
+
     const handleEvent = (ev) => {
         const d = ev?.data;
         if (!d || typeof d !== 'object') return;
         const client = typeof ev.client === 'string' && ev.client ? ev.client : null;
         if (!client) return;
         const now = Date.now();
+        heard.set(client, now);
+        if (d.type === 'here') return;   // a waiting phone saying it is still there
         if (d.type === 'new') {
             if (game.phase === 'waiting' || game.phase === 'playing') note(client, 'A game is already on. Wait for it to end.');
             else if (!pending) pending = { client, data: d };
@@ -214,6 +230,7 @@ async function main() {
         }
 
         game.step(now);
+        awayCheck(now);
         if (game.phase !== endPhase) {
             endPhase = game.phase;
             if (endPhase === 'finished') { try { stats.game(game.statResult()); } catch (e) { console.log('stats:', e.message); } }
