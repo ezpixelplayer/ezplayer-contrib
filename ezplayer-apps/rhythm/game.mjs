@@ -72,6 +72,7 @@ const day = (now) => { const d = new Date(now); return `${d.getFullYear()}-${Str
 const newPlayer = (id, name) => ({ id, name, score: 0, combo: 0, maxCombo: 0, perfect: 0, good: 0, hit: new Set(), last: -1, left: false });
 
 export class Game {
+    static heartbeat = true;   // a waiting player whose page was closed is taken out (player.mjs)
     constructor(s) {
         this.s = s; this.id = 0; this.statusMs = 300; this.w = 16; this.h = 16; this.best = []; this.bestDay = '';
         this.play = playSound;     // the tests put a stand-in here
