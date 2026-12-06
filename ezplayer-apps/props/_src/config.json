@@ -9,7 +9,6 @@
   {"section": "The props"},
   {"id": "props", "type": "textarea", "label": "Props, one a line: icon name | models or groups, separated by commas | across (optional)", "default": "", "hint": "Up to 12 props, 64 models each. A group adds all its models. Without \"across\" each model does the same (a pair of wings); with it, one effect runs over all the models together (a row of arches). A model whose name ends in Left / Right (or L / R) is a wing: the effects start from its body."},
   {"id": "picker", "type": "models", "for": "props", "lines": true, "label": "The show's models and groups"},
-  {"section": "Choices for visitors"},
   {"section": "📸 Photo mode"},
   {"id": "photo", "type": "check", "text": "Visitors can light a prop for a photo: a still look that photographs well, a 3-2-1 count, then the prop held still", "default": true},
   {"id": "photoSecs", "type": "number", "label": "Seconds the prop stays still for the photo", "min": 5, "max": 60, "default": 12, "when": {"photo": true}},

@@ -74,7 +74,7 @@
     let t = s.message || '';
     const minePos = props.map((q) => q.queue.indexOf(me));
     const on = props.findIndex((q) => q.now && q.now.id === me);
-    if (on >= 0) t = props[on].now.photo ? `📸 Your ${props[on].n} is ready for your photo!` : `✨ Your ${props[on].n} is lighting up now!`;
+    if (on >= 0) t = props[on].now.photo ? (Date.now() + skew < props[on].now.shotAt ? `📸 Get ready: your ${props[on].n} counts 3, 2, 1…` : `📸 Your ${props[on].n} is ready for your photo!`) : `✨ Your ${props[on].n} is lighting up now!`;
     else if (minePos.some((x) => x >= 0)) { const i = minePos.findIndex((x) => x >= 0); t = minePos[i] === 0 ? `Your ${props[i].n} is next!` : `Your ${props[i].n} is number ${minePos[i] + 1} in line.`; }
     else if (p && p.now && !s.queueMode) t = `${p.n} is busy; yours will replace it.`;
     say(t);
