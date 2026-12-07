@@ -384,8 +384,11 @@ export class Game {
 
     drawText(s, h, t, color, now) {
         const pos = (t * s.houseSpeed) % h.pass;   // from the right end to the left end, again for each pass
+        const x0 = Math.round(h.pass - h.lay.cols.length - pos);   // the text's first column (as Scene.frame puts it)
         return { t: now / 1000, bg: s.houseBg, bgColor: hexRgb(s.bgColor), dim: s.bgDim / 100,
-            text: { lay: h.lay, top: h.top, pos, colour: letterColours(s.letters, hexRgb(s.col1), hexRgb(s.col2), hexRgb(color ?? s.col1)) } };
+            text: { lay: h.lay, top: h.top, pos, colour: letterColours(s.letters, hexRgb(s.col1), hexRgb(s.col2), hexRgb(color ?? s.col1)) },
+            // only the drops near the text: the rest of the house keeps the show (RGBA leases, house.mjs)
+            window: s.span === 'text' ? { from: x0, to: x0 + h.lay.cols.length - 1, fade: s.fadeDrops } : null };
     }
 
     /** the settings page's test: each model in its own colour with its number for 4 s (the order, and that all are there), then a sample text */
