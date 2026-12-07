@@ -363,7 +363,7 @@ export class Game {
     houseText(p, text, s, lt = {}) {   // lt: the visitor's letters { font, style }
         const rib = p.house.ribbonFor(s);
         if (!rib || !rib.W) return null;
-        const lay = layoutText(text, rib.rows, { font: lt.font, style: lt.style }), pass = rib.W + lay.cols.length;
+        const lay = layoutText(s.caps ? String(text).toUpperCase() : text, rib.rows, { font: lt.font, style: lt.style }), pass = rib.W + lay.cols.length;
         return { lay, top: Math.max(0, Math.floor((rib.rows - lay.h) / 2)), pass, secs: pass / s.houseSpeed * s.houseTimes };
     }
 

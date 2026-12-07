@@ -13,7 +13,7 @@
 export const MAX_PLACES = 8;
 export const KINDS = ['text', 'gif', 'fx', 'draw'];
 /** how the house looks: the defaults of a new house place (a theme pack gives its own two colours) */
-export const HOUSE_DEFAULTS = { house: '', outlines: '', houseOrder: 'pos', sides: 'along', reverse: false, letterRows: 'common', letters: 'alt',
+export const HOUSE_DEFAULTS = { house: '', outlines: '', houseOrder: 'pos', sides: 'along', reverse: false, letterRows: 'common', letters: 'alt', caps: false,
     col1: 'ff2a2a', col2: '39d353', houseBg: 'snow', bgColor: 'ffd9a0', bgDim: 35, between: 'show', houseSpeed: 8, houseTimes: 1 };
 const ONE_OF = { houseOrder: ['list', 'pos'], sides: ['along', 'street'], letters: ['alt', 'one', 'rainbow'], houseBg: ['snow', 'twinkle', 'rainbow', 'steady', 'none'], between: ['show', 'bg', 'rainbow'] };
 const int = (v, lo, hi, d) => (typeof v === 'number' && Number.isFinite(v) ? Math.round(Math.min(hi, Math.max(lo, v))) : d);
@@ -35,7 +35,7 @@ export function cleanHouse(raw, d = HOUSE_DEFAULTS) {
     if (!raw || typeof raw !== 'object') return s;
     for (const [k, list] of Object.entries(ONE_OF)) if (list.includes(raw[k])) s[k] = raw[k];
     for (const k of ['house', 'outlines']) if (typeof raw[k] === 'string') s[k] = namesOf(raw[k]).join(', ');
-    if (typeof raw.reverse === 'boolean') s.reverse = raw.reverse;
+    for (const k of ['reverse', 'caps']) if (typeof raw[k] === 'boolean') s[k] = raw[k];
     const lr = String(raw.letterRows ?? '');
     if (lr === 'common' || lr === 'shortest') s.letterRows = lr; else if (/^\d+$/.test(lr) && +lr >= 3 && +lr <= 12) s.letterRows = +lr;
     for (const k of ['col1', 'col2', 'bgColor']) s[k] = colour(raw[k], s[k]);

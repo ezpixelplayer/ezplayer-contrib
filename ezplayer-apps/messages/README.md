@@ -102,6 +102,8 @@ house as the only place the phones' page says "🏠 Showing along the house".
   5 or 6 rows small 3 x 5 letters, 3 or 4 rows "dots".
 - **Letter colours**: two colours, one letter each (red and green by default), one colour (the one the visitor
   picked) or rainbow.
+- **Capital letters only** (off by default): every message along the house in capitals, however it was typed;
+  capitals are easier to read on icicles, and visitors seldom think to type them.
 - **Background on the icicles**: falling snow (flakes running down each drop), twinkle, rainbow, a steady colour or
   none, at a lower **brightness while a message goes by** (35 %) and full between messages.
 - **Between messages**: the house goes back to the show (no lease), the background goes on, or the background with a
@@ -180,3 +182,4 @@ Picking up to 3 pictures in a row (ShowPlay's page could queue three at once); h
 - **Version 20:** 💬 a **log of what visitors send** on the host panel (version 8 or later): every message, picture, effect and drawing, with the time, the phone (its page's own id; apps do not get the address), whether it came on the home network or through the internet, where it was asked for and what happened to it (sent to the lights, or the reason the phone was told). Messages are logged as typed, before the word filter. While no panel runs the app keeps the latest 200 and sends them when one does, apart from the 50 statistics reports.
 - **Version 21:** 🤖 the **AI check** (under ⚙️ More settings): visitors' own messages that pass the word filter can be judged by Claude before they go in line, with your own instructions; the phone shows "🔎 Checking your message…" meanwhile, and the host panel's log shows the AI's reason. What to do when it gives no answer is a setting (refuse, or the word filter alone). Off by default.
 - **Version 22:** what a phone is told is up to you: **What a phone is told when its message is blocked** (by the word filter or the AI check) and, with the AI check, **when the AI gave no answer** (for example "🎅 That one's on Santa's naughty list!" and "🧝 The elves are too busy to check messages right now"). The host panel's log still says which check blocked it.
+- **Version 23:** **Capital letters only** on each house place: messages along the house in capitals, easier to read on icicles (off by default).

@@ -46,6 +46,7 @@ const HOUSE_FIELDS = [
       hint: 'With the most common length, shorter drops show only the top rows of the letters. 7 rows or more: the big letters; 5 or 6: small letters; 3 or 4: dots.' },
     { id: 'reverse', type: 'check', text: 'Swap left and right (if the text runs the wrong way along the house)' },
     { id: 'letters', type: 'select', label: 'Letter colours', options: [['alt', 'Two colours, one letter each'], ['one', 'One colour (the one the visitor picked)'], ['rainbow', 'Rainbow']] },
+    { id: 'caps', type: 'check', text: 'Capital letters only (easier to read on icicles; visitors seldom think to type them)' },
     { id: 'col1', type: 'color', label: 'First colour' },
     { id: 'col2', type: 'color', label: 'Second colour' },
     { id: 'houseBg', type: 'select', label: 'Background on the icicles', options: [['snow', 'Falling snow'], ['twinkle', 'Twinkle'], ['rainbow', 'Rainbow'], ['steady', 'A steady colour'], ['none', 'None (dark)']] },
