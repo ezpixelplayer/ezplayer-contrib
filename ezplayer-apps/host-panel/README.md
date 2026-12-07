@@ -36,6 +36,18 @@ is not from ShowPlay. Switched-on apps start by themselves (inside their schedul
 
 The ShowPlay app ids are put into the page when it is built (see below), so build it again when a ShowPlay app is added.
 
+## 💬 Messages from visitors
+
+The Messages app (version 20 or later) reports every request a visitor sends: a message, a picture, an effect or a
+drawing, sent to the lights or refused, and the panel keeps the latest 2000 in its private document `msglog`
+(`msglog-store.mjs`). The page shows them newest first, refreshing every few seconds: the time, the phone, 🏠 home network
+or ☁️ through the internet, what was sent (the words as typed, before the word filter, or the drawing itself), where it was
+asked for and what happened (the reason the phone was told when it was refused). **All / Sent to the lights / Refused**
+filter the list, a tap on a phone shows only that phone, and **⬇️ Download (CSV)** gives the whole log.
+
+A phone is the visitor's browser: the id its page keeps (a new one after clearing the site's data or in a private
+window). Apps are not given the visitor's address, so the log cannot show it.
+
 ## 📊 Statistics
 
 While the panel runs, every ShowPlay app reports to it (`stats.mjs` in each app): **a game played** (its players, the winner,
@@ -93,3 +105,4 @@ colour; its theme of the night starts on its own pack.
 - **Version 5:** the panel page warns when the panel's own process is stopped (then nothing is counted), with a button to start it; the apps now keep the reports they could not send while the panel was stopped and send them when it runs, and those count at the time they happened.
 - **Version 6:** 🔍 from a deep test of every app: statistics no longer break on an app named "constructor" or a "what" like "toString" (new or saved); the theme of the night lists jokes too.
 - **Version 7:** the statistics know the new card games (blackjack, crazy-eights, memory, sueca, briscola, hearts, scopa, donkey, poker) and their theme packs.
+- **Version 8:** 💬 **Messages from visitors**: what visitors send to the Messages app (version 20 or later), newest first: time, phone, 🏠 home network or ☁️ internet, the words (as typed, before the word filter), picture, effect or the drawing itself, where it was asked for and what happened (sent to the lights, or why not). Filter by sent / refused, tap a phone to see only that phone, and a CSV download. Kept in the private document `msglog` (the latest 2000, `msglog-store.mjs`).

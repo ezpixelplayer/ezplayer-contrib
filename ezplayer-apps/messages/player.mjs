@@ -140,8 +140,11 @@ export async function run({ name, Game, cleanSettings, minSize }) {
         if (!client) return;
         heard.set(client, Date.now());
         if (d.type === 'here') return;   // a waiting phone saying it is still there
-        if ((Game.startTypes ?? ['new']).includes(d.type) && !config) return note(client, configError);
-        note(client, game.handle(client, d, Date.now()));
+        const why = (Game.startTypes ?? ['new']).includes(d.type) && !config ? configError : game.handle(client, d, Date.now());
+        note(client, why);
+        // apps that keep a log of what visitors sent (messages) say what each request was; the host panel shows it
+        const entry = game.logEntry?.(d, why);
+        if (entry) stats.log({ ...entry, phone: client, via: ev.source });
     };
 
     void (async () => {

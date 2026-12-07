@@ -245,6 +245,23 @@ export class Game {
         return '';
     }
 
+    /**
+     * one line of the host panel's messages log (player.mjs sends it with the phone and how it came): what a phone asked
+     * for, where, and what happened to it (why: handle()'s answer, '' when it went in line). The words are the ones the
+     * visitor typed, before the filter, so the host sees what was blocked too.
+     */
+    logEntry(d, why) {
+        const kind = d?.type;
+        if (!KINDS.includes(kind)) return null;
+        const place = d.place === 'all' ? 'Everywhere' : d.place == null ? '' : (this.place(d.place)?.cfg.name ?? String(d.place));
+        const text = kind === 'text' ? String(d.text ?? '').replace(/\s+/g, ' ').trim()
+            : kind === 'fx' ? (FX_NAMES[d.fx] ?? String(d.fx ?? ''))
+            : kind === 'gif' ? (PACK.find((g) => g.f === d.f)?.n ?? String(d.f ?? '')) : '';
+        const px = kind === 'draw' && typeof d.px === 'string' && /^[0-8]{1,4096}$/.test(d.px) && Number.isInteger(d.w) && Number.isInteger(d.h) && d.w * d.h === d.px.length ? d.px : '';
+        return { what: WHAT[kind], text, place, ok: !why, result: why || 'Queued for the lights',
+            ...(px ? { drawing: { w: d.w, h: d.h, px, pal: PAL } } : {}) };
+    }
+
     next(p, now) {
         const it = p.queue.shift();
         if (!it) { p.cur = null; return; }
