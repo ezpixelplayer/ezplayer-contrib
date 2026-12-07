@@ -34,8 +34,12 @@ function gifOf(f) {
 }
 
 export const minSize = { w: 8, h: 5 };
+// what a phone is told when its message is refused (the word filter or the AI), and when the AI gave no answer: settings
+const REJECT_MSG = 'That message cannot be shown.';
+const AI_BUSY_MSG = 'That message cannot be checked right now. Try again later.';
 const DEFAULTS = { target: '', fps: 25, brightness: 100, theme: THEME.fx ?? 'xm', free: true, presets: THEME.presets ?? 'Merry Christmas!\nHappy holidays!\nHo ho ho!\nLet it snow!', badWords: '',
     textSecs: 15, fxSecs: 15, drawSecs: 15, gifSecs: 10, waitSecs: 20, queueMax: 10, gifAll: false,
+    rejectMsg: REJECT_MSG, aiBusyMsg: AI_BUSY_MSG,
     aiCheck: false, aiUrl: AI_URL, aiKey: '', aiModel: AI_MODEL, aiPrompt: AI_PROMPT, aiSecs: 8, aiFail: 'refuse' };
 // a new house place: the theme's two first colours for the letters
 const HOUSE = { ...HOUSE_DEFAULTS, col1: THEME.cols?.[0] ?? HOUSE_DEFAULTS.col1, col2: THEME.cols?.[1] ?? HOUSE_DEFAULTS.col2 };
@@ -55,6 +59,7 @@ export function cleanSettings(raw) {
     setBadExtra(s.badWords);   // the show's own blocked words, on top of the built-in Portuguese and English list
     for (const [k, lo, hi] of [['textSecs', 5, 120], ['fxSecs', 5, 120], ['drawSecs', 5, 120], ['gifSecs', 3, 120], ['waitSecs', 0, 600], ['queueMax', 1, 50]]) s[k] = num(raw[k], lo, hi, s[k]);
     // the AI check (ai.mjs): visitors' own messages are judged by an AI after the word filter
+    for (const k of ['rejectMsg', 'aiBusyMsg']) if (typeof raw[k] === 'string' && raw[k].trim()) s[k] = raw[k].replace(/\s+/g, ' ').trim().slice(0, 200);
     if (typeof raw.aiCheck === 'boolean') s.aiCheck = raw.aiCheck;
     if (typeof raw.aiUrl === 'string' && /^https?:\/\/\S+$/.test(raw.aiUrl.trim())) s.aiUrl = raw.aiUrl.trim();
     if (typeof raw.aiKey === 'string') s.aiKey = raw.aiKey.trim().slice(0, 300);
@@ -234,7 +239,7 @@ export class Game {
             const t = plain(String(d.text ?? '')).replace(/\s+/g, ' ').trim().slice(0, 40);
             if (!t) return 'Write a message first.';
             if (!this.s.free && !presetsOf(this.s).includes(t)) return 'Pick one of the messages.';
-            if (isBad(t)) return 'That message cannot be shown.';
+            if (isBad(t)) return this.s.rejectMsg;
             const c = Number.isInteger(d.color) && d.color >= 1 && d.color < PAL.length ? d.color : 1;
             item = { kind, label: t, text: t, color: PAL[c], font: fontOf(d.font), style: styleOf(d.style) };   // the visitor's letters (fonts.mjs)
         } else if (kind === 'fx') {
@@ -291,7 +296,7 @@ export class Game {
                 let why = '', result;
                 const ai = v.failed ? `AI check failed (${v.failed})` : `AI${v.cached ? ' (as before)' : ''}: ${v.reason || (v.ok ? 'OK' : 'not OK')}`;
                 if (!v.ok) {
-                    why = v.failed ? 'That message cannot be checked right now. Try again later.' : 'That message cannot be shown.';
+                    why = v.failed ? this.s.aiBusyMsg : this.s.rejectMsg;
                     result = v.failed ? `${ai}; refused` : ai;
                 } else {
                     const open = placeIds.map((id) => this.place(id)).filter((p) => p && !p.whyNot() && p.queue.length < this.s.queueMax);
@@ -317,7 +322,8 @@ export class Game {
             : kind === 'fx' ? (FX_NAMES[d.fx] ?? String(d.fx ?? ''))
             : kind === 'gif' ? (PACK.find((g) => g.f === d.f)?.n ?? String(d.f ?? '')) : '';
         const px = kind === 'draw' && typeof d.px === 'string' && /^[0-8]{1,4096}$/.test(d.px) && Number.isInteger(d.w) && Number.isInteger(d.h) && d.w * d.h === d.px.length ? d.px : '';
-        return { what: WHAT[kind], text, place, ok: !why, result: why || 'Queued for the lights',
+        const result = !why ? 'Queued for the lights' : kind === 'text' && why === this.s.rejectMsg ? 'Blocked by the word filter' : why;
+        return { what: WHAT[kind], text, place, ok: !why, result,
             ...(px ? { drawing: { w: d.w, h: d.h, px, pal: PAL } } : {}) };
     }
 
