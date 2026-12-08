@@ -76,7 +76,7 @@ export class House {
         const rib = this.ribbonFor(plan.s);
         if (!rib || !rib.W || !this.scene) return null;
         const bytes = this.scene.frame(plan.draw(this.scene, now));
-        return rib.maps.map((m, i) => ({ model: m.name, n: m.n, bytes: bytes[i] }));
+        return rib.maps.map((m, i) => ({ model: m.name, n: m.n, bytes: bytes[i], ch: bytes[i].length === m.n * 4 ? 4 : 3 }));
     }
 
     start(name) {
@@ -93,13 +93,14 @@ export class House {
     async loop(name) {
         const base = (process.env.EZP_API_URL ?? 'http://127.0.0.1:3000').replace(/\/$/, '');
         const json = { 'x-ezp-app-token': process.env.EZP_APP_TOKEN, 'content-type': 'application/json' };
-        const open = async (model) => {
+        const open = async (model, ch) => {
             // exclusive, with the app token: a model another app is using is refused with that app's name
             const r = await fetch(`${base}/api/ezp/overlays`, { method: 'POST', headers: json,
-                body: JSON.stringify({ model, format: 'nodes', name: `${name}: ${model}`, mode: 'exclusive', blend: 'replace', ttlMs: 8000 }), signal: within(5000) });
+                body: JSON.stringify({ model, format: 'nodes', ...(ch === 4 ? { channels: 4 } : {}), name: `${name}: ${model}`, mode: 'exclusive', blend: 'replace', ttlMs: 8000 }), signal: within(5000) });
             const o = await r.json().catch(() => ({}));
             if (!o.ok || !o.lease) throw new Error(o.error ?? `HTTP ${r.status}`);
-            return { id: o.lease.id, token: o.lease.token, frameBytes: o.lease.frameBytes, seq: 1, fails: 0 };
+            // a player without RGBA leases gives RGB ones: the alpha is left out (the whole house shows the message)
+            return { id: o.lease.id, token: o.lease.token, frameBytes: o.lease.frameBytes, ch, rgba: ch === 4 && o.lease.channels === 4, seq: 1, fails: 0 };
         };
         const close = (l) => fetch(`${base}/api/ezp/overlays/${l.id}?token=${l.token}`, { method: 'DELETE', signal: within(3000) }).catch(() => undefined);
         const closeAll = async () => { const ls = [...this.leases.values()]; this.leases.clear(); await Promise.all(ls.map(close)); };
@@ -108,12 +109,13 @@ export class House {
             try {   // one bad frame must not stop the house: the leases are opened again
                 const list = this.frames(t0) ?? [];
                 const k = (this.game.s.brightness ?? 100) / 100, seen = new Set();
-                await Promise.all(list.map(async ({ model, bytes }) => {
+                await Promise.all(list.map(async ({ model, bytes, ch }) => {
                     seen.add(model);
                     let l = this.leases.get(model);
+                    if (l && l.ch !== ch) { this.leases.delete(model); await close(l); l = null; }   // the setting changed: opened again with the other channels
                     if (!l) {
                         if (t0 - (this.failed.get(model) ?? 0) < 5000) return;
-                        try { l = await open(model); this.leases.set(model, l); console.log(`House lease ${l.id} on ${model}`); if (this.problems.some((p) => p.startsWith(`${model} could not be lit`))) this.key = ''; }   // lit again: its problem goes at the next build
+                        try { l = await open(model, ch); this.leases.set(model, l); console.log(`House lease ${l.id} on ${model}`); if (this.problems.some((p) => p.startsWith(`${model} could not be lit`))) this.key = ''; }   // lit again: its problem goes at the next build
                         catch (e) {
                             this.failed.set(model, t0); console.log(`Could not light ${model}: ${e.message}`);
                             // told on the settings page (another app holds the model, or the player refused it): not dark in silence
@@ -122,9 +124,10 @@ export class House {
                             return;
                         }
                     }
-                    const out = new Uint8Array(l.frameBytes);
-                    out.set(bytes.subarray(0, Math.min(bytes.length, out.length)));
-                    if (k < 1) for (let i = 0; i < out.length; i++) out[i] = out[i] * k;
+                    const out = new Uint8Array(l.frameBytes), lc = l.rgba ? 4 : 3;
+                    if (ch === lc) out.set(bytes.subarray(0, Math.min(bytes.length, out.length)));
+                    else for (let i = 0, j = 0; j + 2 < out.length && i + 2 < bytes.length; i += ch, j += lc) { out[j] = bytes[i]; out[j + 1] = bytes[i + 1]; out[j + 2] = bytes[i + 2]; }
+                    if (k < 1) for (let i = 0; i < out.length; i++) if (lc === 3 || i % 4 !== 3) out[i] = out[i] * k;   // the brightness: colours only, never the alpha
                     const r = await fetch(`${base}/api/ezp/overlays/${l.id}/frame?token=${l.token}&seq=${l.seq++}`, { method: 'PUT', headers: { 'content-type': 'application/octet-stream' }, body: out, signal: within(3000) }).catch(() => null);
                     if (r && r.ok) l.fails = 0;
                     else if ((r && r.status >= 400 && r.status < 500) || ++l.fails >= 3) {   // refused, or no answer three times: opened again in 5 s
