@@ -34,6 +34,7 @@ life.
 - **Lumps of coal** (on), **golden stars** (on), **a treat that falls back down costs a life** (off: harder when on).
 - **Two players**, **seconds to wait for a friend** (60), **seconds of result** (6).
 - **Frames per second** and **brightness**.
+- **Body sensor (optional)**: see *Ways to play* below.
 
 ## Play
 
@@ -46,9 +47,42 @@ dots in the top-right corner.
 Only one game at a time; while it is on, other phones watch and can start the next one when it ends. Between games
 the matrix goes back to the show. A game with no swipe for 45 s ends.
 
+## Ways to play (version 19)
+
+Under **Play with** the phone offers (the choice is kept on the phone; 👆 Swipe is the default):
+
+- **👆 Swipe**: as before, swipe on the pad across the treats.
+- **📱 Swing**: the phone is the handle of a sword. Its **tilt is the aim**, shown on the lights as a small cross in the
+  player's colour (white alone) and on the phone's pad: tilt it left or right to move the aim across the matrix, tip
+  the top up or down to move it up or down (25 degrees each way from the middle reach the edges; the way the phone is
+  held when New game or Join is tapped is the middle, and tapping the pad makes the way it is held now the middle
+  again). A **quick flick of the wrist** (the gyroscope feels it turning faster than about 200 degrees a second) is a
+  **swing**: a long slash through the aim (about the matrix's height long), in the direction of the flick: turning the
+  phone sideways (like a wiper, or a sweep) slashes level, a chop slashes upright, both together slash on a slant. The
+  aim used is where the phone pointed just before the flick (the flick turns the phone too), and a slash reaches a
+  little further than a swipe, so it is forgiving. Phones without a gyroscope use a quick push instead. It needs a
+  phone with a motion sensor and the page opened in **https** (browsers keep the motion sensor from plain http pages);
+  on an iPhone the visitor allows it once, when tapping New game or Join. The phone buzzes on each slash.
+- **🧍 Body**: with the body sensor (an ESP32 with an HLK-LD2450 radar, see `body-sensor/`). The radar gives where up to
+  3 people stand, not where a hand is, so a slice is **a quick move left or right** of the person (a step, a lunge, a
+  wide swing of the arms: about 20 cm in a third of a second, 7% of the play area's width). It slices **across the
+  player's whole lane** (alone, the whole matrix; two players, a half each, left and right, as in Catch the presents)
+  at the player's **row**, which follows the distance from the sensor: step nearer and the row goes down (85% of the
+  height at the near edge of the play area), step back and it goes up (20% at the far edge). A fixed middle band is
+  the simpler choice, but most treats peak in the top half and fall through the middle quickly, so a row the
+  player can move is more fun; it is smoothed (the radar's distance trembles) and shown on the lights as two marks at
+  each side of the lane. After a slice the next one can come after about half a second. Shown only when the sensor is
+  set up and answers; if it stops answering, a new game with the body is refused with "The body sensor is not
+  answering: play with a swipe or a swing."
+
+Body sensor settings (section **Body sensor**): its address (for example `192.168.1.80` or `showplay-sensor.local`),
+the width of the play area (3 m), where it starts and ends (0.5 m to 4 m from the sensor) and whether the sensor faces
+the players (on: their left is its right). `sensor.mjs` reads it 20 times a second during a game played with the body,
+and once a second otherwise so the phones know whether it answers.
+
 ## Events
 
-The page sends `new` (`mode`: `solo` or `friend`, `name`), `join` (`name`), `cut` (`p`: up to 12 points `[x, y]`,
+The page sends `new` (`mode`: `solo` or `friend`, `name`, `control`: `finger`, `swing` or `body`), `join` (`name`, `control`), `aim` (`x`, `y`: 0 to 1, the swing's aim, at most 5 a second), `swing` (`x`, `y`, `a`: the slash's angle in radians, 0 level), `cut` (`p`: up to 12 points `[x, y]`,
 0 to 1 across and down the pad, sent when the finger lifts or every 300 ms of a long swipe), `quit`.
 
 ## When someone wins or loses
@@ -102,3 +136,4 @@ Every part works on its own: only the sound, only the words, only the machine, o
 - **Version 16:** 🔍 from a test of everything: the settings page no longer shows or saves an odd saved matrix as "[object Object]", and long model names or long words no longer make the pages wider than a phone.
 - **Version 17:** 💓 a phone that opened a game and closed its page (or locked the phone) no longer keeps the game waiting: while the game waits for players, the page says "here" every 5 s, and a waiting player not heard from for 30 s is taken out as if they had pressed Leave (before, the game waited until the wait for a friend was over, up to 5 minutes).
 - **Version 18:** 🌐 a new setting, **Where visitors can use it** (under Access): both (as before), only phones on the show's Wi-Fi, or only through the show's page on the internet. Phones on the other one see a note saying where to open it, and what they send is not taken.
+- **Version 19:** new ways to play, next to the swipe (still the default): 📱 **swing** the phone like a sword (tilt to aim, flick to slash) and 🧍 the **body sensor** (a quick move left or right slices at a row set by the distance from the sensor). New settings: the body sensor's address, play area and direction. The `new` and `join` events carry `control`; new events `aim` and `swing`. See *Ways to play*.

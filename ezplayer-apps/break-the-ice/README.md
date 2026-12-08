@@ -1,0 +1,107 @@
+# Break the Ice
+
+*Made by Gregório Ribeiro (coristina).*
+
+A winter brick-breaker for one player on a matrix of the show: rows of ice blocks at the top, a sled at the bottom and
+a snowball bouncing between them. The phone steers the sled (a finger, tilting the phone, or the body sensor); break every block to reach the next wall of ice.
+
+## Install
+
+In the player, open the Apps tile and install from the contrib repository, or point it at this folder (the one
+holding `ezapp.json`). The player creates an instance and gives it a token. Open the instance's settings page (the
+gear on the Apps tile) on the home network so the models can be listed, pick the matrix and Save. Settings are saved
+to the instance's private `settings` document and re-read between games.
+
+## How it is built
+
+Plain Node (22+), no dependencies.
+- `game.mjs`: the rules, the physics and the drawing, with nothing about the player's API;
+- `sensor.mjs`: the optional body sensor (the same file as in Catch the presents, Pong and the other games that move);
+- `player.mjs`: the part that talks to the player, the same in every ShowPlay game app (settings, the matrix, the
+  phones' events, the overlay lease while a game is on, released between games, and the app's status);
+- `main.mjs`: starts the two together; `page/` is the phones' page and `config/` the settings page (built from `_src/`
+  with `node _tools/build.mjs break-the-ice`).
+
+The snowball moves in virtual time with sub-pixel positions, in small steps (never more than 0.4 of a field pixel)
+and one axis at a time, so even at the fastest levels it never passes through a block or the sled. On a big matrix,
+a projector or a screen the field is drawn with bigger "field pixels" and the snowball is a round, soft-edged ball at
+its exact place.
+
+## Configure
+
+- **Matrix**: any model at least 12 x 12 pixels; the field fills the matrix.
+- **Snowball speed** (slow, normal, fast; each level is 10% faster, up to 1.8 times), **lives** (3), **rows of ice
+  blocks** (5; fewer if the matrix is small), **golden presents with bonuses** (on).
+- **Longest game** (5 minutes) and **seconds of result** (8).
+- **Colours** of the ice, the thick ice, the sled and the snowball.
+- **Body sensor** (optional, see Ways to play).
+
+## Play
+
+Type a name and tap **New game**; the snowball blinks on the sled for 3 seconds, then flies up. Move the sled with the
+big **◀ / ▶** buttons (hold them), by sliding a finger on the strip (the sled follows the finger), or with the arrow
+keys. Where the snowball lands on the sled sets its angle: the middle sends it straight up, the ends send it off to the
+side (up to 60 degrees).
+
+- Light ice breaks with one hit (10 points); dark, thick ice needs two (5 + 25).
+- Golden presents (15 points) drop a bonus: catch it with the sled for a **wider sled** (15 s), a **slow ball** (10 s),
+  **extra snowballs** or an **extra life**.
+- Miss the snowball (all of them, with extra balls) and a life is gone; the next one waits on the sled for 1.5 s.
+- Break every block: 50 points times the level, and a new wall of ice (a frozen lake, a snowflake, a fir tree,
+  garlands, an igloo, then again with more thick ice), faster.
+
+The game ends when the lives run out or the time is up. Only one game at a time; while it is on, other phones see the
+score and can start the next game when it ends. Between games the matrix goes back to the show.
+
+## Ways to play
+
+Before **New game** the phone asks **Play with** (only when there is more than one way):
+- **👆 Finger** (the default): the ◀ / ▶ buttons, the slider strip or the arrow keys, as described above;
+- **📱 Tilt**: tilting the phone left and right moves the sled (the strip shows where it is). The way the phone is held
+  at the start is the middle. It needs a phone with a motion sensor and the page opened in **https** (browsers keep the
+  motion sensor from plain http pages); on an iPhone the visitor allows it once when tapping New game. When it cannot
+  work, the choice is not shown;
+- **🧍 Body**: with the body sensor (an ESP32 with an HLK-LD2450 radar, see `body-sensor/`): the sled follows the person
+  left and right in front of the lights (the person nearest the middle of the play area plays). Shown only when the
+  sensor is set up and answers; if it stops answering, a game with the body is refused with "The body sensor is not
+  answering: play with the finger or tilt."
+
+Body sensor settings (section **Body sensor**): its address (for example `192.168.1.80` or `showplay-sensor.local`;
+empty = no sensor), the width of the play area (3 m), where it starts and ends (0.5 m to 4 m from the sensor) and
+whether the sensor faces the players (on: their left is its right). `sensor.mjs` reads it 20 times a second during a
+game played with the body, and once a second otherwise, so the phones know it answers.
+
+## Events
+
+The page sends `new` (`name`, `control`: `finger`, `tilt` or `body`), `hold` (`d`: -1 left, 0 stop, 1 right), `go` (`x`: where the sled should go, 0 to 1,
+at most about 12 a second, from the slider or from tilting the phone; the app allows 20 a second from one phone), `quit`.
+The status carries `ctl` (how the game is played) and `sensor` (`on`, `ok`, `n`: people seen).
+
+## When someone wins or loses
+
+A section of the settings, **🎉 When someone wins or loses**, all off by default. Tick **When someone wins** and/or
+**When someone loses**, then the parts you want:
+
+- **🔊 Sound:** built in (a short fanfare for a win, a sad "wah wah wah waaah" for a loss, made by the app, no files
+  needed) or your own WAV files (one for a win, one for a loss, on the player computer). Volume, and where it plays:
+  the show's speakers through EZPlayer (at once, or mixed with the show's music), the computer's own speaker, or a
+  Raspberry Pi on the network running the ShowPlay speaker (`pi-speaker/`: its IP address and key).
+- **🗣️ Say the words out loud:** after the sound, the computer's own voice says the words (Windows and macOS have
+  voices; on Linux or a Raspberry Pi install `espeak-ng`). **Voice language** picks a voice of that language when the
+  computer has one (`en` by default; `pt` for Portuguese, for example Windows' "Helia" voice). No voice: only the sound.
+- **🔤 Write the words across the lights:** the words scroll once over the end of the game, on a darker picture.
+- **The words** can use `{winner}` (the player's name, or "The computer"), `{colour}` (the winner's colour as a word:
+  Red, Blue…) and `{score}`. Write them in any language.
+- **🫧 A machine** for a few seconds (bubbles, fog, snow, its lights…), reached in the same five ways as 🌨️ snow on
+  request in the fun app (a web address, or DMX through EZPlayer, DDP, Art-Net or E1.31; its README explains each way,
+  with wiring and safety): the DMX channels and seconds for a win, and for a loss (empty: the machine stays off; for
+  example only a red light), and a rest between two runs. With a web address the machine runs for a win, and for a loss
+  only when ticked.
+
+Every part works on its own: only the sound, only the words, only the machine, or everything.
+
+**In this game:** a new best score (since the app started) is a win with its own words; playing until the time is up is a win; running out of snowballs is a loss. Stopping does nothing.
+
+## Changes
+
+- **Version 1:** the first version.

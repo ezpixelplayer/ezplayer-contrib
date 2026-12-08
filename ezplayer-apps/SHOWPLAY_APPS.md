@@ -8,46 +8,54 @@ settings page on the home network.
 
 | App | Version | What visitors do | Ways to play |
 |---|---|---|---|
-| 🎁 **** | 20 | Catch the presents falling down a matrix in a sleigh, alone or against a friend; a golden star is 3, coal takes 2 off | 👆 finger · 📱 tilt · 🧍 body |
-| 🏓 **** | 20 | Pong on a matrix, against the computer or a friend | 👆 finger · 📱 tilt · 🧍 body |
-| 👾 **** | 20 | Defend the show from space invaders: move the ship, it fires | 👆 finger · 📱 tilt · 🧍 body |
-| 🍬 **** | 18 | Swipe to slice the Christmas treats thrown up a matrix, not the coal | 👆 finger (swipe) |
-| 🐍 **** | 18 | Steer a snake, eat the apples, don't hit the walls | 👆 arrows or swipes |
-| ⭕ **** | 18 | Tic-tac-toe on a matrix, against the computer or a friend | 👆 tap |
-| 🔴 **** | 18 | Four in a Row on a matrix, against the computer or a friend | 👆 tap |
-| 🟢 **** | 18 | Repeat the colours the lights show; one more each round | 👆 tap |
-| 🔢 **** | 17 | Party game for up to 8 phones: count how many times a colour flashes | 👆 tap |
-| 🌟 **** | 14 | Up to 8 phones race climbers up a tree or matrix (tap, sing, shake or run); the winner lights the star | 👆 tap · 🎤 voice · 📱 shake · 🏃 run |
-| 💬 **** | 19 | Send a message, an animated picture (73 GIFs), an effect or a drawing to the lights; up to 8 places at once (matrices and the house's icicles: roofline, gables, snow), each with its own line, a Where picker and ✨ Everywhere | — |
-| 📅 **** | 15 | Open one more door every day of December and see its surprise | — |
-| 🎄 **** | 31 | Hang decorations (baubles, candy canes, bells, presents…) with colours and effects, several at once; change the star's colour and effect, and the tree's colour | — |
-| 🎄 **** | 15 | Decorate the tree 2.0: pick a decoration, colour, effect and size, then drag it anywhere on the tree while it shows live on the real tree; colours with gamma and balance (colour test on the settings page) | 👆 drag |
-| 🎄 **** | 8 | Decorate the tree 3.0: EZPlayer's built-in Decorate the Tree game on the real tree: tap the tree and the decoration hangs at once; tap yours to change it, drag it to move it, ✕ to take it off (only your own); the built-in game's seven shapes, real pixel positions (360° and Tree 180 mega trees), colours for LEDs (colour test), waits kept by the app | 👆 tap / drag |
-| 😂 **** | 9 | Visitors ask for a joke from their phone; a narrator and two characters (singing models, or faces drawn on a matrix) tell it, each line scrolling on a matrix and said out loud in each character's voice; built-in jokes, the show's own, or new ones from JokeAPI (safe mode) | 👆 tap |
-| 🎁 **** | 21 | Photo frame, wheel of fortune, animals, paint by numbers, the bell, snow on request (web address or DMX, with modes and lights), treasure hunt, guess the song | — |
-| ✨ **** | 17 | Light up real models of the show (wings, arches, canes…) with an effect and colours | — |
-| 🎹 **** | 16 | Each model becomes a key on the phone: take turns playing the show like a keyboard | — |
-| 🎤 **** | 17 | Record a song; a singing model sings it on the show's speakers | — |
-| 🪢 **** | 15 | Two teams of phones tap as fast as they can; the rope moves to the side that pulls harder (alone: against the computer) | 👆 tap |
-| 📸 **** | 15 | Take a selfie and see it on a matrix in pixels, in a frame of the season; nothing is saved | 📸 camera |
-| 🖼️ **** | 8 | Visitors read a QR code and take a photo on their phone; it joins a wall of everyone's photos sliding across a matrix or LED screen, in Christmas frames, kept until the end of the season | 📸 camera |
-| 🎱 **** | 6 | Bingo for hundreds of guests: a card on each phone that marks itself, the numbers drawn on a matrix and said out loud, the LINE and BINGO winners on the lights (90, 75, 30 balls or custom) | 👆 tap |
-| 🃏 **** | 5 | Sueca, the Portuguese card game: four players in two pairs, each hand on its own phone, the trick, the trump (the dealer's last card) and the score on a matrix; 61, 91 and 120 points count 1, 2 and 4 games; the computer takes the empty seats | 👆 tap |
-| 🂡 **** | 5 | Briscola (the Portuguese Bisca): 2 players or two pairs, 3 cards in the hand (or 9: 9-card Briscola) drawn from the stock, the trump under the stock; the same points as the sueca; the computer takes the empty seats | 👆 tap |
-| ♥️ **** | 5 | Hearts (Copas): four players each for themselves, passing 3 cards, the queen of spades 13, shooting the moon, the lowest score at the limit wins; the computer takes the empty seats | 👆 tap |
-| 🃏 **** | 4 | Blackjack for every phone at once, no player limit: each guest plays their own hands against the dealer (hit, stand, double, split, surrender) with chips only, the dealer's cards big on a matrix and the players beside them; the most chips after the last round wins; classic or Spanish 21 (48-card decks, its bonuses) | 👆 tap |
-| 🎱 **** | 5 | Card games for 2 to 6 phones: Crazy Eights (Oito Louco), Mau-Mau and Splash (ShowPlay's own coloured cards); the hand on each phone, the discard pile, the suit asked and whose turn it is on a matrix; the computer plays the empty seats and anyone who leaves | 👆 tap |
-| 🧠 **** | 5 | The memory game: the cards lie face down on a matrix and the phones take turns to turn two over; alone, each for themselves or in 2 to 4 teams; pictures of the theme or the season (13 sets) | 👆 tap |
-| 🧹 **** | 5 | Scopa (Escoba de 15): 2 to 4 players, 3 cards on each phone, the table's cards big on a matrix; take cards adding up to 15 with yours, sweep the table for an scopa; most cards, coins, the 7 of coins, the setenta and the escopas score; the computer takes the empty seats | 👆 tap |
-| 🫏 **** | 5 | Donkey, the quick card game for children: 2 to 6 players follow the suit or draw from the deck, the trick big on a matrix; the last one with cards is the donkey (a donkey on the lights); the variants are settings; the computer takes the empty seats | 👆 tap |
-| ♠️ **** | 4 | Texas Hold'em with chips only (no money, nothing of value): 2 to 8 players, two cards on each phone with fold, check, call and raise, the shared cards and the pot on a matrix; blinds, side pots; the computer takes the empty seats and plays sensibly | 👆 tap |
-| 📝 **** | 13 | Leave your name and a short note; new notes scroll on a matrix and the book is read every few minutes | — |
-| 🥁 **** | 13 | Notes fall down a matrix in 4 coloured lanes to a beat the app makes itself; up to 4 phones tap the pads in time (judged on the phone, to the millisecond) | 👆 tap |
-| 🗽 **** | 13 | Musical statues: dance while the lights are green, freeze when they turn red; whoever moves is out (the body sensor or the phone in the hand sees it) | 🧍 body · 📱 phone |
-| 🎟️ **** | 12 | A prize draw: names, ticket numbers or visitors who join from their phone spin on a matrix and stop on the winner; the host draws from the settings page or a show button | — |
-| ⏱️ **** | 13 | A big countdown on a matrix to a moment (midnight, the couple's entrance, the finale), the last 10 seconds huge, then fireworks, a message, sound and a machine | — |
-| 🎛️ **** | 7 | For whoever runs the show: one page with every app (state, players now, on/off, start/stop) and "theme of the night" to switch on one pack and off the others. No visitors' page | — |
-| 🗓️ **** | 5 | For whoever runs the show: one page to give every app its times (the player's own schedules, so they work with Agenda off) and dates such as 1 Dec–6 Jan | — |
+| 🎁 **catch-the-presents** | 20 | Catch the presents falling down a matrix in a sleigh, alone or against a friend; a golden star is 3, coal takes 2 off | 👆 finger · 📱 tilt · 🧍 body |
+| 🏓 **pong** | 20 | Pong on a matrix, against the computer or a friend | 👆 finger · 📱 tilt · 🧍 body |
+| 👾 **space-invaders** | 20 | Defend the show from space invaders: move the ship, it fires | 👆 finger · 📱 tilt · 🧍 body |
+| 🍬 **slice-the-treats** | 19 | Swipe to slice the Christmas treats thrown up a matrix, not the coal | 👆 finger (swipe) · 📱 swing · 🧍 body |
+| 🐍 **snake** | 19 | Steer a snake, eat the apples, don't hit the walls | 👆 arrows or swipes · 📱 tilt · 🧍 body (steps) |
+| ⭕ **tic-tac-toe** | 18 | Tic-tac-toe on a matrix, against the computer or a friend | 👆 tap |
+| 🔴 **four-in-a-row** | 18 | Four in a Row on a matrix, against the computer or a friend | 👆 tap |
+| 🟢 **simon** | 18 | Repeat the colours the lights show; one more each round | 👆 tap |
+| 🔢 **count-the-colours** | 17 | Party game for up to 8 phones: count how many times a colour flashes | 👆 tap |
+| 🌟 **race-to-the-star** | 14 | Up to 8 phones race climbers up a tree or matrix (tap, sing, shake or run); the winner lights the star | 👆 tap · 🎤 voice · 📱 shake · 🏃 run |
+| 🧝 **elf-maze** | 1 | An elf eats the candy in a maze while four snowmen chase it; a star melts them and the elf can catch them | 👆 arrows or swipes · 📱 tilt · 🧍 body (steps) |
+| 🧊 **break-the-ice** | 1 | A sled and a snowball break walls of ice; golden presents drop bonuses (wide sled, slow ball, more balls, a life) | 👆 finger · 📱 tilt · 🧍 body |
+| 🦌 **flying-reindeer** | 1 | One button for children: the reindeer flies between chimneys and icicles (Little kids, Normal, Hard) | 👆 tap · 📱 flick · 🧍 body (a step = a hop, or near = high) |
+| 🛷 **sleigh-dash** | 1 | Drive a sleigh down a snowy road, dodge trees, snowmen and rocks, catch presents; alone or two sleighs | 👆 finger · 📱 tilt · 🧍 body |
+| 🎯 **hit-the-lights** | 1 | A prop of the show lights up: tap its button before it goes dark (bad red targets, a duel of two phones) | 👆 tap · 🧍 body (run to the prop) |
+| ⚫ **checkers** | 1 | Checkers (Damas), international / Portuguese or English rules, against the computer or a friend | 👆 tap |
+| 🚢 **sea-battle** | 1 | The ship game: each phone hides its fleet, the matrix shows only the shots; against the computer or a friend | 👆 tap |
+| 🪜 **ladders-and-slides** | 1 | Ladders and slides (Sobe e desce) for 2 to 4 phones and the computer: roll, climb the candy canes, slide down the ice | 👆 tap · 📱 shake to roll |
+| 💬 **messages** | 19 | Send a message, an animated picture (73 GIFs), an effect or a drawing to the lights; up to 8 places at once (matrices and the house's icicles: roofline, gables, snow), each with its own line, a Where picker and ✨ Everywhere | — |
+| 📅 **advent-calendar** | 15 | Open one more door every day of December and see its surprise | — |
+| 🎄 **decorate-the-tree** | 31 | Hang decorations (baubles, candy canes, bells, presents…) with colours and effects, several at once; change the star's colour and effect, and the tree's colour | — |
+| 🎄 **decorate-the-tree-2** | 15 | Decorate the tree 2.0: pick a decoration, colour, effect and size, then drag it anywhere on the tree while it shows live on the real tree; colours with gamma and balance (colour test on the settings page) | 👆 drag |
+| 🎄 **decorate-the-tree-3** | 8 | Decorate the tree 3.0: EZPlayer's built-in Decorate the Tree game on the real tree: tap the tree and the decoration hangs at once; tap yours to change it, drag it to move it, ✕ to take it off (only your own); the built-in game's seven shapes, real pixel positions (360° and Tree 180 mega trees), colours for LEDs (colour test), waits kept by the app | 👆 tap / drag |
+| 😂 **jokes** | 9 | Visitors ask for a joke from their phone; a narrator and two characters (singing models, or faces drawn on a matrix) tell it, each line scrolling on a matrix and said out loud in each character's voice; built-in jokes, the show's own, or new ones from JokeAPI (safe mode) | 👆 tap |
+| 🎁 **fun** | 21 | Photo frame, wheel of fortune, animals, paint by numbers, the bell, snow on request (web address or DMX, with modes and lights), treasure hunt, guess the song | — |
+| ✨ **props** | 17 | Light up real models of the show (wings, arches, canes…) with an effect and colours | — |
+| 🎹 **play-the-lights** | 16 | Each model becomes a key on the phone: take turns playing the show like a keyboard | — |
+| 🎤 **sing** | 17 | Record a song; a singing model sings it on the show's speakers | — |
+| 🪢 **tug-of-war** | 16 | Two teams of phones tap as fast as they can; the rope moves to the side that pulls harder (alone: against the computer) | 👆 tap · 📱 shake · 🧍 body |
+| 📸 **photo-pixels** | 15 | Take a selfie and see it on a matrix in pixels, in a frame of the season; nothing is saved | 📸 camera |
+| 🖼️ **photo-wall** | 8 | Visitors read a QR code and take a photo on their phone; it joins a wall of everyone's photos sliding across a matrix or LED screen, in Christmas frames, kept until the end of the season | 📸 camera |
+| 🎱 **bingo** | 6 | Bingo for hundreds of guests: a card on each phone that marks itself, the numbers drawn on a matrix and said out loud, the LINE and BINGO winners on the lights (90, 75, 30 balls or custom) | 👆 tap |
+| 🃏 **sueca** | 5 | Sueca, the Portuguese card game: four players in two pairs, each hand on its own phone, the trick, the trump (the dealer's last card) and the score on a matrix; 61, 91 and 120 points count 1, 2 and 4 games; the computer takes the empty seats | 👆 tap |
+| 🂡 **briscola** | 5 | Briscola (the Portuguese Bisca): 2 players or two pairs, 3 cards in the hand (or 9: 9-card Briscola) drawn from the stock, the trump under the stock; the same points as the sueca; the computer takes the empty seats | 👆 tap |
+| ♥️ **hearts** | 5 | Hearts (Copas): four players each for themselves, passing 3 cards, the queen of spades 13, shooting the moon, the lowest score at the limit wins; the computer takes the empty seats | 👆 tap |
+| 🃏 **blackjack** | 4 | Blackjack for every phone at once, no player limit: each guest plays their own hands against the dealer (hit, stand, double, split, surrender) with chips only, the dealer's cards big on a matrix and the players beside them; the most chips after the last round wins; classic or Spanish 21 (48-card decks, its bonuses) | 👆 tap |
+| 🎱 **crazy-eights** | 5 | Card games for 2 to 6 phones: Crazy Eights (Oito Louco), Mau-Mau and Splash (ShowPlay's own coloured cards); the hand on each phone, the discard pile, the suit asked and whose turn it is on a matrix; the computer plays the empty seats and anyone who leaves | 👆 tap |
+| 🧠 **memory** | 5 | The memory game: the cards lie face down on a matrix and the phones take turns to turn two over; alone, each for themselves or in 2 to 4 teams; pictures of the theme or the season (13 sets) | 👆 tap |
+| 🧹 **scopa** | 5 | Scopa (Escoba de 15): 2 to 4 players, 3 cards on each phone, the table's cards big on a matrix; take cards adding up to 15 with yours, sweep the table for an scopa; most cards, coins, the 7 of coins, the setenta and the escopas score; the computer takes the empty seats | 👆 tap |
+| 🫏 **donkey** | 5 | Donkey, the quick card game for children: 2 to 6 players follow the suit or draw from the deck, the trick big on a matrix; the last one with cards is the donkey (a donkey on the lights); the variants are settings; the computer takes the empty seats | 👆 tap |
+| ♠️ **poker** | 4 | Texas Hold'em with chips only (no money, nothing of value): 2 to 8 players, two cards on each phone with fold, check, call and raise, the shared cards and the pot on a matrix; blinds, side pots; the computer takes the empty seats and plays sensibly | 👆 tap |
+| 📝 **guestbook** | 13 | Leave your name and a short note; new notes scroll on a matrix and the book is read every few minutes | — |
+| 🥁 **rhythm** | 13 | Notes fall down a matrix in 4 coloured lanes to a beat the app makes itself; up to 4 phones tap the pads in time (judged on the phone, to the millisecond) | 👆 tap |
+| 🗽 **statue** | 13 | Musical statues: dance while the lights are green, freeze when they turn red; whoever moves is out (the body sensor or the phone in the hand sees it) | 🧍 body · 📱 phone |
+| 🎟️ **raffle** | 12 | A prize draw: names, ticket numbers or visitors who join from their phone spin on a matrix and stop on the winner; the host draws from the settings page or a show button | — |
+| ⏱️ **live-countdown** | 13 | A big countdown on a matrix to a moment (midnight, the couple's entrance, the finale), the last 10 seconds huge, then fireworks, a message, sound and a machine | — |
+| 🎛️ **host-panel** | 7 | For whoever runs the show: one page with every app (state, players now, on/off, start/stop) and "theme of the night" to switch on one pack and off the others. No visitors' page | — |
+| 🗓️ **agenda** | 5 | For whoever runs the show: one page to give every app its times (the player's own schedules, so they work with Agenda off) and dates such as 1 Dec–6 Jan | — |
 
 **Ways to play**: 👆 finger on the phone; 📱 tilt: tilting the phone (needs the page in https); 🧍 body: the body
 sensor at the lights, see below.
@@ -180,3 +188,10 @@ sensor at the lights, see below.
 - **🌐 Where visitors can use each app (2026-12-06):** a new setting in every app with a visitors' page, under 🌐 Access: **both** (the default, as before), **only on the show's Wi-Fi** (phones on the same network as the player) or **only through the show's page on the internet** (the cloud). EZPlayer marks each phone's event with where it came from (`source` lan or cloud); the app drops events from the network it is closed to (`access.mjs`, the same in every app), and tells the phones in a public document (`access`), so a phone that opened it from the other place sees a note saying where to open it. Show inputs and cards always go through. Every app's version goes up by one.
 - **📸 Photo in pixels: sharp photos and real frames (2026-12-06, photo-pixels 14 and its theme packs, ShowPlay v73):** the phone sends the photo with as many squares as the inside of the frame has (up to 192 a side, 14000 in all; it was at most 40 a side), so faces are clear on a big matrix. On a frame 4 squares thick or more the frames are drawn with real shapes (snowflakes, hearts, stars, holly in Santa's corners, the packs' leaves, flowers, pumpkins, sparkles, confetti) instead of single squares that looked like noise, and the phone's preview shows the frame picked, as the lights will. In ShowPlay a big photo goes attached to the message, as the photo wall's.
 - **🖼️ Clean frames on middle matrices, the fun photo frame, Whole photo (2026-12-06, photo-pixels 15, fun 21 and their theme packs, ShowPlay v74):** frames of 2 or 3 squares (a matrix of about 18 to 35 squares on its short side) are a band with little motifs instead of single squares; fun's photo frame is drawn with the same frames; on the phone, **Whole photo** shows the whole photo on a blurred copy of itself (picked by itself for an upright selfie on a wide matrix) and the zoom starts at 1.
+- **🎮 Eight new games and more ways to play (2026-12-08, ShowPlay v76):** **elf-maze** (a maze chase: candy, four snowmen with
+  their own ways of chasing, stars that melt them), **break-the-ice** (a brick breaker of ice walls with bonuses), **flying-reindeer**
+  (one button for children), **sleigh-dash** (a top-down sleigh race, alone or two), **hit-the-lights** (a target game on the
+  show's props), **checkers**, **sea-battle** and **ladders-and-slides**. Every action game now has several ways to play,
+  chosen on the phone: 📱 tilt, shake, flick or swing, and 🧍 the body sensor (snake 19, tug-of-war 16, slice-the-treats 19 and
+  their theme packs too). ShowPlay v76 has the same eight games and ways to play (slowed down where the relay's delay
+  needs it; the body sensor is read by the bridge itself, so it keeps the apps' speed).

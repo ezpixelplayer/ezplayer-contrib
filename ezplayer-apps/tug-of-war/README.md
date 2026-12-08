@@ -23,6 +23,19 @@ holding `ezapp.json`). Open the instance's settings page on the home network, pi
 **Fair for small teams:** a team's pull is its taps **divided by how many players it has**, so three fast children
 can beat ten slow grown-ups.
 
+**Three ways to pull**, picked on each phone before New game / Join (👆 Tap is the default):
+
+- 👆 **Tap** the big button.
+- 📱 **Shake** the phone: how hard and how fast it is shaken (half each, as in Race to the star) becomes pulls, at most
+  8 a second, a bit less than a quick tapper, so shaking is fun but not an easy win. They go through the same limits
+  as taps. Needs a phone with a motion sensor and the page in https (an iPhone asks once).
+- 🧍 **Body** (only when a body sensor is set and answering): the people moving in front of the lights pull. The
+  radar's play area is split in two, like the rope: the **left half pulls for team 1, the right half for team 2**
+  (when only one team plays with the body, the whole area is theirs). Each person's movement (steps, running on the
+  spot, jumping about: the radar sees their spot wobble) counts, at most 8 pulls a second a person, and a half never
+  pulls more than 8 a second for each body player of that team, so a crowd is not stronger than the phones it
+  stands for. Halves match the rope on the lights, so the teams simply stand on their own side.
+
 **Alone?** If only one team has players, **the computer pulls the other side** (easy, normal or hard), or, with the
 computer off, the players are split into two teams.
 
@@ -38,12 +51,15 @@ name) and `{colour}`. When the computer wins, that counts as a loss.
 - **Team 1 and team 2**: their names (empty: their colour, e.g. "Red team") and colours.
 - **Seconds of pulling** (30), **how hard the rope is to move** (easy, normal, hard), **the computer** (off, easy,
   normal, hard), **most players** (16), **seconds to join** (20), frames per second and brightness.
+- **Body sensor (optional)**: its address (an ESP32 with an HLK-LD2450 radar, see body-sensor), the play area's width and
+  distances, and whether it faces the players. If it stops answering, the phones no longer offer 🧍 Body and a phone
+  asking for it is told to tap or shake.
 - **🎉 When someone wins or loses**: as in the other games (the fun README explains machines and DMX).
 
 ## How it is built
 
 Plain Node (22+), no dependencies: `game.mjs` (the teams, the rope, the drawing), `player.mjs` (the talking to the
-player, with the ending), `ending.mjs`, `audio.mjs` and `machine.mjs` (shared by every game), `main.mjs`. The phones
+player, with the ending), `ending.mjs`, `audio.mjs` and `machine.mjs` (shared by every game), `sensor.mjs` (the body sensor, shared with the games that use it), `main.mjs`. The phones
 send their taps in small batches four times a second; more than about 30 taps a second do not count.
 
 ## Changes
@@ -66,3 +82,4 @@ send their taps in small batches four times a second; more than about 30 taps a 
 - **Version 13:** 🔍 from a test of everything: the settings page no longer shows or saves an odd saved matrix as "[object Object]", and long model names or long words no longer make the pages wider than a phone.
 - **Version 14:** 💓 a phone that opened a game and closed its page (or locked the phone) no longer keeps the game waiting: while the game waits for players, the page says "here" every 5 s, and a waiting player not heard from for 30 s is taken out as if they had pressed Leave (before, the game waited until the wait for a friend was over, up to 5 minutes).
 - **Version 15:** 🌐 a new setting, **Where visitors can use it** (under Access): both (as before), only phones on the show's Wi-Fi, or only through the show's page on the internet. Phones on the other one see a note saying where to open it, and what they send is not taken.
+- **Version 16:** 📱🧍 more ways to pull, picked on each phone (👆 Tap stays the default): **shake the phone** (how hard and how fast, capped at 8 pulls a second and under the same limits as taps), or, with a **body sensor** (new settings, as in Catch the presents), **move in front of the lights**: the left half of the play area pulls for team 1, the right half for team 2, each person's movement counts, capped.
