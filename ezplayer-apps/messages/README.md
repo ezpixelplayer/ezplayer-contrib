@@ -92,7 +92,8 @@ house as the only place the phones' page says "🏠 Showing along the house".
   letters follow the eaves round the corners), or *squeezed as seen from straight in front* (only as wide as they look
   from the front; for a long side seen only from the front).
 - **Letters**: the visitors pick the font (Classic, Blocky, Small, Wide, Tall) and the style (Normal, Bold, Italic,
-  Outline, Underline) next to the colour; on a matrix and along the house. Letters too tall for the lights use the next
+  Outline, Underline) next to the colour; on a matrix and along the house. **Fonts visitors can pick** and **Styles visitors
+  can pick** (More settings) keep only the ones you tick, everywhere; with one ticked the phones do not ask. Letters too tall for the lights use the next
   smaller font; hollow (outline) letters need 14 rows (a matrix of 16 rows or more) and are bold below that.
 - Nothing to count or measure: the app reads where every pixel is (`targets?detail=nodes`), splits each icicle model
   into its drops, puts them in order along the house (a gap, like a door or the space before the garage, stays dark
@@ -188,3 +189,4 @@ Picking up to 3 pictures in a row (ShowPlay's page could queue three at once); h
 - **Version 22:** what a phone is told is up to you: **What a phone is told when its message is blocked** (by the word filter or the AI check) and, with the AI check, **when the AI gave no answer** (for example "🎅 That one's on Santa's naughty list!" and "🧝 The elves are too busy to check messages right now"). The host panel's log still says which check blocked it.
 - **Version 23:** **Capital letters only** on each house place: messages along the house in capitals, easier to read on icicles (off by default).
 - **Version 24:** along the house, a message can take **only the drops near it**: the rest of the icicles go on with the show, and the message fades in and out over 10 drops (a setting) each side, instead of the whole house going dark while it goes by.
+- **Version 25:** **Fonts visitors can pick** and **Styles visitors can pick**: only the ticked ones are offered (all by default); with only one, the phone does not ask (for example Classic Normal, the easiest to read on icicles).
