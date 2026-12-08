@@ -1,0 +1,64 @@
+// This code is copyrighted.  The copyright holder is determined as documented in the Github repository history.
+// This code is licensed under the Affero General Public License, version 3.0 or later.  Other licenses may be available from the copyright holders.
+
+/**
+ * Builds Light sabres' page/index.html and config/index.html from the built pages of Props of the show (the frame every
+ * ShowPlay page shares) and this folder's page.html, page.css, page.js, config.json and aim.js, for a checkout without
+ * the shared build tools (_tools/build.mjs). Running it twice gives the same pages.
+ *
+ *   node ezplayer-apps/light-sabres/_src/local-build.mjs
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const src = path.dirname(fileURLToPath(import.meta.url)), app = path.dirname(src), props = path.join(app, '..', 'props');
+const read = (p) => fs.readFileSync(p, 'utf8');
+const cut = (s, a, b) => { const i = s.indexOf(a), j = s.indexOf(b, i); if (i < 0 || j < 0) throw new Error(`not found: ${i < 0 ? a : b}`); return [s.slice(0, i), s.slice(i, j), s.slice(j)]; };
+const once = (s, a, b) => { if (s.split(a).length !== 2) throw new Error(`not once: ${a.slice(0, 60)}`); return s.replace(a, () => b); };
+const cfg = JSON.parse(read(path.join(src, 'config.json')));
+
+// ---- the visitors' page
+let p = read(path.join(props, 'page', 'index.html'));
+p = once(p, '<title>Props of the show</title>', `<title>${cfg.title}</title>`);
+p = once(p, '<h1>✨ Props of the show</h1>', `<h1>${cfg.icon} ${cfg.title}</h1>`);
+{ const [a, , c] = cut(p, '  .choose {', '</style>'); p = a + read(path.join(src, 'page.css')).replace(/\s*$/, '\n') + c; }
+{ const [a, , c] = cut(p, '<div class="panel">\n  <label>1. The prop</label>', '<div id="timer"></div>'); p = a + read(path.join(src, 'page.html')).replace(/\s*$/, '\n\n') + c; }
+{ const mark = "  let draw = () => {}, tickGame = () => '', onStatus = () => {};\n"; const [a, , c] = cut(p, mark, '  function render() {'); p = a + mark + read(path.join(src, 'page.js')).replace(/\s*$/, '\n\n') + c; }
+fs.writeFileSync(path.join(app, 'page', 'index.html'), p);
+
+// ---- the settings page
+let c = read(path.join(props, 'config', 'index.html'));
+c = once(c, '<title>Props of the show settings</title>', `<title>${cfg.title} settings</title>`);
+c = once(c, '<h1>✨ Props of the show settings</h1>', `<h1>${cfg.icon} ${cfg.title} settings</h1>`);
+c = c.replace(/<p class="hint">Visitors light up real models[^\n]*<\/p>/, () => `<p class="hint">${cfg.intro}</p>`);
+c = c.replace(/  const FIELDS = .*;\n/, () => `  const FIELDS = ${JSON.stringify(cfg.fields, null, 0)};\n`);
+c = c.replace(/  const BASIC = .*;\n/, () => `  const BASIC = ${JSON.stringify(cfg.basic)};\n`);
+c = once(c, '<div><label for="brightness">', '<div class="off"><label for="brightness">');   // DMX values: no brightness
+c = once(c, '</style>', `  #aimPad { width: 100%; max-width: 420px; aspect-ratio: 1; display: block; margin: 8px auto; border-radius: 12px; border: 1px solid var(--line); touch-action: none; }
+  .aimBtns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .aimBtns button { margin: 0; padding: 8px 12px; }
+  .aimBtns button.ghost, .aimBtns select, .aimBtns input { color: var(--text); background: #2a2140; border: 1px solid var(--line); width: auto; }
+  #aimRead { white-space: pre-wrap; font: 13px/1.4 ui-monospace, Consolas, monospace; color: var(--dim); }
+</style>`);
+c = once(c, '<div id="fields"></div>', `<div id="aimBlock" class="off">
+<h2>🎯 Aim and limits</h2>
+<p class="hint">Steer a real head, then set the edges of the box its beam may sweep: visitors move inside it, nowhere else (keep it clear of the neighbours' windows). Pick a head, press Start aiming (it lights white, or in the colour picked; a visitor holding it loses it), drag on the square or use the arrows, and set each edge where the beam should stop. Trace the box goes round it once to check.</p>
+<div class="aimBtns"><select id="aimHead"></select><button id="aimGo" type="button">🎯 Start aiming</button></div>
+<canvas id="aimPad" width="400" height="400"></canvas>
+<div id="aimRead"></div>
+<div class="aimBtns" style="margin-top:8px"><button class="ghost" id="aimL" type="button">◀</button><button class="ghost" id="aimR" type="button">▶</button><button class="ghost" id="aimU" type="button">▲</button><button class="ghost" id="aimD" type="button">▼</button>
+<select id="aimStep"><option value="32">tiny steps</option><option value="256" selected>small steps</option><option value="2048">big steps</option></select></div>
+<div class="aimBtns" style="margin-top:8px"><button id="aimSet_left" type="button">Left edge here</button><button id="aimSet_right" type="button">Right edge here</button><button id="aimSet_top" type="button">Top edge here</button><button id="aimSet_bottom" type="button">Bottom edge here</button></div>
+<div class="aimBtns" style="margin-top:8px"><button class="ghost" id="aimTrace" type="button">🔁 Trace the box</button><button class="ghost" id="aimClear" type="button">Clear this head's box</button></div>
+<label for="aimColour">Colour while aiming</label><div class="aimBtns"><select id="aimColour"></select></div>
+<label>Try a channel while aiming (to find the gobo, prism or flash values)</label>
+<div class="aimBtns"><input id="aimCh" type="number" min="1" max="512" placeholder="channel" style="width:110px"><input id="aimVal" type="number" min="0" max="255" placeholder="value" style="width:110px"><button class="ghost" id="aimTry" type="button">Try</button><button class="ghost" id="aimUntry" type="button">Stop trying</button></div>
+</div>
+<p class="hint" id="aimNote"></p>
+<div id="fields"></div>`);
+c = once(c, '  async function init() {', read(path.join(src, 'aim.js')).replace(/\s*$/, '\n') + '  async function init() {');
+c = once(c, '    fillPickers();\n', '    fillPickers();\n    aimInit();\n');
+c = c.replaceAll('➕ New prop', '➕ New light').replace('a whole prop line is made, with an icon and a name you can change. Tap more to add them to that prop.', 'a whole line is made, with an icon and a name you can change.');
+fs.writeFileSync(path.join(app, 'config', 'index.html'), c);
+console.log('built page/index.html and config/index.html');

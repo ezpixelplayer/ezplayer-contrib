@@ -1,0 +1,187 @@
+{
+ "title": "Light sabres",
+ "icon": "⚔️",
+ "min": [
+  1,
+  1
+ ],
+ "fps": 30,
+ "target": "none",
+ "intro": "Each visitor takes one of the show's moving heads, picks a colour and steers its beam across the sky with their phone (tilting it or with a finger on a pad) for a turn; others wait in line. A beam only moves inside the box you set for its head with the 🎯 aim tool below, so it never reaches the neighbours' windows; a head without a box is not offered. Between turns the heads go back to the show.",
+ "afterBuild": "light-sabres/_src/aim.js",
+ "fields": [
+  {
+   "section": "The lights"
+  },
+  {
+   "id": "heads",
+   "type": "textarea",
+   "label": "Lights visitors can take, one a line: name | moving head (empty: every moving head of the show, named Beam 1, Beam 2…)",
+   "default": "",
+   "placeholder": "🔦 Garage left | MH1"
+  },
+  {
+   "id": "picker",
+   "type": "models",
+   "for": "heads",
+   "lines": true,
+   "label": "The show's models"
+  },
+  {
+   "section": "Turns"
+  },
+  {
+   "id": "turnSecs",
+   "type": "number",
+   "label": "Seconds of a turn",
+   "min": 10,
+   "max": 600,
+   "default": 60
+  },
+  {
+   "id": "idleSecs",
+   "type": "number",
+   "label": "A turn ends when the light stands still this long (seconds)",
+   "min": 5,
+   "max": 120,
+   "default": 20,
+   "end": true
+  },
+  {
+   "id": "waitSecs",
+   "type": "number",
+   "label": "Each phone waits before taking a light again (seconds)",
+   "min": 0,
+   "max": 600,
+   "default": 10
+  },
+  {
+   "id": "queueMax",
+   "type": "number",
+   "label": "Most waiting in line for one light (0: no line)",
+   "min": 0,
+   "max": 20,
+   "default": 5,
+   "end": true
+  },
+  {
+   "section": "The beam"
+  },
+  {
+   "id": "dim",
+   "type": "number",
+   "label": "Brightness of a visitor's beam (%, the dimmer channel)",
+   "min": 10,
+   "max": 100,
+   "default": 100
+  },
+  {
+   "id": "follow",
+   "type": "number",
+   "label": "How quickly the beam follows the phone (1 slow and smooth, 20 at once)",
+   "min": 1,
+   "max": 20,
+   "default": 6,
+   "end": true
+  },
+  {
+   "id": "fixed",
+   "type": "textarea",
+   "label": "Channels held at a value while a visitor has a light: channel=value, separated by commas (channel 1 is the head's first)",
+   "default": "",
+   "placeholder": "5=0, 13=128",
+   "hint": "For example the pan / tilt speed channel at its fastest, or the focus. Channels not written here, nor steered by the app (pan, tilt, shutter, dimmer, colour, gobo and prism when switched on), keep what the sequence gives them (the lamp, the frost...). Find the values with the aim tool's \"Try a channel\"."
+  },
+  {
+   "section": "Extras for visitors"
+  },
+  {
+   "id": "strobeOn",
+   "type": "check",
+   "text": "⚡ Flash: a button that strobes the beam while it is held",
+   "default": false
+  },
+  {
+   "id": "strobeVal",
+   "type": "number",
+   "label": "Shutter channel value for the flash (see the fixture's manual)",
+   "min": 0,
+   "max": 255,
+   "default": 200,
+   "when": {
+    "strobeOn": true
+   }
+  },
+  {
+   "id": "goboOn",
+   "type": "check",
+   "text": "Patterns: visitors pick a gobo",
+   "default": false
+  },
+  {
+   "id": "gobos",
+   "type": "textarea",
+   "label": "Gobos, one a line: name = value of the gobo channel",
+   "default": "Open = 0",
+   "when": {
+    "goboOn": true
+   },
+   "hint": "The first is the one at the start of a turn. The values are in the fixture's manual; try them with the aim tool."
+  },
+  {
+   "id": "prismOn",
+   "type": "check",
+   "text": "🔷 Prism: visitors switch the prism on and off",
+   "default": false
+  },
+  {
+   "id": "prismVal",
+   "type": "number",
+   "label": "Prism channel value for \"on\"",
+   "min": 0,
+   "max": 255,
+   "default": 128,
+   "when": {
+    "prismOn": true
+   }
+  },
+  {
+   "section": "🌐 Access"
+  },
+  {
+   "id": "access",
+   "type": "select",
+   "label": "🌐 Where visitors can use it",
+   "options": [
+    [
+     "both",
+     "Both: on the show's Wi-Fi and through the show's page on the internet"
+    ],
+    [
+     "lan",
+     "🏠 Only on the show's Wi-Fi (phones on the same network as the player)"
+    ],
+    [
+     "cloud",
+     "🌍 Only through the show's page on the internet (the cloud)"
+    ]
+   ],
+   "default": "both",
+   "hint": "Phones opening it from the other place see a note saying where to open it, and what they send is not taken. Taken within a few seconds."
+  }
+ ],
+ "basic": [
+  "heads",
+  "picker",
+  "turnSecs",
+  "idleSecs",
+  "queueMax",
+  "strobeOn",
+  "strobeVal",
+  "goboOn",
+  "gobos",
+  "prismOn",
+  "prismVal",
+  "access"
+ ]
+}
