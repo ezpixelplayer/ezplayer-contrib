@@ -94,7 +94,8 @@ export class App {
     note(client, text) { this.notes.set(client, { text, at: Date.now() }); }
     head(name) { return this.heads.find((h) => h.name === name); }
     box(h) { return this.s.limits[h.name] ?? null; }
-    playable(h) { return !!this.box(h) && !(this.aim && this.aim.head === h.name); }
+    aiming(h) { return !!this.aim && this.aim.heads.includes(h.name); }
+    playable(h) { return !!this.box(h) && !this.aiming(h); }
     colourOf(h, k) {   // the visitor's colour: an index into the head's wheel (or the RGB colours)
         const cs = this.coloursOf(h);
         return cs[Number.isInteger(k) && k >= 0 && k < cs.length ? k : 0];
@@ -132,7 +133,7 @@ export class App {
         if (d.type !== 'take') return '';
         const h = this.head(String(d.h ?? ''));
         if (!h) return 'That light is not in the show any more.';
-        if (!this.playable(h)) return this.aim?.head === h.name ? 'The host is setting up that light. Try another one!' : 'That light is not ready yet.';
+        if (!this.playable(h)) return this.aiming(h) ? 'The host is setting up that light. Try another one!' : 'That light is not ready yet.';
         if (mine) return mine === h.name ? '' : 'You already have a light: let it go first.';
         const left = Math.ceil(((this.by.get(client) ?? -Infinity) + s.waitSecs * 1000 - now) / 1000);
         if (left > 0) return `You can take another light in ${left} s.`;
@@ -165,7 +166,8 @@ export class App {
         if (this.by.size > 500) for (const [c, at] of this.by) if (now - at > this.s.waitSecs * 1000) this.by.delete(c);
     }
 
-    /** the settings page's aim tool: { n, head, pan, tilt, c } (n changes each second while the page is aiming) */
+    /** the settings page's aim tool: { n, head, heads?, pan, tilt, c } (n changes each second while the page is aiming);
+     *  heads: the heads aimed together (the same pan and tilt, the edges set on them all at once), head among them */
     onLive(o, now) {
         if (!o || typeof o !== 'object' || typeof o.head !== 'string' || !Number.isInteger(o.n)) { if (this.aim && now - this.aimAt > AIM_MS) this.aim = null; return; }
         if (o.n !== this.aimN) { this.aimN = o.n; this.aimAt = now; }
@@ -173,11 +175,14 @@ export class App {
         const h = this.head(o.head);
         if (!h) { this.aim = null; return; }
         if (!Number.isInteger(o.pan) || !Number.isInteger(o.tilt)) return;   // a position that is not one: the head stays where it is (never 0)
-        const t = this.turns.get(h.name);
-        if (t && !t.end) this.endTurn(h.name, now, 'The host is setting up this light: your turn ended. Sorry!');
-        const q = this.queues.get(h.name) ?? [];
-        for (const x of q.splice(0)) this.note(x.client, 'The host is setting up that light: pick another one.');
-        this.aim = { head: h.name, pan: Math.max(0, Math.min(65535, o.pan)), tilt: Math.max(0, Math.min(65535, o.tilt)), c: o.c | 0, test: o.test && Number.isInteger(o.test.ch) && Number.isInteger(o.test.v) ? o.test : null };
+        const hs = [h, ...(Array.isArray(o.heads) ? o.heads : []).map((n) => this.head(n)).filter((x) => x && x !== h)];
+        for (const x of hs) {
+            const t = this.turns.get(x.name);
+            if (t && !t.end) this.endTurn(x.name, now, 'The host is setting up this light: your turn ended. Sorry!');
+            const q = this.queues.get(x.name) ?? [];
+            for (const y of q.splice(0)) this.note(y.client, 'The host is setting up that light: pick another one.');
+        }
+        this.aim = { head: h.name, heads: [...new Set(hs.map((x) => x.name))], pan: Math.max(0, Math.min(65535, o.pan)), tilt: Math.max(0, Math.min(65535, o.tilt)), c: o.c | 0, test: o.test && Number.isInteger(o.test.ch) && Number.isInteger(o.test.v) ? o.test : null };
     }
 
     step(now) {
@@ -200,7 +205,7 @@ export class App {
         const s = this.s, fixed = fixedOf(s.fixed), vals = new Map(), out = [];
         for (const h of this.heads) {
             let o = null;
-            if (this.aim && this.aim.head === h.name) {   // the host aiming: the head goes straight there, white (or the colour tried)
+            if (this.aiming(h)) {   // the host aiming: the head goes straight there, white (or the colour tried)
                 this.pos.set(h.name, { pan: this.aim.pan, tilt: this.aim.tilt });
                 o = { pan: this.aim.pan, tilt: this.aim.tilt, colour: this.colourOf(h, this.aim.c), dim: 0.6, fixed: { ...fixed, ...(this.aim.test ? { [this.aim.test.ch]: this.aim.test.v } : {}) } };
             } else {
@@ -240,13 +245,13 @@ export class App {
         return {
             heads: this.heads.map((h) => {
                 const t = this.turns.get(h.name);
-                return { id: h.name, n: h.label, ok: this.playable(h), setup: this.aim?.head === h.name,
+                return { id: h.name, n: h.label, ok: this.playable(h), setup: this.aiming(h),
                     now: t && !t.end ? { id: t.client, left: Math.max(0, Math.ceil((t.until - now) / 1000)), until: t.until } : null,
                     queue: (this.queues.get(h.name) ?? []).map((x) => x.client),
                     colours: this.coloursOf(h).map((c) => [c.hex, colourName(c.hex)]) };
             }),
             turnSecs: s.turnSecs, idleSecs: s.idleSecs,
-            aiming: this.aim ? { head: this.aim.head, pan: this.aim.pan, tilt: this.aim.tilt } : null,   // the settings page's aim tool sees the head follow
+            aiming: this.aim ? { head: this.aim.head, heads: this.aim.heads, pan: this.aim.pan, tilt: this.aim.tilt } : null,   // the settings page's aim tool sees the head follow
             strobe: s.strobeOn, prism: s.prismOn, gobos: s.goboOn ? gobosOf(s.gobos).map(([n]) => n) : [],
             notes,
         };

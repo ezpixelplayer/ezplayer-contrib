@@ -2,9 +2,11 @@
   // { head: { left, right, top, bottom } }, 16-bit pan and tilt values). While it aims, the page writes the private
   // document "aim" ({ n, head, pan, tilt, c, test }) at least once a second; the app lights that head (white, or the
   // colour picked) and lets it go 3 s after the page stops writing. A head without all four edges is not offered.
-  const AIM = { heads: [], limits: {}, head: '', pan: 32768, tilt: 32768, c: 0, on: false, n: 0, sent: 0, dirty: false, trace: null, test: null, st: null, stAt: 0, onAt: 0 };
+  const AIM = { heads: [], limits: {}, head: '', pan: 32768, tilt: 32768, c: 0, on: false, with: new Set(), n: 0, sent: 0, dirty: false, trace: null, test: null, st: null, stAt: 0, onAt: 0 };
   // the edges are set only while the app says it moves this head (the app not running: the instance off, or outside its schedule)
-  const following = () => AIM.on && AIM.st && AIM.st.aiming && AIM.st.aiming.head === AIM.head && Date.now() - AIM.stAt < 3000;
+  // (the heads aimed together too: the edges go to them all)
+  const group = () => [AIM.head, ...[...AIM.with].filter((n) => n !== AIM.head)];
+  const following = () => { const a = AIM.on && AIM.st && AIM.st.aiming; return !!a && a.head === AIM.head && group().every((n) => (a.heads || [a.head]).includes(n)) && Date.now() - AIM.stAt < 3000; };
   async function aimInit() {
     const box = el('aimBlock');
     if (app.apiBase === null) { el('aimNote').textContent = 'The aim tool works only on the home network (it needs the player\'s list of moving heads).'; return; }
@@ -15,9 +17,19 @@
     app.onStatus((s) => { AIM.st = s; AIM.stAt = Date.now(); aimLive(); });
     setInterval(aimLive, 500);
     const sel = el('aimHead');
-    sel.replaceChildren(...AIM.heads.map((h) => new Option(h.name + (AIM.limits[h.name] ? '  ✓ box set' : '  (no box yet)'), h.name)));
+    sel.replaceChildren(...AIM.heads.map((h) => new Option(h.name, h.name)));
     AIM.head = AIM.heads[0].name;
-    sel.addEventListener('change', () => { aimStop(); AIM.head = sel.value; aimHome(); aimDraw(); });
+    aimLabels();
+    sel.addEventListener('change', () => { aimStop(); AIM.head = sel.value; AIM.with.delete(AIM.head); aimWith(); aimHome(); aimDraw(); });
+    aimWith();
+    el('aimCopy').addEventListener('click', async () => {
+      const b = AIM.limits[AIM.head], to = group().slice(1);
+      if (!to.length) { el('aimNote').textContent = 'Tick the heads to copy the box to.'; return; }
+      if (!b || ['left', 'right', 'top', 'bottom'].some((e) => b[e] === undefined)) { el('aimNote').textContent = `${AIM.head} has no whole box to copy.`; return; }
+      if (!confirm(`Copy the box of ${AIM.head} to ${to.join(', ')}? Trace it on each to check its beam stays clear.`)) return;
+      for (const n of to) AIM.limits[n] = { ...b };
+      await aimSave(`Copied the box of ${AIM.head} to ${to.join(', ')}.`);
+    });
     const cols = () => { const w = aimDef()?.definition?.color; return w && w.colorWheelEntries ? w.colorWheelEntries : []; };
     const csel = el('aimColour');
     const fillCols = () => csel.replaceChildren(...cols().map((c, i) => new Option(`${i}: ${c.color}`, i)));
@@ -33,7 +45,7 @@
     });
     el('aimGo').addEventListener('click', () => { if (AIM.on) aimStop(); else { AIM.on = true; AIM.onAt = Date.now(); AIM.dirty = true; el('aimGo').textContent = '⏹ Stop aiming'; aimDraw(); } });
     for (const e of ['left', 'right', 'top', 'bottom']) el('aimSet_' + e).addEventListener('click', () => aimSet(e));
-    el('aimClear').addEventListener('click', async () => { if (!confirm(`Clear the box of ${AIM.head}? Visitors can no longer take it.`)) return; delete AIM.limits[AIM.head]; await aimSave(); });
+    el('aimClear').addEventListener('click', async () => { const g = group(); if (!confirm(`Clear the box of ${g.join(', ')}? Visitors can no longer take ${g.length > 1 ? 'them' : 'it'}.`)) return; for (const n of g) delete AIM.limits[n]; await aimSave(); });
     el('aimTrace').addEventListener('click', () => {
       const b = AIM.limits[AIM.head];
       if (!b || !AIM.on) { el('aimNote').textContent = b ? 'Start aiming first.' : 'Set all four edges first.'; return; }
@@ -44,6 +56,23 @@
     setInterval(aimTick, 100);
     window.addEventListener('pagehide', aimStop);
     aimDraw();
+  }
+  /** the other heads, to aim together with this one (one box for them all) or to copy its box to */
+  function aimWith() {
+    const others = AIM.heads.filter((h) => h.name !== AIM.head);
+    el('aimWithRow').classList.toggle('off', !others.length);
+    el('aimWith').replaceChildren(...others.map((h) => {
+      const l = document.createElement('label'), c = document.createElement('input');
+      c.type = 'checkbox'; c.checked = AIM.with.has(h.name);
+      c.addEventListener('change', () => { if (c.checked) AIM.with.add(h.name); else AIM.with.delete(h.name); AIM.dirty = true; aimLive(); });
+      l.append(c, ' ' + h.name); return l;
+    }));
+  }
+  function aimLabels() {
+    for (const o of el('aimHead').options) {
+      const b = AIM.limits[o.value], whole = b && ['left', 'right', 'top', 'bottom'].every((e) => b[e] !== undefined);
+      o.textContent = o.value + (whole ? '  ✓ box set' : b ? '  (box half set)' : '  (no box yet)');
+    }
   }
   const aimDef = () => AIM.heads.find((h) => h.name === AIM.head);
   function aimHome() {   // the middle of the box, or of the whole range
@@ -64,7 +93,7 @@
     const now = Date.now();
     if (!AIM.dirty && now - AIM.sent < 1000) return;
     AIM.dirty = false; AIM.sent = now;
-    app.put('private', 'aim', { n: ++AIM.n, head: AIM.head, pan: AIM.pan, tilt: AIM.tilt, c: AIM.c, test: AIM.test }).catch((e) => { el('aimNote').textContent = 'Could not reach the app: ' + e.message; });
+    app.put('private', 'aim', { n: ++AIM.n, head: AIM.head, heads: group(), pan: AIM.pan, tilt: AIM.tilt, c: AIM.c, test: AIM.test }).catch((e) => { el('aimNote').textContent = 'Could not reach the app: ' + e.message; });
   }
   function aimStop() {
     if (!AIM.on) return;
@@ -74,18 +103,16 @@
   }
   async function aimSet(edge) {
     if (!following()) { el('aimNote').textContent = 'The light is not following the aim tool: nothing was set.'; return; }
-    const b = { ...(AIM.limits[AIM.head] || {}) };
-    b[edge] = edge === 'left' || edge === 'right' ? AIM.pan : AIM.tilt;
-    AIM.limits[AIM.head] = b;
+    const v = edge === 'left' || edge === 'right' ? AIM.pan : AIM.tilt;
+    for (const n of group()) AIM.limits[n] = { ...(AIM.limits[n] || {}), [edge]: v };   // every head aimed together
     await aimSave();
   }
-  async function aimSave() {
+  async function aimSave(done) {
     try {
       await app.put('private', 'limits', AIM.limits);
-      const b = AIM.limits[AIM.head], miss = ['left', 'right', 'top', 'bottom'].filter((e) => !b || b[e] === undefined);
-      el('aimNote').textContent = !b ? `${AIM.head}: no box: visitors cannot take it.` : miss.length ? `Saved. Still to set: ${miss.join(', ')}.` : `Saved: ${AIM.head} can be taken by visitors (within a few seconds).`;
-      const o = [...el('aimHead').options].find((x) => x.value === AIM.head);
-      if (o) o.textContent = AIM.head + (b && !miss.length ? '  ✓ box set' : '  (no box yet)');
+      const b = AIM.limits[AIM.head], miss = ['left', 'right', 'top', 'bottom'].filter((e) => !b || b[e] === undefined), who = group().join(', ');
+      el('aimNote').textContent = done || (!b ? `${who}: no box: visitors cannot take ${group().length > 1 ? 'them' : 'it'}.` : miss.length ? `Saved for ${who}. Still to set: ${miss.join(', ')}.` : `Saved: ${who} can be taken by visitors (within a few seconds).`);
+      aimLabels();
     } catch (e) { el('aimNote').textContent = 'Could not save: ' + e.message; }
     aimDraw();
   }
@@ -93,11 +120,12 @@
   function aimLive() {
     const t = el('aimLive'), ok = following(), stopped = !AIM.st || AIM.st.message === 'App stopped' || Date.now() - AIM.stAt > 6000;
     t.textContent = !AIM.on ? (stopped ? '⚠️ The app is not running: enable this instance (and check its schedule) before aiming.' : '')
-      : ok ? `✅ ${AIM.head} is following: pan ${AIM.st.aiming.pan}, tilt ${AIM.st.aiming.tilt}.`
+      : ok ? `✅ ${group().join(', ')} ${group().length > 1 ? 'are' : 'is'} following: pan ${AIM.st.aiming.pan}, tilt ${AIM.st.aiming.tilt}.`
       : stopped || Date.now() - AIM.onAt > 4000 ? '⚠️ The light is not following: the app is not running (enable this instance, and check its schedule), or another app holds this head. The edges cannot be set.'
       : 'Waiting for the light…';
     t.style.color = ok ? '#7ee787' : AIM.on && !ok && Date.now() - AIM.onAt > 4000 ? '#ff8a7a' : '';
     for (const id of ['aimSet_left', 'aimSet_right', 'aimSet_top', 'aimSet_bottom', 'aimTrace']) el(id).disabled = !ok;
+    el('aimCopy').disabled = !AIM.with.size;
   }
   function aimDraw() {
     const c = el('aimPad'), g = c.getContext('2d'), W = c.width, H = c.height, d = aimDef()?.definition;

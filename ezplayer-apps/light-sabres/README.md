@@ -36,6 +36,9 @@ one would win.
   degrees matters). **A head without all four edges is not offered to visitors.** Left is where the visitor's finger
   at the left of the pad points the beam, top where the top does. **Try a channel** sets one channel while aiming, to
   find the values of the gobos, the prism and the flash.
+  **Heads that should share a box** (the same fixture, hung the same way): tick them under **Aim together with**.
+  They follow the aim tool as one, and every edge set goes to them all. **Copy this box to the ticked heads** copies a
+  box already set. Trace the box on each afterwards: a head hung a little differently points a little differently.
   The page says whether the head is following: the edges can be set only while the app confirms it moves that head
   (the app runs only while its instance is enabled and inside its schedule; the default is 19:00 to 23:59).
 - **Lights visitors can take**: one a line, `name | moving head`; empty: every moving head, named Beam 1, Beam 2...
@@ -59,6 +62,7 @@ and `notes` (a note for a phone: the turn ended, the host took the light).
 
 ## Changes
 
+- **Version 3:** aim several heads together (one box for them all), and copy a head's box to others.
 - **Version 2:** the aim tool sets an edge only while the app confirms the head follows it, and says when the app
   is not running (the instance off, or outside its schedule): edges set with the app stopped were set blind. The
   head follows the aim tool closely (10 times a second). A box with only some edges set no longer sends a broken
