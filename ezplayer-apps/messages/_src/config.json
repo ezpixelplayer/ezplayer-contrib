@@ -15,6 +15,8 @@
   {"id": "gifAll", "type": "check", "text": "Pictures of every theme (off: only those of the theme above)", "default": false},
   {"id": "free", "type": "check", "text": "Visitors may write their own message (word filter on); off: only the messages below", "default": true},
   {"id": "presets", "type": "textarea", "label": "Messages to pick from (one a line, up to 40 letters)", "default": "Merry Christmas!\nHappy holidays!\nHo ho ho!\nLet it snow!", "end": true},
+  {"id": "fonts", "type": "checks", "label": "Fonts visitors can pick", "options": [["classic", "Classic"], ["blocky", "Blocky"], ["small", "Small"], ["wide", "Wide"], ["tall", "Tall"]], "default": ["classic", "blocky", "small", "wide", "tall"]},
+  {"id": "styles", "type": "checks", "label": "Styles visitors can pick", "options": [["normal", "Normal"], ["bold", "Bold"], ["italic", "Italic"], ["outline", "Outline"], ["underline", "Underline"]], "default": ["normal", "bold", "italic", "outline", "underline"], "hint": "Only one ticked: the phones do not ask. Nothing ticked: Classic and Normal. Along the icicles, Classic Normal (with capital letters only on the house place) is the easiest to read."},
   {"id": "badWords", "type": "textarea", "label": "Extra blocked words, on top of the built-in Portuguese and English list (separated by commas or one a line)", "default": "", "placeholder": "e.g. a name, a team, a word you don't want on the lights"},
   {"id": "rejectMsg", "type": "text", "label": "What a phone is told when its message is blocked (by the word filter, or the AI check)", "default": "That message cannot be shown.", "placeholder": "e.g. 🎅 Oops! That one's on Santa's naughty list. Try something nicer!"},
   {"section": "Timing"},

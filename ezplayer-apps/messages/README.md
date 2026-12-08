@@ -92,7 +92,8 @@ house as the only place the phones' page says "🏠 Showing along the house".
   letters follow the eaves round the corners), or *squeezed as seen from straight in front* (only as wide as they look
   from the front; for a long side seen only from the front).
 - **Letters**: the visitors pick the font (Classic, Blocky, Small, Wide, Tall) and the style (Normal, Bold, Italic,
-  Outline, Underline) next to the colour; on a matrix and along the house. Letters too tall for the lights use the next
+  Outline, Underline) next to the colour; on a matrix and along the house. **Fonts visitors can pick** and **Styles visitors
+  can pick** (More settings) keep only the ones you tick, everywhere; with one ticked the phones do not ask. Letters too tall for the lights use the next
   smaller font; hollow (outline) letters need 14 rows (a matrix of 16 rows or more) and are bold below that.
 - Nothing to count or measure: the app reads where every pixel is (`targets?detail=nodes`), splits each icicle model
   into its drops, puts them in order along the house (a gap, like a door or the space before the garage, stays dark
@@ -102,8 +103,14 @@ house as the only place the phones' page says "🏠 Showing along the house".
   5 or 6 rows small 3 x 5 letters, 3 or 4 rows "dots".
 - **Letter colours**: two colours, one letter each (red and green by default), one colour (the one the visitor
   picked) or rainbow.
+- **Capital letters only** (off by default): every message along the house in capitals, however it was typed;
+  capitals are easier to read on icicles, and visitors seldom think to type them.
 - **Background on the icicles**: falling snow (flakes running down each drop), twinkle, rainbow, a steady colour or
   none, at a lower **brightness while a message goes by** (35 %) and full between messages.
+- **While a message goes by**: the whole house shows it (the default), or **only the drops near the message**: the
+  rest of the icicles go on with the show, and the message fades in and out over a few **drops each side** (10).
+  The lights get the message with an alpha channel (RGBA leases, EZPlayer with alpha overlays; an older player shows
+  it on the whole house). Keep **Between messages** on going back to the show with it.
 - **Between messages**: the house goes back to the show (no lease), the background goes on, or the background with a
   rainbow sweeping along the house every 12 seconds.
 - **Speed** (8 drops a second) and **times each message goes along the house** (once): a message goes from the right
@@ -180,3 +187,6 @@ Picking up to 3 pictures in a row (ShowPlay's page could queue three at once); h
 - **Version 20:** 💬 a **log of what visitors send** on the host panel (version 8 or later): every message, picture, effect and drawing, with the time, the phone (its page's own id; apps do not get the address), whether it came on the home network or through the internet, where it was asked for and what happened to it (sent to the lights, or the reason the phone was told). Messages are logged as typed, before the word filter. While no panel runs the app keeps the latest 200 and sends them when one does, apart from the 50 statistics reports.
 - **Version 21:** 🤖 the **AI check** (under ⚙️ More settings): visitors' own messages that pass the word filter can be judged by Claude before they go in line, with your own instructions; the phone shows "🔎 Checking your message…" meanwhile, and the host panel's log shows the AI's reason. What to do when it gives no answer is a setting (refuse, or the word filter alone). Off by default.
 - **Version 22:** what a phone is told is up to you: **What a phone is told when its message is blocked** (by the word filter or the AI check) and, with the AI check, **when the AI gave no answer** (for example "🎅 That one's on Santa's naughty list!" and "🧝 The elves are too busy to check messages right now"). The host panel's log still says which check blocked it.
+- **Version 23:** **Capital letters only** on each house place: messages along the house in capitals, easier to read on icicles (off by default).
+- **Version 24:** along the house, a message can take **only the drops near it**: the rest of the icicles go on with the show, and the message fades in and out over 10 drops (a setting) each side, instead of the whole house going dark while it goes by.
+- **Version 25:** **Fonts visitors can pick** and **Styles visitors can pick**: only the ticked ones are offered (all by default); with only one, the phone does not ask (for example Classic Normal, the easiest to read on icicles).

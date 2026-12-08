@@ -40,6 +40,7 @@ const AI_BUSY_MSG = 'That message cannot be checked right now. Try again later.'
 const DEFAULTS = { target: '', fps: 25, brightness: 100, theme: THEME.fx ?? 'xm', free: true, presets: THEME.presets ?? 'Merry Christmas!\nHappy holidays!\nHo ho ho!\nLet it snow!', badWords: '',
     textSecs: 15, fxSecs: 15, drawSecs: 15, gifSecs: 10, waitSecs: 20, queueMax: 10, gifAll: false,
     rejectMsg: REJECT_MSG, aiBusyMsg: AI_BUSY_MSG,
+    fonts: FONTS.map(([k]) => k), styles: STYLES.map(([k]) => k),   // the letters visitors may pick
     aiCheck: false, aiUrl: AI_URL, aiKey: '', aiModel: AI_MODEL, aiPrompt: AI_PROMPT, aiSecs: 8, aiFail: 'refuse' };
 // a new house place: the theme's two first colours for the letters
 const HOUSE = { ...HOUSE_DEFAULTS, col1: THEME.cols?.[0] ?? HOUSE_DEFAULTS.col1, col2: THEME.cols?.[1] ?? HOUSE_DEFAULTS.col2 };
@@ -59,6 +60,8 @@ export function cleanSettings(raw) {
     setBadExtra(s.badWords);   // the show's own blocked words, on top of the built-in Portuguese and English list
     for (const [k, lo, hi] of [['textSecs', 5, 120], ['fxSecs', 5, 120], ['drawSecs', 5, 120], ['gifSecs', 3, 120], ['waitSecs', 0, 600], ['queueMax', 1, 50]]) s[k] = num(raw[k], lo, hi, s[k]);
     // the AI check (ai.mjs): visitors' own messages are judged by an AI after the word filter
+    // the fonts and styles visitors may pick (none ticked: the first one, Classic / Normal)
+    for (const [k, list] of [['fonts', FONTS], ['styles', STYLES]]) if (Array.isArray(raw[k])) { const ok = list.map(([v]) => v).filter((v) => raw[k].includes(v)); s[k] = ok.length ? ok : [list[0][0]]; }
     for (const k of ['rejectMsg', 'aiBusyMsg']) if (typeof raw[k] === 'string' && raw[k].trim()) s[k] = raw[k].replace(/\s+/g, ' ').trim().slice(0, 200);
     if (typeof raw.aiCheck === 'boolean') s.aiCheck = raw.aiCheck;
     if (typeof raw.aiUrl === 'string' && /^https?:\/\/\S+$/.test(raw.aiUrl.trim())) s.aiUrl = raw.aiUrl.trim();
@@ -241,7 +244,7 @@ export class Game {
             if (!this.s.free && !presetsOf(this.s).includes(t)) return 'Pick one of the messages.';
             if (isBad(t)) return this.s.rejectMsg;
             const c = Number.isInteger(d.color) && d.color >= 1 && d.color < PAL.length ? d.color : 1;
-            item = { kind, label: t, text: t, color: PAL[c], font: fontOf(d.font), style: styleOf(d.style) };   // the visitor's letters (fonts.mjs)
+            item = { kind, label: t, text: t, color: PAL[c], font: this.s.fonts.includes(d.font) ? fontOf(d.font) : this.s.fonts[0], style: this.s.styles.includes(d.style) ? styleOf(d.style) : this.s.styles[0] };   // the visitor's letters (fonts.mjs)
         } else if (kind === 'fx') {
             if (!FX_LIST[this.s.theme].some(([k]) => k === d.fx)) return 'Pick one of the effects.';
             item = { kind, label: FX_NAMES[d.fx], fx: d.fx };
@@ -363,7 +366,7 @@ export class Game {
     houseText(p, text, s, lt = {}) {   // lt: the visitor's letters { font, style }
         const rib = p.house.ribbonFor(s);
         if (!rib || !rib.W) return null;
-        const lay = layoutText(text, rib.rows, { font: lt.font, style: lt.style }), pass = rib.W + lay.cols.length;
+        const lay = layoutText(s.caps ? String(text).toUpperCase() : text, rib.rows, { font: lt.font, style: lt.style }), pass = rib.W + lay.cols.length;
         return { lay, top: Math.max(0, Math.floor((rib.rows - lay.h) / 2)), pass, secs: pass / s.houseSpeed * s.houseTimes };
     }
 
@@ -384,8 +387,11 @@ export class Game {
 
     drawText(s, h, t, color, now) {
         const pos = (t * s.houseSpeed) % h.pass;   // from the right end to the left end, again for each pass
+        const x0 = Math.round(h.pass - h.lay.cols.length - pos);   // the text's first column (as Scene.frame puts it)
         return { t: now / 1000, bg: s.houseBg, bgColor: hexRgb(s.bgColor), dim: s.bgDim / 100,
-            text: { lay: h.lay, top: h.top, pos, colour: letterColours(s.letters, hexRgb(s.col1), hexRgb(s.col2), hexRgb(color ?? s.col1)) } };
+            text: { lay: h.lay, top: h.top, pos, colour: letterColours(s.letters, hexRgb(s.col1), hexRgb(s.col2), hexRgb(color ?? s.col1)) },
+            // only the drops near the text: the rest of the house keeps the show (RGBA leases, house.mjs)
+            window: s.span === 'text' ? { from: x0, to: x0 + h.lay.cols.length - 1, fade: s.fadeDrops } : null };
     }
 
     /** the settings page's test: each model in its own colour with its number for 4 s (the order, and that all are there), then a sample text */
@@ -450,7 +456,7 @@ export class Game {
                 queue: p.queue.map((q) => ({ id: q.client, kind: q.kind })) };
         });
         const texts = places.filter((p) => p.allow.text && p.ready).length;
-        return { theme: s.theme, fx: FX_LIST[s.theme], free: s.free, presets: presetsOf(s), colors: PAL, waitSecs: s.waitSecs, fonts: FONTS, styles: STYLES,
+        return { theme: s.theme, fx: FX_LIST[s.theme], free: s.free, presets: presetsOf(s), colors: PAL, waitSecs: s.waitSecs, fonts: FONTS.filter(([k]) => s.fonts.includes(k)), styles: STYLES.filter(([k]) => s.styles.includes(k)),
             places, everywhere: !!s.everywhere && texts > 1, checking: [...this.checking.keys()],
             off: (s.places ?? []).filter((c) => c.problem).map((c) => ({ id: c.id, name: c.name, emoji: c.emoji, problem: c.problem })),   // not run
             gifs: places.some((p) => p.allow.gif) ? gifs.map((g) => [g.f, g.n]) : [], players: [],
