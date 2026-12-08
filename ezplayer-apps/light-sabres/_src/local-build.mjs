@@ -46,7 +46,7 @@ c = once(c, '<div id="fields"></div>', `<div id="aimBlock" class="off">
 <p class="hint">Steer a real head, then set the edges of the box its beam may sweep: visitors move inside it, nowhere else (keep it clear of the neighbours' windows). Pick a head, press Start aiming (it lights white, or in the colour picked; a visitor holding it loses it), drag on the square or use the arrows, and set each edge where the beam should stop. Trace the box goes round it once to check.</p>
 <div class="aimBtns"><select id="aimHead"></select><button id="aimGo" type="button">🎯 Start aiming</button></div>
 <canvas id="aimPad" width="400" height="400"></canvas>
-<div id="aimRead"></div>
+<div id="aimRead"></div>\n<p class="hint" id="aimLive"></p>
 <div class="aimBtns" style="margin-top:8px"><button class="ghost" id="aimL" type="button">◀</button><button class="ghost" id="aimR" type="button">▶</button><button class="ghost" id="aimU" type="button">▲</button><button class="ghost" id="aimD" type="button">▼</button>
 <select id="aimStep"><option value="32">tiny steps</option><option value="256" selected>small steps</option><option value="2048">big steps</option></select></div>
 <div class="aimBtns" style="margin-top:8px"><button id="aimSet_left" type="button">Left edge here</button><button id="aimSet_right" type="button">Right edge here</button><button id="aimSet_top" type="button">Top edge here</button><button id="aimSet_bottom" type="button">Bottom edge here</button></div>

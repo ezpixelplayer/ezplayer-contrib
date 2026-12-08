@@ -36,6 +36,8 @@ one would win.
   degrees matters). **A head without all four edges is not offered to visitors.** Left is where the visitor's finger
   at the left of the pad points the beam, top where the top does. **Try a channel** sets one channel while aiming, to
   find the values of the gobos, the prism and the flash.
+  The page says whether the head is following: the edges can be set only while the app confirms it moves that head
+  (the app runs only while its instance is enabled and inside its schedule; the default is 19:00 to 23:59).
 - **Lights visitors can take**: one a line, `name | moving head`; empty: every moving head, named Beam 1, Beam 2...
 - **Turns**: seconds of a turn (60), a turn ends when the light stands still (20 s), each phone waits before taking
   a light again (10 s), most waiting for one light (5; 0: no line).
@@ -57,5 +59,9 @@ and `notes` (a note for a phone: the turn ended, the host took the light).
 
 ## Changes
 
+- **Version 2:** the aim tool sets an edge only while the app confirms the head follows it, and says when the app
+  is not running (the instance off, or outside its schedule): edges set with the app stopped were set blind. The
+  head follows the aim tool closely (10 times a second). A box with only some edges set no longer sends a broken
+  position, and the app ignores one.
 - **Version 1:** the first: moving heads steered by tilting the phone or a finger on a pad, a colour from the head's
   wheel, a turn each with a line per head, the aim tool and its boxes, flash, patterns and prism.

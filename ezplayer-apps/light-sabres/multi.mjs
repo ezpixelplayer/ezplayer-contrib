@@ -196,7 +196,7 @@ export async function run({ name, App, cleanSettings, docs = [] }) {
             try { await checkSettings(now); }
             catch (e) { configError = `Player not reachable: ${e.message}`; }
         }
-        if (app.live && now - liveAt > 500) {   // a document the settings page changes live (the tree's front while it is being set)
+        if (app.live && now - liveAt > (app.liveMs ?? 500)) {   // a document the settings page changes live (the tree's front while it is being set)
             liveAt = now;
             try { const r = await fetch(appUrl(`/data/private/${app.live}`), { headers: authHeaders, signal: within(2000) }); if (r.ok) app.onLive?.(await r.json(), now); else if (r.status === 404) app.onLive?.(null, now); }
             catch { /* tried again in a moment */ }

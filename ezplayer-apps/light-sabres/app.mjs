@@ -61,7 +61,9 @@ const lerp = (a, b, t) => a + (b - a) * t;
 
 export class App {
     static startTypes = ['take'];
-    live = 'aim';   // the settings page's aim tool (multi.mjs reads it twice a second)
+    live = 'aim';   // the settings page's aim tool (multi.mjs reads it every liveMs)
+    statusMs = 150;   // (while aiming the status changes at every frame)
+    get liveMs() { return this.aim ? 100 : 500; }   // the head follows the aim tool closely
 
     constructor(s) {
         this.s = s; this.ready = false; this.heads = []; this.over = []; this.problems = [];
@@ -170,11 +172,12 @@ export class App {
         if (now - this.aimAt > AIM_MS || o.stop) { this.aim = null; return; }
         const h = this.head(o.head);
         if (!h) { this.aim = null; return; }
+        if (!Number.isInteger(o.pan) || !Number.isInteger(o.tilt)) return;   // a position that is not one: the head stays where it is (never 0)
         const t = this.turns.get(h.name);
         if (t && !t.end) this.endTurn(h.name, now, 'The host is setting up this light: your turn ended. Sorry!');
         const q = this.queues.get(h.name) ?? [];
         for (const x of q.splice(0)) this.note(x.client, 'The host is setting up that light: pick another one.');
-        this.aim = { head: h.name, pan: Math.max(0, Math.min(65535, o.pan | 0)), tilt: Math.max(0, Math.min(65535, o.tilt | 0)), c: o.c | 0, test: o.test && Number.isInteger(o.test.ch) && Number.isInteger(o.test.v) ? o.test : null };
+        this.aim = { head: h.name, pan: Math.max(0, Math.min(65535, o.pan)), tilt: Math.max(0, Math.min(65535, o.tilt)), c: o.c | 0, test: o.test && Number.isInteger(o.test.ch) && Number.isInteger(o.test.v) ? o.test : null };
     }
 
     step(now) {
@@ -243,6 +246,7 @@ export class App {
                     colours: this.coloursOf(h).map((c) => [c.hex, colourName(c.hex)]) };
             }),
             turnSecs: s.turnSecs, idleSecs: s.idleSecs,
+            aiming: this.aim ? { head: this.aim.head, pan: this.aim.pan, tilt: this.aim.tilt } : null,   // the settings page's aim tool sees the head follow
             strobe: s.strobeOn, prism: s.prismOn, gobos: s.goboOn ? gobosOf(s.gobos).map(([n]) => n) : [],
             notes,
         };

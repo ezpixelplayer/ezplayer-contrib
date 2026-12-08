@@ -2,7 +2,9 @@
   // { head: { left, right, top, bottom } }, 16-bit pan and tilt values). While it aims, the page writes the private
   // document "aim" ({ n, head, pan, tilt, c, test }) at least once a second; the app lights that head (white, or the
   // colour picked) and lets it go 3 s after the page stops writing. A head without all four edges is not offered.
-  const AIM = { heads: [], limits: {}, head: '', pan: 32768, tilt: 32768, c: 0, on: false, n: 0, sent: 0, dirty: false, trace: null, test: null };
+  const AIM = { heads: [], limits: {}, head: '', pan: 32768, tilt: 32768, c: 0, on: false, n: 0, sent: 0, dirty: false, trace: null, test: null, st: null, stAt: 0, onAt: 0 };
+  // the edges are set only while the app says it moves this head (the app not running: the instance off, or outside its schedule)
+  const following = () => AIM.on && AIM.st && AIM.st.aiming && AIM.st.aiming.head === AIM.head && Date.now() - AIM.stAt < 3000;
   async function aimInit() {
     const box = el('aimBlock');
     if (app.apiBase === null) { el('aimNote').textContent = 'The aim tool works only on the home network (it needs the player\'s list of moving heads).'; return; }
@@ -10,6 +12,8 @@
     try { AIM.limits = (await app.get('private', 'limits')) || {}; } catch (e) { AIM.limits = {}; }
     if (!AIM.heads.length) { el('aimNote').textContent = 'The show has no moving heads.'; return; }
     box.classList.remove('off');
+    app.onStatus((s) => { AIM.st = s; AIM.stAt = Date.now(); aimLive(); });
+    setInterval(aimLive, 500);
     const sel = el('aimHead');
     sel.replaceChildren(...AIM.heads.map((h) => new Option(h.name + (AIM.limits[h.name] ? '  ✓ box set' : '  (no box yet)'), h.name)));
     AIM.head = AIM.heads[0].name;
@@ -27,7 +31,7 @@
     for (const [id, dp, dt] of [['aimL', -1, 0], ['aimR', 1, 0], ['aimU', 0, -1], ['aimD', 0, 1]]) el(id).addEventListener('click', () => {
       const st = +el('aimStep').value; AIM.pan = Math.max(0, Math.min(65535, AIM.pan + dp * st)); AIM.tilt = Math.max(0, Math.min(65535, AIM.tilt + dt * st)); AIM.trace = null; AIM.dirty = true; aimDraw();
     });
-    el('aimGo').addEventListener('click', () => { if (AIM.on) aimStop(); else { AIM.on = true; AIM.dirty = true; el('aimGo').textContent = '⏹ Stop aiming'; aimDraw(); } });
+    el('aimGo').addEventListener('click', () => { if (AIM.on) aimStop(); else { AIM.on = true; AIM.onAt = Date.now(); AIM.dirty = true; el('aimGo').textContent = '⏹ Stop aiming'; aimDraw(); } });
     for (const e of ['left', 'right', 'top', 'bottom']) el('aimSet_' + e).addEventListener('click', () => aimSet(e));
     el('aimClear').addEventListener('click', async () => { if (!confirm(`Clear the box of ${AIM.head}? Visitors can no longer take it.`)) return; delete AIM.limits[AIM.head]; await aimSave(); });
     el('aimTrace').addEventListener('click', () => {
@@ -43,8 +47,8 @@
   }
   const aimDef = () => AIM.heads.find((h) => h.name === AIM.head);
   function aimHome() {   // the middle of the box, or of the whole range
-    const b = AIM.limits[AIM.head];
-    if (b) { AIM.pan = Math.round((b.left + b.right) / 2); AIM.tilt = Math.round((b.top + b.bottom) / 2); } else { AIM.pan = 32768; AIM.tilt = 32768; }
+    const b = AIM.limits[AIM.head] || {}, mid = (a, c) => (Number.isInteger(a) && Number.isInteger(c) ? Math.round((a + c) / 2) : 32768);   // each axis: its two edges, or the middle
+    AIM.pan = mid(b.left, b.right); AIM.tilt = mid(b.top, b.bottom);
   }
   function aimTick() {
     if (!AIM.on) return;
@@ -69,6 +73,7 @@
     aimDraw();
   }
   async function aimSet(edge) {
+    if (!following()) { el('aimNote').textContent = 'The light is not following the aim tool: nothing was set.'; return; }
     const b = { ...(AIM.limits[AIM.head] || {}) };
     b[edge] = edge === 'left' || edge === 'right' ? AIM.pan : AIM.tilt;
     AIM.limits[AIM.head] = b;
@@ -83,6 +88,16 @@
       if (o) o.textContent = AIM.head + (b && !miss.length ? '  ✓ box set' : '  (no box yet)');
     } catch (e) { el('aimNote').textContent = 'Could not save: ' + e.message; }
     aimDraw();
+  }
+  /** whether the head follows: the app's status says it aims this head (and it is fresh) */
+  function aimLive() {
+    const t = el('aimLive'), ok = following(), stopped = !AIM.st || AIM.st.message === 'App stopped' || Date.now() - AIM.stAt > 6000;
+    t.textContent = !AIM.on ? (stopped ? '⚠️ The app is not running: enable this instance (and check its schedule) before aiming.' : '')
+      : ok ? `✅ ${AIM.head} is following: pan ${AIM.st.aiming.pan}, tilt ${AIM.st.aiming.tilt}.`
+      : stopped || Date.now() - AIM.onAt > 4000 ? '⚠️ The light is not following: the app is not running (enable this instance, and check its schedule), or another app holds this head. The edges cannot be set.'
+      : 'Waiting for the light…';
+    t.style.color = ok ? '#7ee787' : AIM.on && !ok && Date.now() - AIM.onAt > 4000 ? '#ff8a7a' : '';
+    for (const id of ['aimSet_left', 'aimSet_right', 'aimSet_top', 'aimSet_bottom', 'aimTrace']) el(id).disabled = !ok;
   }
   function aimDraw() {
     const c = el('aimPad'), g = c.getContext('2d'), W = c.width, H = c.height, d = aimDef()?.definition;
@@ -101,5 +116,6 @@
     const deg = (v, m) => (m ? Math.round(v / 65535 * (m.rangeOfMotion || 0)) + '°' : '');
     el('aimRead').textContent = `pan ${AIM.pan} (${deg(AIM.pan, d?.panMotor)} of ${d?.panMotor?.rangeOfMotion ?? '?'}°)  ·  tilt ${AIM.tilt} (${deg(AIM.tilt, d?.tiltMotor)} of ${d?.tiltMotor?.rangeOfMotion ?? '?'}°)`
       + `\nbox: left ${b.left ?? '—'}  right ${b.right ?? '—'}  top ${b.top ?? '—'}  bottom ${b.bottom ?? '—'}`;
-    for (const id of ['aimL', 'aimR', 'aimU', 'aimD', 'aimSet_left', 'aimSet_right', 'aimSet_top', 'aimSet_bottom', 'aimTrace', 'aimTry']) el(id).disabled = !AIM.on;
+    for (const id of ['aimL', 'aimR', 'aimU', 'aimD', 'aimTry']) el(id).disabled = !AIM.on;
+    aimLive();
   }
