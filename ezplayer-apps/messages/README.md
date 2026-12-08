@@ -190,3 +190,4 @@ Picking up to 3 pictures in a row (ShowPlay's page could queue three at once); h
 - **Version 23:** **Capital letters only** on each house place: messages along the house in capitals, easier to read on icicles (off by default).
 - **Version 24:** along the house, a message can take **only the drops near it**: the rest of the icicles go on with the show, and the message fades in and out over 10 drops (a setting) each side, instead of the whole house going dark while it goes by.
 - **Version 25:** **Fonts visitors can pick** and **Styles visitors can pick**: only the ticked ones are offered (all by default); with only one, the phone does not ask (for example Classic Normal, the easiest to read on icicles).
+- **Version 26:** a place's name made from its model's name is cleaned like a typed one (no < or >), so saving the settings twice gives the same.

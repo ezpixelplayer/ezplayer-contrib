@@ -133,7 +133,8 @@
         else Object.assign(p, { model: typeof r.model === 'string' ? r.model.trim().slice(0, 200) : '', accepts: KINDS.filter((k) => accepts.includes(k)) });
         const e = [...String(r.emoji ?? '').replace(/[\s<>&"'\w]/g, '')].slice(0, 4).join('');
         p.emoji = e || (kind === 'house' ? '🏠' : '🟦');
-        p.name = String(r.name ?? '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 24) || (kind === 'house' ? 'The house' : niceName(p.model) || 'Matrix ' + (i + 1));
+        const nm = (x) => String(x ?? '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 24);   // v26: a name made from the model is cleaned the same way
+        p.name = nm(r.name) || nm(kind === 'house' ? 'The house' : niceName(p.model)) || 'Matrix ' + (i + 1);
         return p;
     }
 
