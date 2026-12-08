@@ -21,9 +21,11 @@ Moving heads need an EZPlayer with alpha (RGBA) overlays.
   them and the frame of Props of the show's pages.
 
 **How a head is written.** EZPlayer gives an xLights DMX moving head as a model of one node per channel (16 channels:
-16 nodes; a node's first byte is the channel's value). The app holds an RGBA lease on the head while a visitor has it:
-the channels it steers are opaque, every other one is clear (alpha 0) and keeps what the sequence gives it (the lamp,
-focus, frost...). Pan and tilt are 16-bit (coarse and fine channels). A model that sits on the same channels (a single
+16 nodes; a node's first byte is the channel's value). The app holds an RGBA lease on the head while a visitor has it,
+and holds every channel: those it steers, the host's fixed values, 0 for the rest, so the sequence cannot change the
+focus or the frost mid turn. The channels left to the show (the lamp, by default) are clear (alpha 0) and keep what the
+sequence gives them: the show can still turn the lamp off at the end of the night, mid turn too. Pan and tilt are
+16-bit (coarse and fine channels). A model that sits on the same channels (a single
 colour line on `@MH1:1`, `@MH2:1`... made to sequence the heads by hand) is written with the same values, or the later
 one would win.
 
@@ -44,8 +46,9 @@ one would win.
 - **Lights visitors can take**: one a line, `name | moving head`; empty: every moving head, named Beam 1, Beam 2...
 - **Turns**: seconds of a turn (60), a turn ends when the light stands still (20 s), each phone waits before taking
   a light again (10 s), most waiting for one light (5; 0: no line).
-- **The beam**: brightness (the dimmer channel), how quickly it follows the phone, and **channels held at a value**
-  while a visitor has a light (`5=0, 13=128`: the speed at its fastest, the focus).
+- **The beam**: brightness (the dimmer channel), how quickly it follows the phone, **channels held at a value**
+  while a visitor has a light (`5=0, 13=128`: the speed at its fastest, the focus; every other channel the app does not
+  steer is held at 0), and **channels left to the show** (`Lamp`: names as in xLights, or numbers).
 - **Extras for visitors**, each off until switched on: ⚡ **flash** (the shutter channel at a value while a button is
   held), **patterns** (gobos: `name = value` lines), 🔷 **prism** (a value on the prism channel).
 - 🌐 **Access**.
@@ -62,6 +65,8 @@ and `notes` (a note for a phone: the turn ended, the host took the light).
 
 ## Changes
 
+- **Version 4:** the app holds every channel of a head during a turn (0 unless steered or fixed), so the sequence no
+  longer changes the focus, frost or gobo under a visitor; only the channels left to the show (the lamp) follow it.
 - **Version 3:** aim several heads together (one box for them all), and copy a head's box to others.
 - **Version 2:** the aim tool sets an edge only while the app confirms the head follows it, and says when the app
   is not running (the instance off, or outside its schedule): edges set with the app stopped were set blind. The

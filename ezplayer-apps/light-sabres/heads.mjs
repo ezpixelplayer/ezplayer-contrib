@@ -4,8 +4,9 @@
 /**
  * The moving heads of the show, as Light sabres drives them: EZPlayer gives an xLights DMX moving head as a model of one
  * node per DMX channel (16 channels: 16 nodes, a node's first byte is the channel's value). The app writes the channels
- * it steers (pan, tilt and their fine channels, shutter, dimmer, colour wheel, gobo, prism and the host's fixed values)
- * on an RGBA lease, alpha 0 for the others, so they keep what the sequence gives them (the lamp, focus, frost...).
+ * holds on an RGBA lease: every channel (those it steers, the host's fixed values, 0 for the rest, so the sequence cannot
+ * change the focus or the frost mid turn) except the channels left to the show (the lamp, by default: the show can turn
+ * it off at the end of the night, mid turn too), alpha 0 there.
  *
  * What each head has comes from the player (GET /api/ezp/moving-heads: pan / tilt motors, colour wheel, dimmer,
  * shutter) and from the layout (xlights_rgbeffects.xml: the channels' names, for the gobo and the prism). Models that sit
@@ -96,11 +97,12 @@ export async function readHeads(base, xml = '') {
 }
 
 /**
- * the channel values of one head now: { ch: value } (1-based channels; only those the app steers).
- * o = { pan, tilt (0..65535), colour: { hex, v } (the wheel's value, or an RGB colour), dim (0..1), strobe, gobo (value), prism, fixed: { ch: value } }
+ * the channel values of one head now: { ch: value } (1-based channels; every channel but those left to the show).
+ * o = { pan, tilt (0..65535), colour: { hex, v } (the wheel's value, or an RGB colour), dim (0..1), strobe, gobo (value), prism, fixed: { ch: value }, test: { ch, v } }
  */
 export function channelsOf(h, o, s) {
     const v = {};
+    for (let ch = 1; ch <= h.n; ch++) v[ch] = 0;   // held: the sequence does not change the focus, frost... mid turn
     const put16 = (m, x) => { const p = Math.max(0, Math.min(65535, Math.round(x))); v[m.c] = p >> 8; if (m.f) v[m.f] = p & 255; };
     for (const [ch, val] of Object.entries(o.fixed ?? {})) v[ch] = val;
     put16(h.pan, o.pan); put16(h.tilt, o.tilt);
@@ -115,7 +117,19 @@ export function channelsOf(h, o, s) {
     }
     if (h.gobo && s.goboOn) v[h.gobo] = o.gobo ?? 0;
     if (h.prism && s.prismOn) v[h.prism] = o.prism ? s.prismVal : 0;
+    for (const ch of showChannels(h, s.showChannels)) delete v[ch];   // left to the show (the lamp)
+    if (o.test) v[o.test.ch] = o.test.v;   // the aim tool's "Try a channel": any channel, the lamp too
     return v;
+}
+
+/** "Lamp, 6" -> the head's channels left to the show: names (as in the layout) or numbers */
+export function showChannels(h, text) {
+    const out = new Set();
+    for (const w of String(text ?? '').split(',').map((x) => x.trim().toLowerCase()).filter(Boolean)) {
+        if (/^\d+$/.test(w)) { if (+w >= 1 && +w <= h.n) out.add(+w); continue; }
+        (h.names ?? []).forEach((nm, i) => { if (nm.toLowerCase() === w) out.add(i + 1); });
+    }
+    return out;
 }
 
 /** the RGBA bytes of a model of n one-channel nodes: node i shows chAt(i) (a value, or undefined: alpha 0) */

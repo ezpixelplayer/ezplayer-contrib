@@ -15,7 +15,7 @@ import { readHeads, overlaps, channelsOf, rgbaOf, fixedOf, gobosOf, colourName }
 
 const DEFAULTS = {
     fps: 30, brightness: 100, heads: '', turnSecs: 60, idleSecs: 20, waitSecs: 10, queueMax: 5, dim: 100, follow: 6,
-    strobeOn: false, strobeVal: 200, goboOn: false, gobos: 'Open = 0', prismOn: false, prismVal: 128, fixed: '',
+    strobeOn: false, strobeVal: 200, goboOn: false, gobos: 'Open = 0', prismOn: false, prismVal: 128, fixed: '', showChannels: 'Lamp',
     limits: {},
 };
 const AIM_MS = 3000;   // the aim tool: the head goes back when the settings page has said nothing for this long
@@ -38,7 +38,7 @@ export function cleanSettings(raw) {
     const s = { ...DEFAULTS, limits: {} };
     if (!raw || typeof raw !== 'object') return s;
     for (const [k, lo, hi] of [['turnSecs', 10, 600], ['idleSecs', 5, 120], ['waitSecs', 0, 600], ['queueMax', 0, 20], ['dim', 10, 100], ['follow', 1, 20], ['strobeVal', 0, 255], ['prismVal', 0, 255]]) s[k] = Math.round(num(raw[k], lo, hi, s[k]));
-    for (const k of ['heads', 'gobos', 'fixed']) if (typeof raw[k] === 'string') s[k] = raw[k].slice(0, 3000);
+    for (const k of ['heads', 'gobos', 'fixed', 'showChannels']) if (typeof raw[k] === 'string') s[k] = raw[k].slice(0, 3000);
     for (const k of ['strobeOn', 'goboOn', 'prismOn']) if (typeof raw[k] === 'boolean') s[k] = raw[k];
     s.limits = cleanLimits(raw.limits);
     s.brightness = 100;   // the bytes are DMX values: never scaled (the dimmer setting is the brightness)
@@ -207,7 +207,7 @@ export class App {
             let o = null;
             if (this.aiming(h)) {   // the host aiming: the head goes straight there, white (or the colour tried)
                 this.pos.set(h.name, { pan: this.aim.pan, tilt: this.aim.tilt });
-                o = { pan: this.aim.pan, tilt: this.aim.tilt, colour: this.colourOf(h, this.aim.c), dim: 0.6, fixed: { ...fixed, ...(this.aim.test ? { [this.aim.test.ch]: this.aim.test.v } : {}) } };
+                o = { pan: this.aim.pan, tilt: this.aim.tilt, colour: this.colourOf(h, this.aim.c), dim: 0.6, fixed, test: this.aim.test };
             } else {
                 const t = this.turns.get(h.name), b = this.box(h);
                 if (!t || !b) continue;
