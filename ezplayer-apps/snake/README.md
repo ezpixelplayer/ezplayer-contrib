@@ -2,8 +2,8 @@
 
 *Made by Gregório Ribeiro (coristina).*
 
-Snake for one player on a matrix of the show: the phone's arrows (or a swipe, or the arrow keys) turn the snake,
-which speeds up as it eats.
+Snake for one player on a matrix of the show: the phone's arrows (or a swipe, or the arrow keys), tilting the phone,
+or steps in front of the body sensor turn the snake, which speeds up as it eats.
 
 ## Install
 
@@ -40,9 +40,28 @@ the game.
 Only one game at a time; while it is on, other phones see it and can start the next one when it ends. Between games
 the matrix goes back to the show.
 
+## Ways to play (version 19)
+
+Before **New game** the phone asks **Play with** (shown only when there is more than the finger):
+- **👆 Finger**: the arrows and swipes, as before (the default);
+- **📱 Tilt**: tilting the phone clearly towards a side (more than about 18 degrees from the way it was held at the
+  start) turns the snake that way; the phone must come back near the middle (under about 9 degrees) before the next
+  turn, so holding it tilted does not repeat it. The arrow it sent lights up on the pad. It needs a phone with a motion
+  sensor and the page opened in **https** (browsers keep the motion sensor from plain http pages); on an iPhone the
+  visitor allows it once. When it cannot work, the choice is not shown;
+- **🧍 Body**: with the body sensor (an ESP32 with an HLK-LD2450 radar, see `body-sensor/`): a step of about 30 cm
+  left, right, away from the sensor (up) or nearer (down) since the last turn is that turn (`StepTurns` in
+  `sensor.mjs`). Shown only when the sensor is set up and answers; a game asked for with the body while it does not
+  answer is refused with "The body sensor is not answering: play with the finger or tilt."
+
+Body sensor settings (section **Body sensor**): its address (for example `192.168.1.80` or `showplay-sensor.local`),
+the width of the play area (3 m), where it starts and ends (0.5 m to 4 m from the sensor) and whether the sensor faces
+the players (on: their left is its right). `sensor.mjs` reads it 20 times a second during a game played with the body,
+and once a second otherwise, so the phones know it answers.
+
 ## Events
 
-The page sends `new` (`name`), `dir` (`d`: 0 up, 1 right, 2 down, 3 left), `quit`.
+The page sends `new` (`name`, `control`: `finger`, `tilt` or `body`), `dir` (`d`: 0 up, 1 right, 2 down, 3 left), `quit`.
 
 ## Left out of the original
 
@@ -97,3 +116,4 @@ Every part works on its own: only the sound, only the words, only the machine, o
 - **Version 16:** 🔍 from a test of everything: the settings page no longer shows or saves an odd saved matrix as "[object Object]", and long model names or long words no longer make the pages wider than a phone; the page no longer shows "undefined is playing".
 - **Version 17:** The shared player and phone page are ready for the "here" heartbeat of the games that wait for players (nothing changes in how this app works).
 - **Version 18:** 🌐 a new setting, **Where visitors can use it** (under Access): both (as before), only phones on the show's Wi-Fi, or only through the show's page on the internet. Phones on the other one see a note saying where to open it, and what they send is not taken.
+- **Version 19:** new ways to play, chosen on the phone before New game: 📱 tilting the phone towards a side turns the snake (back to the middle before the next turn), and 🧍 the body sensor (steps of about 30 cm left, right, away or nearer are turns; new **Body sensor** settings). The finger (arrows and swipes) stays the default. The `new` event carries `control`.

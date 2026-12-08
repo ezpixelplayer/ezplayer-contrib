@@ -1,0 +1,95 @@
+# Checkers
+
+*Made by Gregório Ribeiro (coristina).*
+
+Checkers (draughts, "Damas") on a matrix of the show, played from phones: against the computer (easy, normal or hard)
+or against a friend whose phone joins from the same page. Anyone else who opens the page watches the game.
+
+## Install
+
+In the player, open the Apps tile and install from the contrib repository, or point it at this folder (the one
+holding `ezapp.json`). The player creates an instance and gives it a token. Open the instance's settings page (the
+gear on the Apps tile) on the home network so the models can be listed, pick the matrix and Save. Settings are saved
+to the instance's private `settings` document and re-read between games.
+
+## How it is built
+
+Plain Node (22+), no dependencies, in the same shape as the other ShowPlay game apps.
+- `game.mjs`: the rules, the computer and the drawing, with nothing about the player's API;
+- `player.mjs`: the part that talks to the player, the same in every ShowPlay game app (settings, the matrix, the
+  phones' events, the overlay lease while a game is on, released between games, and the app's status);
+- `main.mjs`: starts the two together; `page/` is the phones' page and `config/` the settings page (both built from
+  `_src/` by `_tools/build.mjs`).
+
+The status carries `notices`: why a phone's last request was refused, keyed by its client id, so only that phone
+shows it. It also carries the moves allowed now (`steps`), so the phone needs no rules of its own.
+
+## Configure
+
+- **Matrix**: any model at least 8 x 8 pixels (one pixel per square, no border). On bigger matrices the squares grow
+  as big as fit, centred: from 2 x 2 squares the pieces are drawn as discs, kings get a gold dot and, on big squares,
+  a gold crown; a bar beside the board (or above and below it on a tall matrix) pulses in the colour of whose turn it is.
+- **Rules**:
+  - *International / Portuguese style*: men move forward one square but capture forwards and backwards, kings fly
+    (any distance along a free diagonal, and capture from afar, landing on any free square beyond), capturing is a
+    must and the move that takes the most pieces must be played. A man that only passes the far row in the middle of a
+    capture is not crowned.
+  - *Simple / English style*: men move and capture forward only, kings move and capture one square in any direction,
+    capturing is a must (any capture), and a man crowned while capturing stops there.
+  - In both a piece keeps jumping while it can (several pieces in one turn), and the jumped pieces are taken off at the
+    end of the move (a piece cannot be jumped twice).
+- **Colours** of player 1 (red, moves first, starts at the bottom), player 2 or the computer (white, at the top), the
+  dark squares (green) and the light squares (deep red).
+- **Against the computer** and/or **a friend**, and the computer **levels**: easy looks 2 moves ahead and sometimes
+  plays at random, normal 4, hard 7 (all with alpha-beta and captures followed to the end). The computer thinks a slice
+  of at most 25 ms per frame, never more than 2.5 s in all, so the lights and the phones never stall.
+- **Seconds for a move** (60; running out loses), **to wait for a friend** (90), **of party at the end** (8) and
+  **a draw after this many moves without a capture** (50, both players' moves counted).
+- **Frames per second** and **brightness**.
+
+## Play
+
+Type a name, pick **The computer** (and how hard) or **A friend**, and tap **New game**; a friend taps **Join the
+game** on their phone. The phone shows the same board as the lights. On your turn tap one of your pieces (the ones
+that can move have a dashed frame), then one of the blinking squares where it can go: only legal moves are offered.
+In a capture of several pieces you tap each landing in turn; the jumped pieces fade until the move ends.
+
+On the lights the picked piece has a halo (it blinks on small matrices), the squares where it can go blink, and the
+squares of the last move glow softly. A player wins when the other has no pieces left or cannot move. At the end the
+winner's pieces blink and the matrix turns into twinkling snow in the winner's colour.
+
+Only one game at a time; while it is on, other phones see it and can start the next one when it ends. Between games
+the matrix goes back to the show.
+
+## Events
+
+The page sends `new` (`mode`, `level`, `name`), `join` (`name`), `pick` (`sq` 0-63 or -1, `game`, `n`), `move`
+(`from`, `to`: one landing, `game`, `n`), `quit`. Squares are numbered row by row from the top left.
+
+## When someone wins or loses
+
+A section of the settings, **🎉 When someone wins or loses**, all off by default. Tick **When someone wins** and/or
+**When someone loses**, then the parts you want:
+
+- **🔊 Sound:** built in (a short fanfare for a win, a sad "wah wah wah waaah" for a loss, made by the app, no files
+  needed) or your own WAV files (one for a win, one for a loss, on the player computer). Volume, and where it plays:
+  the show's speakers through EZPlayer (at once, or mixed with the show's music), the computer's own speaker, or a
+  Raspberry Pi on the network running the ShowPlay speaker (`pi-speaker/`: its IP address and key).
+- **🗣️ Say the words out loud:** after the sound, the computer's own voice says the words (Windows and macOS have
+  voices; on Linux or a Raspberry Pi install `espeak-ng`). **Voice language** picks a voice of that language when the
+  computer has one (`en` by default; `pt` for Portuguese). No voice: only the sound.
+- **🔤 Write the words across the lights:** the words scroll once over the end of the game, on a darker picture.
+- **The words** can use `{winner}` (the player's name, or "The computer"), `{colour}` (the winner's colour as a word:
+  Red, White…) and `{score}` (the winner's pieces left on the board). Write them in any language.
+- **🫧 A machine** for a few seconds (bubbles, fog, snow, its lights…), reached in the same five ways as 🌨️ snow on
+  request in the fun app (a web address, or DMX through EZPlayer, DDP, Art-Net or E1.31; its README explains each way).
+
+**In this game:** a win is a person winning (against the computer or a friend); a loss is the computer winning. A draw
+or a player leaving does nothing.
+
+## Changes
+
+- **Version 1:** the first version: checkers on any matrix from 8 x 8, international/Portuguese or simple/English rules,
+  multi-jump captures step by step on the phone, the computer at three levels, a friend's phone, watching phones, the
+  turn timer, the draw rule, and the shared parts of the other games (When someone wins or loses, statistics, the
+  projector or screen display, Access).

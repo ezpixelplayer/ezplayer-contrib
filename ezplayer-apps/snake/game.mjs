@@ -1,15 +1,17 @@
 // This code is copyrighted.  The copyright holder is determined as documented in the Github repository history.
 // This code is licensed under the Affero General Public License, version 3.0 or later.  Other licenses may be available from the copyright holders.
 
-/** Snake for one player: the phone sends the turns, the snake moves on a square board drawn as big as fits. */
+/** Snake for one player: the phone sends the turns (arrows, swipes or tilting it), or the body sensor turns steps
+ * into turns; the snake moves on a square board drawn as big as fits. */
 
 import { cleanEnd, colourName } from './ending.mjs';
 import { painter, cleanName, num, pick } from './player.mjs';
+import { sensor, SENSOR_DEFAULTS, cleanSensor, StepTurns } from './sensor.mjs';
 
 export const minSize = { w: 8, h: 8 };
 const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]];            // up, right, down, left
 const SPEEDS = { slow: [800, 420], normal: [560, 260], fast: [400, 170] };   // ms per step: at the start, at the fastest
-const DEFAULTS = { target: '', fps: 20, brightness: 100, size: 10, speed: 'normal', maxMinutes: 5, partySecs: 8 };
+const DEFAULTS = { target: '', fps: 20, brightness: 100, size: 10, speed: 'normal', maxMinutes: 5, partySecs: 8, ...SENSOR_DEFAULTS };
 
 function cleanGame(raw) {
     const s = { ...DEFAULTS };
@@ -21,8 +23,13 @@ function cleanGame(raw) {
     if (typeof raw.speed === 'string' && Object.hasOwn(SPEEDS, raw.speed)) s.speed = raw.speed;
     s.maxMinutes = num(raw.maxMinutes, 1, 20, s.maxMinutes);
     s.partySecs = num(raw.partySecs, 3, 30, s.partySecs);
+    cleanSensor(raw, s);
     return s;
 }
+
+const ctlOf = (d) => (d && (d.control === 'tilt' || d.control === 'body') ? d.control : 'finger');
+const NO_SENSOR = 'The body sensor is not answering: play with the finger or tilt.';
+const DIR_OF = { up: 0, right: 1, down: 2, left: 3 }, NAME_OF = ['up', 'right', 'down', 'left'];
 
 export const END_TEXTS = {"endWinText": "{winner} made it to the end!", "endLoseText": "Game over! {score} points", "endRecordText": "New record: {score}!"};
 export function cleanSettings(raw) { return cleanEnd(raw, cleanGame(raw), END_TEXTS); }
@@ -38,6 +45,7 @@ export class Game {
         this.body = []; this.dir = 1; this.turns = []; this.food = [0, 0];
         this.score = 0; this.reason = '';
         this.t0 = 0; this.next = 0; this.endsAt = 0; this.died = 0; this.until = 0;
+        this.ctl = 'finger'; this.steps = new StepTurns();
     }
 
     placeFood() {
@@ -52,7 +60,9 @@ export class Game {
         const mine = this.players[0]?.id === client;
         if (d.type === 'new') {
             if (this.phase === 'ready' || this.phase === 'playing') return 'A game is already on. Wait for it to end.';
+            if (ctlOf(d) === 'body' && !sensor.ok()) return NO_SENSOR;
             this.reset();
+            this.ctl = ctlOf(d);
             this.id += 1;
             this.players = [{ id: client, name: cleanName(d.name, 'Player') }];
             this.bestBefore = this.best;
@@ -67,14 +77,29 @@ export class Game {
         if (!mine) return d.type === 'dir' ? 'You are watching this game.' : '';
         if (d.type === 'dir') {
             if (this.phase !== 'ready' && this.phase !== 'playing') return '';
-            const dd = d.d;
-            if (!Number.isInteger(dd) || dd < 0 || dd > 3) return '';
-            const last = this.turns.length ? this.turns[this.turns.length - 1] : this.dir;
-            if (dd !== last && dd !== (last + 2) % 4 && this.turns.length < 3) this.turns.push(dd);   // no turning back on itself
+            this.turn(d.d);
             return '';
         }
         if (d.type === 'quit' && (this.phase === 'ready' || this.phase === 'playing')) this.finish('You stopped the game.', now);
         return '';
+    }
+
+    /** a turn from the phone or the body sensor: up to 3 kept ahead, none straight back onto itself */
+    turn(dd) {
+        if (!Number.isInteger(dd) || dd < 0 || dd > 3) return;
+        const last = this.turns.length ? this.turns[this.turns.length - 1] : this.dir;
+        if (dd !== last && dd !== (last + 2) % 4 && this.turns.length < 3) this.turns.push(dd);   // no turning back on itself
+    }
+
+    /** a game played with the body: a step of about 30 cm left, right, away (up) or nearer (down) is that turn */
+    useSensor(now) {
+        sensor.configure(this.s);
+        const body = (this.phase === 'ready' || this.phase === 'playing') && this.ctl === 'body';
+        sensor.tick(now, !body);
+        if (!body) return;
+        const last = this.turns.length ? this.turns[this.turns.length - 1] : this.dir;
+        const d = this.steps.next(sensor.player(0, 1), NAME_OF[last]);
+        if (d) this.turn(DIR_OF[d]);
     }
 
     /** how bright the game still is on the lights, 0 to 1 (player.mjs gives the lights back to the show at 0, and the phones
@@ -107,6 +132,7 @@ export class Game {
     }
 
     step(now) {
+        this.useSensor(now);
         if (this.phase === 'over') { if (now > this.until) this.reset(); return; }
         if (this.phase !== 'ready' && this.phase !== 'playing') return;
         if (now > this.endsAt) { this.finish('Time is up!', now); return; }
@@ -137,7 +163,7 @@ export class Game {
 
     status() {
         return { game: this.id, players: this.players.map((p) => ({ id: p.id, name: p.name })), score: this.score, best: this.best,
-            length: this.body.length, startsAt: this.phase === 'ready' ? this.next : null, endsAt: this.phase === 'playing' ? this.endsAt : null };
+            length: this.body.length, sensor: sensor.state(), ctl: this.ctl, startsAt: this.phase === 'ready' ? this.next : null, endsAt: this.phase === 'playing' ? this.endsAt : null };
     }
 
     render(out, w, h, now) {
