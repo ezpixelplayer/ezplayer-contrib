@@ -26,7 +26,7 @@ settings page on the home network.
 | ⚫ **checkers** | 1 | Checkers (Damas), international / Portuguese or English rules, against the computer or a friend | 👆 tap |
 | 🚢 **sea-battle** | 1 | The ship game: each phone hides its fleet, the matrix shows only the shots; against the computer or a friend | 👆 tap |
 | 🪜 **ladders-and-slides** | 1 | Ladders and slides (Sobe e desce) for 2 to 4 phones and the computer: roll, climb the candy canes, slide down the ice | 👆 tap · 📱 shake to roll |
-| 💬 **messages** | 19 | Send a message, an animated picture (73 GIFs), an effect or a drawing to the lights; up to 8 places at once (matrices and the house's icicles: roofline, gables, snow), each with its own line, a Where picker and ✨ Everywhere | — |
+| 💬 **messages** | 22 | Send a message, an animated picture (73 GIFs), an effect or a drawing to the lights; up to 8 places at once (matrices and the house's icicles: roofline, gables, snow), each with its own line, a Where picker and ✨ Everywhere; a log of what visitors send (on the host panel) and an optional AI check of their words | — |
 | 📅 **advent-calendar** | 15 | Open one more door every day of December and see its surprise | — |
 | 🎄 **decorate-the-tree** | 31 | Hang decorations (baubles, candy canes, bells, presents…) with colours and effects, several at once; change the star's colour and effect, and the tree's colour | — |
 | 🎄 **decorate-the-tree-2** | 15 | Decorate the tree 2.0: pick a decoration, colour, effect and size, then drag it anywhere on the tree while it shows live on the real tree; colours with gamma and balance (colour test on the settings page) | 👆 drag |
@@ -54,7 +54,7 @@ settings page on the home network.
 | 🗽 **statue** | 13 | Musical statues: dance while the lights are green, freeze when they turn red; whoever moves is out (the body sensor or the phone in the hand sees it) | 🧍 body · 📱 phone |
 | 🎟️ **raffle** | 12 | A prize draw: names, ticket numbers or visitors who join from their phone spin on a matrix and stop on the winner; the host draws from the settings page or a show button | — |
 | ⏱️ **live-countdown** | 13 | A big countdown on a matrix to a moment (midnight, the couple's entrance, the finale), the last 10 seconds huge, then fireworks, a message, sound and a machine | — |
-| 🎛️ **host-panel** | 7 | For whoever runs the show: one page with every app (state, players now, on/off, start/stop) and "theme of the night" to switch on one pack and off the others. No visitors' page | — |
+| 🎛️ **host-panel** | 8 | For whoever runs the show: one page with every app (state, players now, on/off, start/stop) and "theme of the night" to switch on one pack and off the others, and the messages visitors sent (what went to the lights and what was refused, and why). No visitors' page | — |
 | 🗓️ **agenda** | 5 | For whoever runs the show: one page to give every app its times (the player's own schedules, so they work with Agenda off) and dates such as 1 Dec–6 Jan | — |
 
 **Ways to play**: 👆 finger on the phone; 📱 tilt: tilting the phone (needs the page in https); 🧍 body: the body

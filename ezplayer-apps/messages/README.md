@@ -115,6 +115,26 @@ house as the only place the phones' page says "🏠 Showing along the house".
 The app holds one overlay lease per house model (exclusive, with the app token) only while the house shows something.
 A message counts once in the statistics wherever it shows.
 
+## 🤖 AI check
+
+Under ⚙️ More settings, **Check visitors' own messages with AI** sends each message a visitor wrote themselves (not the
+show's ready messages) to Claude, Anthropic's AI, once it has passed the word filter. Claude is given your instructions
+(the setting **What the AI is told**, a sensible default for a family Christmas show) and answers ok or not with a short
+reason; anything that is not a clear ok is a no. Meanwhile the phone shows "🔎 Checking your message…", and its wait
+before the next request has already started. An ok message goes in line; a refused one gets "That message cannot be
+shown" on the phone, and the host panel's log (version 8 or later) shows the AI's reason. The same words sent again get
+the same answer without asking again.
+
+- **Anthropic API key**: made at console.anthropic.com. Give it a spending limit: the player's app settings can be read
+  by anyone who reaches the player, so the key is not secret there.
+- **Model**: `claude-opus-5-5` judges best; `claude-haiku-5-5` answers faster and costs far less.
+- **Seconds to wait for its answer** (8) and **When the AI gives no answer**: refuse the message (the phone is asked to
+  try again later) or show it on the word filter alone.
+- **API address**: Anthropic's Messages API, or a proxy that speaks it.
+
+The call is in `ai.mjs` (plain fetch, no SDK, so the app still needs no installing). Pictures, effects and drawings are
+not checked: the first two are the show's own, and drawings would need an AI that looks at pictures.
+
 ## Events
 
 Each carries `place` (a place id, or `all` for Everywhere; a page of an older version sends none: the first place that takes it). The page sends `text` (`text`, `color`), `gif` (`f`: a file name from `page/gifs/pack.json`), `fx` (`fx`), `draw` (`w`, `h`, `px`: one digit 0 to 8 a pixel).
@@ -157,3 +177,6 @@ Picking up to 3 pictures in a row (ShowPlay's page could queue three at once); h
 - **Version 17:** 🔍 from a test of everything: the settings page no longer shows or saves an odd saved matrix as "[object Object]", and long model names or long words no longer make the pages wider than a phone.
 - **Version 18:** The shared player and phone page are ready for the "here" heartbeat of the games that wait for players (nothing changes in how this app works).
 - **Version 19:** 🌐 a new setting, **Where visitors can use it** (under Access): both (as before), only phones on the show's Wi-Fi, or only through the show's page on the internet. Phones on the other one see a note saying where to open it, and what they send is not taken.
+- **Version 20:** 💬 a **log of what visitors send** on the host panel (version 8 or later): every message, picture, effect and drawing, with the time, the phone (its page's own id; apps do not get the address), whether it came on the home network or through the internet, where it was asked for and what happened to it (sent to the lights, or the reason the phone was told). Messages are logged as typed, before the word filter. While no panel runs the app keeps the latest 200 and sends them when one does, apart from the 50 statistics reports.
+- **Version 21:** 🤖 the **AI check** (under ⚙️ More settings): visitors' own messages that pass the word filter can be judged by Claude before they go in line, with your own instructions; the phone shows "🔎 Checking your message…" meanwhile, and the host panel's log shows the AI's reason. What to do when it gives no answer is a setting (refuse, or the word filter alone). Off by default.
+- **Version 22:** what a phone is told is up to you: **What a phone is told when its message is blocked** (by the word filter or the AI check) and, with the AI check, **when the AI gave no answer** (for example "🎅 That one's on Santa's naughty list!" and "🧝 The elves are too busy to check messages right now"). The host panel's log still says which check blocked it.
