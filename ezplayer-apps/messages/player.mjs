@@ -112,6 +112,9 @@ export async function run({ name, Game, cleanSettings, minSize }) {
     game.notify = note;   // a game that drops a request later (messages: a place whose lease was refused) tells that phone
     const startedAt = Date.now();
     const stats = statsReporter();   // what happened, for the host panel's statistics
+    // a line of the host panel's log of what visitors sent; a game that decides later (messages: the AI check) calls it then
+    const logTo = (client, via, entry) => stats.log({ ...entry, phone: client, via });
+    game.logTo = logTo;
     const usesSeen = {};
 
     // v-heartbeat: a game that waits for players (Game.heartbeat) takes out a waiting player whose page has said nothing
@@ -140,8 +143,11 @@ export async function run({ name, Game, cleanSettings, minSize }) {
         if (!client) return;
         heard.set(client, Date.now());
         if (d.type === 'here') return;   // a waiting phone saying it is still there
-        if ((Game.startTypes ?? ['new']).includes(d.type) && !config) return note(client, configError);
-        note(client, game.handle(client, d, Date.now()));
+        const why = (Game.startTypes ?? ['new']).includes(d.type) && !config ? configError : game.handle(client, d, Date.now(), ev.source);
+        note(client, why);
+        // apps that keep a log of what visitors sent (messages) say what each request was; the host panel shows it
+        const entry = game.logEntry?.(d, why);
+        if (entry) logTo(client, ev.source, entry);
     };
 
     void (async () => {

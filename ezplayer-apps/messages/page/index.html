@@ -197,6 +197,7 @@
     for (const p of ps) { const i = (p.queue || []).findIndex((q) => app && q.id === app.clientId); if (i >= 0 && (!mine || i < mine.i)) mine = { i, p }; }
     if (mineNow) t = '✨ Yours is on ' + (many ? mineNow.emoji + ' ' + mineNow.name : 'the lights') + ' now!';
     else if (mine) t = (mine.i === 0 ? 'Yours is next' : 'Yours is number ' + (mine.i + 1) + ' in line') + (many ? ' on ' + mine.p.emoji + ' ' + mine.p.name : '') + '!';
+    else if (app && (s.checking || []).includes(app.clientId)) t = '🔎 Checking your message…';
     if (!many && pl && pl.kind === 'house') t += (t ? ' · ' : '') + '🏠 Showing along the house';
     say(t);
   };
