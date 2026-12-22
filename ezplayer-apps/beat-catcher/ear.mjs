@@ -13,9 +13,14 @@
  */
 
 const KEEP_MS = 4000;
+// Connected but no frames: EZPlayer 0.7.0-dev.6 can go quiet when its playback restarts (fixed after it), and starts
+// afresh for a new listener. So the app hangs up and calls again: after 2 s, then less and less often (30 s at most,
+// as there are no frames either while the show plays nothing). A frame puts the wait back to 2 s.
+const DEAF_MS = 2000, DEAF_MAX_MS = 30000;
 
 export function makeEar(base) {
     let ws = null, wanted = false, retry = 1000, offset = 0, timer = null;
+    let watch = null, aliveAt = 0, deafMs = DEAF_MS;
     const ear = {
         state: 'off',            // off, connecting, active (the player said hello), unavailable (no WebSocket here)
         everActive: false,
@@ -25,12 +30,14 @@ export function makeEar(base) {
         onFrame: null,           // (frame) for each frame as it arrives
         start() {
             if (wanted) return;
-            wanted = true; retry = 1000;
+            wanted = true; retry = 1000; deafMs = DEAF_MS;
+            watch = setInterval(checkDeaf, 250); watch.unref?.();
             connect();
         },
         stop() {
             wanted = false;
             clearTimeout(timer); timer = null;
+            clearInterval(watch); watch = null;
             if (ws) { try { ws.close(); } catch { /* closing */ } }
             ws = null; ear.frames = []; ear.state = 'off';
         },
@@ -53,6 +60,12 @@ export function makeEar(base) {
             } catch { return null; }
         },
     };
+    function checkDeaf() {
+        if (!ws || ws.readyState !== 1 || !aliveAt || Date.now() - aliveAt < deafMs) return;
+        deafMs = Math.min(deafMs * 2, DEAF_MAX_MS);
+        aliveAt = 0;
+        try { ws.close(); } catch { /* closing */ }   // onclose calls again
+    }
     function connect() {
         if (!wanted || ws) return;
         if (typeof WebSocket !== 'function') { ear.state = 'unavailable'; return; }
@@ -64,11 +77,11 @@ export function makeEar(base) {
             let m;
             try { m = JSON.parse(typeof ev.data === 'string' ? ev.data : String(ev.data)); } catch { return; }
             if (m?.type === 'hello' && Number.isFinite(m.serverNow)) {
-                offset = m.serverNow - Date.now(); ear.state = 'active'; ear.everActive = true; retry = 1000;
+                offset = m.serverNow - Date.now(); ear.state = 'active'; ear.everActive = true; retry = 1000; aliveAt = Date.now();
             } else if (m?.type === 'analysis' && Number.isFinite(m.playAt) && Array.isArray(m.bands)) {
                 const f = { at: m.playAt - offset, level: Number(m.level) || 0, peak: Number(m.peak) || 0, bands: m.bands.slice(0, 8).map((x) => Math.max(0, Math.min(1, Number(x) || 0))), onset: m.onset === true };
                 const now = Date.now();
-                ear.lastFrameAt = now;
+                ear.lastFrameAt = now; aliveAt = now; deafMs = DEAF_MS;
                 if (ear.state !== 'active') { ear.state = 'active'; ear.everActive = true; }
                 if (f.level >= 0.01) ear.loudAt = Math.max(ear.loudAt, Math.min(f.at, now));
                 ear.frames.push(f);
