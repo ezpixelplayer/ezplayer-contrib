@@ -1,7 +1,7 @@
 {
     "id": "beat-catcher",
     "name": "Beat Catcher",
-    "version": "1",
+    "version": "2",
     "description": "A rhythm game on the show's own music: the beats of the song playing fall down the lanes of a matrix and up to 4 phones tap (or shake) them in time",
     "icon": "🎶",
     "runtime": "node",

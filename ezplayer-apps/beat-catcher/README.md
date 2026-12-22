@@ -128,3 +128,5 @@ use `{winner}`, `{colour}`, `{score}` and `{greeting}`. A song nobody scored in,
   "Waiting for the show's music…" with a gentle look on the lights, the background breathing with the bass, up to 4
   phones, 📱 shake on the beat, the results table, the best of the day, the 🎉 ending, and a steady beat on players
   without audio analysis (compatibility mode) or by choice.
+- **Version 2:** if the player's audio analysis goes quiet (EZPlayer 0.7.0-dev.6 can do so when its playback restarts
+  during a game), the app connects again by itself, so the notes come back after a few seconds.
